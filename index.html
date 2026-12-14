@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فروعي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>فروعي – خلية خالد</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,'Geeza Pro',sans-serif;background:#f3f5f8;color:#14181f;padding-bottom:80px;line-height:1.55}
+header{background:#1f5fa8;color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;font-weight:700;font-size:19px}
+main{padding:12px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.card.done{opacity:.55}
+h2{font-size:16px;margin:4px 2px 10px}
+h3{font-size:16px}
+.login input{margin-top:9px}
+#who{font-size:13px;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+#who:empty{display:none}
+#who button{background:#ffffff26;color:#fff;padding:5px 10px}
+.times{font-size:13.5px;font-weight:600;color:#14663a;background:#e7f6ec;border-radius:8px;padding:6px 9px;margin-top:9px;white-space:pre-wrap}
+.step{background:#14663a}
+.muted{color:#667085;font-size:13px;white-space:pre-line}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:#e8eef7;color:#1f5fa8;font-weight:600;text-decoration:none;display:inline-block;text-align:center;cursor:pointer}
+.go{background:#1f5fa8;color:#fff;display:block;width:100%;margin-top:9px;font-size:17px;padding:12px}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.row>*{flex:1;font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:11px;border:1px solid #cfd6e0;border-radius:10px;background:#fff;color:inherit}
+textarea{min-height:170px}
+details{margin-top:8px}
+summary{color:#1f5fa8;font-weight:600;cursor:pointer;padding:6px 0}
+details select,details textarea{margin-bottom:8px}
+details textarea{min-height:90px}
+details button{width:100%}
+.review{background:#f3f5f8;border-radius:8px;padding:7px 9px;margin-top:8px;font-size:14px;white-space:pre-wrap}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.chips button{white-space:nowrap}
+.chips .on{background:#1f5fa8;color:#fff}
+.warn{background:#fff3cd;color:#7a5600;border-radius:8px;padding:6px 9px;font-size:13px;margin-top:6px}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;display:flex;border-top:1px solid #e3e7ee;padding-bottom:env(safe-area-inset-bottom)}
+nav [hidden]{display:none}
+nav button{flex:1;background:none;color:#667085;border-radius:0;padding:14px 4px}
+nav .on{color:#1f5fa8;box-shadow:inset 0 3px #1f5fa8}
+</style>
+</head>
+<body>
+<header>فروعي – خلية خالد<div id="who"></div></header>
+<main id="main"></main>
+<nav><button data-v="today">جدولي</button><button data-v="add">إضافة الجدول</button><button data-v="all">كل الفروع</button><button data-v="log">السجل</button><button data-v="admin" hidden>الإدارة</button></nav>
+<script>
+const B = [{"id":1,"name":"الازدهار – الرياض","region":"الوسطى","address":"ط الحسين بن علي ,حي الإزدهار 33334 ,الرياض","hours":"الأحد – الخميس: 10:00 ص – 2:00 ص\nالجمعة: 3:00 م – 2:00 ص\nالسبت: 1:00 م – 2:00 ص","phone":"0552224327","map":"https://maps.app.goo.gl/pg489M4qj319U1CB7","lat":24.77831,"lng":46.7115791,"note":""},{"id":2,"name":"طريق نجم الدين الأيوبي – الرياض","region":"الوسطى","address":"طريق نجم الدين الأيوبي ,طويق ,الرياض 34444","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0538933381","map":"https://maps.app.goo.gl/w5Ke5HKniZr1rEoy9","lat":24.5542936,"lng":46.5157625,"note":""},{"id":3,"name":"الحمراء – الرياض","region":"الوسطى","address":"طريق الشيخ حسن بن علي ,حي الحمراء , الرياض 13217","hours":"يومياً: 12:30 م – 12:30 ص","phone":"0550045548","map":"https://maps.app.goo.gl/Sqj7D8xjPvEGnC9P9","lat":24.7896272,"lng":46.7669673,"note":""},{"id":4,"name":"المزاحمية – الرياض","region":"الوسطى","address":"(نوارة، المزاحمية 19655)","hours":"السبت – الخميس: 12:00 ظهراً – 1:00 ص\nالجمعة: 2:00 م – 1:00 ص","phone":"0553749691","map":"https://maps.app.goo.gl/S1RgtTXkeAhgH1FU9","lat":24.4586875,"lng":46.2964375,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: القويعية – الرياض. اتأكد منه."},{"id":5,"name":"اليرموك – الرياض","region":"الوسطى","address":"(طريق الإمام عبدالله بن سعود بن عبدالعزيز، إشبيلية، الرياض)","hours":"الخميس – الجمعة: 3:00 م – 3:00 ص\nالسبت – الأربعاء: 3:00 م – 2:00 ص","phone":"0500560034","map":"https://maps.app.goo.gl/fvGJm8VHQrQbGjUW8","lat":24.8068716,"lng":46.804072,"note":""},{"id":6,"name":"القويعية – الرياض","region":"الوسطى","address":"(طريق الملك سلمان بن عبدالعزيز، 4948، القويعية 19257)","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0553108611","map":"https://maps.app.goo.gl/m7bFAcbBeT9MHiSFA","lat":24.4586875,"lng":46.2964375,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: المزاحمية – الرياض. اتأكد منه."},{"id":7,"name":"الدوادمي- الرياض","region":"الوسطى","address":"الدوادمي 17441","hours":"يومياً 3:00 م – 11:00 م","phone":"0564039327","map":"https://maps.app.goo.gl/xVm21giGmcGfcT159","lat":24.5034992,"lng":44.3887941,"note":""},{"id":8,"name":"الروضة – الرياض","region":"الوسطى","address":"شارع عبدالرحمن الغافقي، RFRA3507، 3507، 8436 طريق العروبة، الرياض 13213","hours":"السبت – الخميس: 10:00 ص – 2:00 ص\nالجمعة: 12:00 ظهراً – 2:00 ص","phone":"0533707500","map":"https://maps.app.goo.gl/rFTezMpsgsJbDPZr6","lat":24.7491719,"lng":46.7639035,"note":""},{"id":9,"name":"الندى – الرياض","region":"الوسطى","address":"حي الندى، الرياض 13317","hours":"الخميس – الجمعة: 2:00 م – 1:00 ص\nالسبت – الأربعاء: 1:00 م – 12:00 منتصف الليل","phone":"0566117626","map":"https://maps.app.goo.gl/JpeA6cAQCyH2HDxV6","lat":24.8064134,"lng":46.6928225,"note":""},{"id":10,"name":"النسيم الغربي – الرياض","region":"الوسطى","address":"شارع حسان بن ثابت، حي النسيم الغربي، الرياض 14232","hours":"السبت – الخميس: 10:00 ص – 2:00 ص\nالجمعة: 12:00 ظهراً – 2:00 ص","phone":"0537613303","map":"https://maps.app.goo.gl/m4LJ63r2oybzw7bL7","lat":24.7363379,"lng":46.8307408,"note":""},{"id":11,"name":"الندوة – الرياض","region":"الوسطى","address":"7490 شارع الحارث بن عبدالله الأوسي، RSRA2480، 2480، الرياض 14813","hours":"السبت – الأربعاء: 10:00 ص – 2:00 ص\nالجمعة: 1:00 م – 2:00 ص","phone":"0561752589","map":"https://maps.app.goo.gl/Xnaj1HXiUXRVK8M86","lat":24.7948541,"lng":46.8663601,"note":""},{"id":12,"name":"الدرعية – الرياض","region":"الوسطى","address":"حي الخالدية، الرياض 13713","hours":"الخميس – الجمعة: 2:00 م – 1:00 ص\nالسبت – الأربعاء: 2:00 م – 12:00 منتصف الليل","phone":"0539920476","map":"https://maps.app.goo.gl/rehbZqmXA1qmjMjp9","lat":24.7490625,"lng":46.5715625,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: السعادة – الرياض. اتأكد منه."},{"id":13,"name":"محافظة الرس","region":"الوسطى","address":"حي الحزم، الرس 58884","hours":"الأحد – الخميس: 6:00 ص – 12:00 منتصف الليل\nالجمعة – السبت: 3:00 م – 12:00 منتصف الليل","phone":"0573890006","map":"https://maps.app.goo.gl/KyS538KZ33GkQYKB6","lat":25.8662937,"lng":43.5159644,"note":""},{"id":14,"name":"البساتين – الرياض","region":"الوسطى","address":"Internal Ring Rd – Eastern Side, Khubal Qabr، طريق الدائري الداخلي الشرقي, Buraydah 52347","hours":"الأحد – الخميس: 7:00 ص – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت: 10:00 ص – 1:00 ص","phone":"0552466507","map":"https://maps.app.goo.gl/u4oKkAD7u8cZszgV9","lat":26.3278663,"lng":44.0112898,"note":""},{"id":15,"name":"عنيزة","region":"الوسطى","address":"7034 الريان، حي الفخرية، 4274، عنيزة 56241","hours":"السبت – الأحد، الثلاثاء – الجمعة: 3:00 م – 1:00 ص\nالاثنين: 2:30 م – 12:00 منتصف الليل","phone":"0500697009","map":"https://maps.app.goo.gl/6hrzhRg985RmTUueA","lat":26.0692641,"lng":43.9815106,"note":""},{"id":16,"name":"المجمعة -الرياض","region":"الوسطى","address":"7034 طريق التويجري، حي المستقبل، المجمعة 15365","hours":"الخميس: 8:30 ص – 1:00 ص\nالجمعة: 2:00 م – 1:00 ص\nالسبت – الأربعاء: 8:00 ص – 1:00 ص","phone":"0553737510","map":"https://maps.app.goo.gl/WBzyPC2CAJfkGycU6","lat":25.8997046,"lng":45.3954695,"note":""},{"id":17,"name":"البساتين","region":"الوسطى","address":"( الطريق الدائري الداخلي الشرقي، خبال قبر، بريدة 52347)","hours":"يومياً 3:00 م – 11:00 م","phone":"0553737510","map":"https://maps.app.goo.gl/wV7KVa1FQNMMW1b37","lat":24.6903905,"lng":46.8521807,"note":""},{"id":18,"name":"الازدهار – الرياض","region":"الوسطى","address":"Al Fourousiah, As Saadah, Riyadh 14258","hours":"الأحد – الخميس: 10:00 ص – 2:00 ص\nالجمعة: 3:00 م – 2:00 ص\nالسبت: 1:00 م – 2:00 ص","phone":"0552224327","map":"https://maps.app.goo.gl/Ly8hymSHazuKRwj4A","lat":24.8055031,"lng":46.7542077,"note":""},{"id":19,"name":"غرناطة – الرياض","region":"الوسطى","address":"Al Fourousiah, As Saadah, Riyadh 14258","hours":"يومياً: 1:00 م – 2:00 ص","phone":"0550960441","map":"https://maps.app.goo.gl/SCew7gv86UdYiYgU9","lat":24.7783888,"lng":46.7115385,"note":""},{"id":20,"name":"السعادة – الرياض","region":"الوسطى","address":"طريق الفروسية، حي السعادة، الرياض 14258","hours":"يومياً: 3:30 م – 2:00 ص","phone":"0507285497","map":"https://maps.app.goo.gl/269bPhNWrdt7TMEE9","lat":24.7490625,"lng":46.5715625,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: الدرعية – الرياض. اتأكد منه."},{"id":21,"name":"الريان – الرياض","region":"الوسطى","address":"14212، شارع الإمام أحمد بن حنبل، حي الريان، الرياض 14212","hours":"الخميس: 9:00 ص – 1:00 ص\nالجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 9:00 ص – 12:00 منتصف الليل","phone":"0573958565","map":"https://maps.app.goo.gl/jsUmYk2Eyv7Xy1G78","lat":24.7120425,"lng":46.79351,"note":""},{"id":22,"name":"ظهرة لبن نجد – الرياض","region":"الوسطى","address":"نجد، حي ظهرة لبن، الرياض 13781","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0583323109","map":"https://maps.app.goo.gl/qhxo5ngPx6fDbEg99","lat":24.6308589,"lng":46.5635084,"note":""},{"id":23,"name":"السليمانية – الرياض","region":"الوسطى","address":"شارع عبدالله بن رواحة، حي السليمانية، الرياض 12243","hours":"مفتوح 24 ساعة","phone":"0569605391","map":"https://maps.app.goo.gl/vQhxV1VAEDe1f9VR9","lat":24.7112223,"lng":46.6976322,"note":""},{"id":24,"name":"الزرقاء-بريدة","region":"الوسطى","address":"طريق الملك فهد، حي الزرقاء، بريدة 52372","hours":"يومياً: 3:00 م – 2:00 ص","phone":"0573890004","map":"https://maps.app.goo.gl/SgcNVbTKDia76WBm8","lat":26.3398681,"lng":43.9321785,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: الزرقاء. اتأكد منه."},{"id":25,"name":"العارض – الرياض","region":"الوسطى","address":"طريق الملك فهد، حي العارض، الرياض 13334","hours":"مفتوح 24 ساعة","phone":"0501259474","map":"https://maps.app.goo.gl/bqTasVUNfoh4wpBP9","lat":24.8514508,"lng":46.6030398,"note":""},{"id":26,"name":"النرجس-الرياض","region":"الوسطى","address":"شارع الأمير سعود بن عبدالله بن جلوي، 2333، حي العارض، الرياض 2333","hours":"يومياً:\n9:00 ص – 12:00 ظهراً\n2:00 م – 12:00 منتصف الليل","phone":"0530953455","map":"https://maps.app.goo.gl/pxeSGnZMmKMpx6mRA","lat":24.8541331,"lng":46.6314198,"note":""},{"id":27,"name":"النهضة – الرياض","region":"الوسطى","address":"شارع سلمان الفارسي، حي النهضة، الرياض 13222","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0558554192","map":"https://maps.app.goo.gl/C4ZMiqMQb2ejm64G9","lat":24.7537868,"lng":46.8176416,"note":""},{"id":28,"name":"المونسية – الرياض","region":"الوسطى","address":"شارع محمد البرقي، حي المونسية، الرياض 13253","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0535336165","map":"https://maps.app.goo.gl/W6baydVPTMQZDVu5A","lat":24.8264379,"lng":46.7764608,"note":""},{"id":29,"name":"الرمال – الرياض","region":"الوسطى","address":"وادي الساحل، حي الرمال، الرياض 13263","hours":"السبت – الأربعاء: 3:00 م – 2:00 ص\nالخميس – الجمعة: 3:00 م – 3:00 ص","phone":"0545948421","map":"https://maps.app.goo.gl/vDqQqgnKquWWw1gr8","lat":24.8383725,"lng":46.808065,"note":""},{"id":30,"name":"طويق- الرياض","region":"الوسطى","address":"شارع الإخلاص، حي طويق، الرياض 23333","hours":"يومياً: 2:00 م – 2:00 ص","phone":"0537081626","map":"https://maps.app.goo.gl/gktVY3zKPudpuRaQA","lat":24.5725327,"lng":46.5550329,"note":""},{"id":31,"name":"السويدي الغربي- الرياض","region":"الوسطى","address":"9002 شارع حمزة بن عبدالمطلب، حي السويدي الغربي، الرياض 12991","hours":"الخميس – الجمعة: 2:00 م – 1:00 ص\nالسبت – الأربعاء: 2:00 م – 12:00 منتصف الليل","phone":"0506527809","map":"https://maps.app.goo.gl/D3FwC1343Df8gBYF9","lat":24.5874293,"lng":46.6245501,"note":""},{"id":32,"name":"حطين-الرياض","region":"الوسطى","address":"7752 طريق الأمير محمد بن سعد بن عبدالعزيز، حي حطين، الرياض 13516","hours":"يومياً: 9:00 ص – 1:00 ص","phone":"0558456009","map":"https://maps.app.goo.gl/KwBUueppNroaZ9256","lat":24.777694,"lng":46.6166238,"note":""},{"id":33,"name":"الغربي-الرياض","region":"الوسطى","address":"الطريق الدائري الغربي، حي السويدي الغربي، الرياض 12993","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0505403952","map":"https://maps.app.goo.gl/q4B8LnFWsPh9GvhbA","lat":24.5676875,"lng":46.6220625,"note":""},{"id":34,"name":"الشفا-الرياض","region":"الوسطى","address":"طريق ابن تيمية، حي بدر، الرياض 14724","hours":"الخميس: 2:00 م – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 1:00 ص","phone":"0554358860","map":"https://maps.app.goo.gl/gjPFuHbDWmNk5FQbA","lat":24.547171,"lng":46.6957406,"note":""},{"id":35,"name":"ظهرة لين الشرقي – الرياض","region":"الوسطى","address":"شارع الطائف، حي ظهرة لبن، الرياض 13786","hours":"الخميس – السبت: 3:00 م – 1:00 ص\nالأحد – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0558378990","map":"https://maps.app.goo.gl/gw7TsbYjKZiTU6Qk8","lat":24.6532503,"lng":46.5831046,"note":""},{"id":36,"name":"خلية خالد – العزيزية-الرياض","region":"الوسطى","address":"3805 شارع محمد رشيد رضا، حي العزيزية، RMAC8176، 8176، الرياض 14515","hours":"يومياً: 2:00 م – 2:00 ص","phone":"0533825022","map":"https://maps.app.goo.gl/JdUsptVCGkAe77nM7","lat":24.5810033,"lng":46.7644104,"note":""},{"id":37,"name":"الورود – الرياض","region":"الوسطى","address":"طريق الأمير سطام بن عبدالعزيز، حي الورود، الخرج 16278","hours":"الأحد – الخميس: 3:00 م – 12:00 منتصف الليل\nالجمعة – السبت: 2:00 م – 12:00 منتصف الليل","phone":"0502541466","map":"https://maps.app.goo.gl/Qa59V8gmFLsCQtACA","lat":24.1670999,"lng":47.3124542,"note":""},{"id":38,"name":"النهضة-بريدة","region":"الوسطى","address":"طريق عثمان بن عفان، حي النهضة، بريدة 52388","hours":"الأحد – الخميس: 7:00 ص – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت: 10:00 ص – 1:00 ص","phone":"0557286226","map":"https://maps.app.goo.gl/LyqNmhcqbSBb1t486","lat":26.4141296,"lng":43.9229891,"note":""},{"id":39,"name":"الفيصلية – الرياض","region":"الوسطى","address":"طريق الأمير سلطان بن عبدالعزيز، حي الفيصلية، الخرج 16441","hours":"الأحد – الخميس: 3:00 م – 12:00 منتصف الليل\nالجمعة – السبت: 2:00 م – 12:00 منتصف الليل","phone":"0539121385","map":"https://maps.app.goo.gl/A8mWDDJaU7wQsLJa7","lat":24.1532216,"lng":47.3539572,"note":""},{"id":40,"name":"الراشدية – مكة","region":"الغربية","address":"7924 شارع 66، المغمس 1، MERD7924، 4887، مكة المكرمة 24274","hours":"السبت – الخميس: 3:00 م – 1:00 ص","phone":"0558432645","map":"https://maps.app.goo.gl/NmaUMfmEvxXA19sf9","lat":21.4710963,"lng":39.9999487,"note":""},{"id":41,"name":"زهرة العمرة- مكة","region":"الغربية","address":"شارع أم المؤمنين ريحانة بنت زيد، حي الصالحية، جدة 54443","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0557238845","map":"https://maps.app.goo.gl/i8vYUk3ZUYVVb95Z6","lat":21.5136506,"lng":39.7839335,"note":""},{"id":42,"name":"الصالحية – جدة","region":"الغربية","address":"شارع أم المؤمنين ريحانة بنت زيد، حي الصالحية، جدة 54443","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0559639313","map":"https://maps.app.goo.gl/BN9tEk9ebbyk2UU37","lat":21.5532569,"lng":39.7761508,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: الصالحية – جدة. اتأكد منه."},{"id":43,"name":"الشرائع مخطط خمسة – مكة","region":"الغربية","address":"شارع حمد، حي الشرائع، مكة المكرمة 24432","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0502423415","map":"https://maps.app.goo.gl/smuJ7CkTMEjaZnYD9","lat":21.4908454,"lng":39.940661,"note":""},{"id":44,"name":"حي السلام","region":"الغربية","address":"3616 شارع الحارث بن عوف، حي السلام، تربة 29751","hours":"يومياً 3:00 م – 11:00 م","phone":"0537371210","map":"https://maps.app.goo.gl/eXVdMSWseJyXEXrq8","lat":21.2111242,"lng":41.6368542,"note":""},{"id":45,"name":"الرياض – جدة","region":"الغربية","address":"شارع زين العابدين، مخطط الرياض، جدة 23839","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0536040298","map":"https://maps.app.goo.gl/sRRZnnEETfPx8WGn9","lat":21.8532209,"lng":39.2032133,"note":""},{"id":46,"name":"العزيزية – المدينة","region":"الغربية","address":"شارع الإمام البخاري، حي الدفاع، المدينة المنورة 42374","hours":"يومياً: 3:00 م – 2:00 ص","phone":"0536317137","map":"https://maps.app.goo.gl/6UWgQTasXt9JHDvK6","lat":24.4498223,"lng":39.5209591,"note":""},{"id":47,"name":"ساري – المدينة","region":"الغربية","address":"3546 شارع الأمير محمد بن عبدالعزيز، حي العريض، DMAE7224، 7224، المدينة المنورة 42314","hours":"يومياً: 3:00 م – 12:00 منتصف الليل","phone":"0531962221","map":"https://maps.app.goo.gl/iEatoA3A8rKBZLvC9","lat":24.4808971,"lng":39.6439411,"note":""},{"id":48,"name":"ممشى الهجرة – المدينة","region":"الغربية","address":"شارع أيمن بن عبيد، حي القصواء، المدينة المنورة 42391","hours":"يومياً: 3:00 م – 2:00 ص","phone":"0555367608","map":"https://maps.app.goo.gl/75xK2hDwhDzF5smcA","lat":24.4249015,"lng":39.5892052,"note":""},{"id":49,"name":"ينبع البحر","region":"الغربية","address":"طريق علي بن أبي طالب، حي الإمارة، ينبع 46422","hours":"الخميس – الجمعة: 3:00 م – 2:00 ص\nالسبت – الأربعاء: 3:00 م – 1:00 ص","phone":"0570859215","map":"https://maps.app.goo.gl/J4C96niQRLyMLHG39","lat":24.0871032,"lng":38.0444552,"note":""},{"id":50,"name":"حي الخالديه – الجموم","region":"الغربية","address":"طريق الجموم – الهدا، حي الخالدية، الجموم 12345","hours":"يومياً 2:00 م – 2:00 ص","phone":"0500529437","map":"https://maps.app.goo.gl/ayqrERDNFj3xtffu5","lat":21.6101111,"lng":39.6997598,"note":""},{"id":51,"name":"الريان – جدة","region":"الغربية","address":"M6R7+J6 Al Rayaan, Jeddah","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 3:00 م – 1:00 ص","phone":"0540359345","map":"https://maps.app.goo.gl/hLwZkCr96WNDEaMAA","lat":21.6915972,"lng":39.2131211,"note":""},{"id":52,"name":"السداد- شهار الطائف","region":"الغربية","address":"حي شهار، TAAE2546، 2546 السداد، 6393، الطائف 26513،","hours":"يومياً: 1:30 م – 1:00 ص","phone":"0530500221","map":"","lat":null,"lng":null,"note":"مفيش لوكيشن للفرع ده على الموقع، جوجل هيدور بالعنوان. أول زيارة سجل موقعه."},{"id":53,"name":"البيعة- الطائف","region":"الغربية","address":"شارع الخمسين، حي الجال، 4476، الطائف 26523،","hours":"السبت – الخميس: 1:30 م – 1:00 ص\nالجمعة: 2:30 م – 1:00 ص","phone":"0560216886","map":"https://maps.app.goo.gl/i7osZJwjaraotot17","lat":21.2778509,"lng":40.4368585,"note":""},{"id":54,"name":"الحوية – الطائف","region":"الغربية","address":"شارع الستين، حي الحوية، الطائف ،26576","hours":"السبت – الخميس: 1:30 م – 1:00 ص\nالجمعة: 2:00 م – 1:00 ص","phone":"0531191007","map":"https://maps.app.goo.gl/HQ7Dqr4BgLxAxTsF9","lat":21.4368695,"lng":40.4826742,"note":""},{"id":55,"name":"(القنفذة)","region":"الغربية","address":"شارع الستين، حي الحوية، الطائف 26576","hours":"يومياً 3:00 م – 11:00 م","phone":"0533097805","map":"https://maps.app.goo.gl/Wig2EBm75wjwvm9t9","lat":19.1344259,"lng":41.0755876,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: خلية خالد -القنفذة. اتأكد منه."},{"id":56,"name":"العوالي – مكة","region":"الغربية","address":"شارع إبراهيم الجفالي، 8628، مكة المكرمة 24371","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:30 م – 1:00 ص","phone":"0555207104","map":"https://maps.app.goo.gl/mDEu78HNZGCYF2wX8","lat":21.3659667,"lng":39.8306203,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: حي ولي العهد. اتأكد منه."},{"id":57,"name":"الشرائع – مكة","region":"الغربية","address":"شارع المهندس عمر قاضي، حي الخضراء، مكة المكرمة 24267","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0501231238","map":"https://maps.app.goo.gl/HjN7eYBbvHsqXhWNA","lat":21.4680863,"lng":39.943075,"note":""},{"id":58,"name":"النوارية – مكة","region":"الغربية","address":"طريق الأمير نايف بن عبدالعزيز، حي الحمراء أم الجود، مكة المكرمة 24331","hours":"يومياً: 3:00 م – 1:30 ص","phone":"0552047962","map":"https://maps.app.goo.gl/PeC8m6zdYtuMm2ud8","lat":21.4038596,"lng":39.7038491,"note":""},{"id":59,"name":"الصالحية – جدة","region":"الغربية","address":"أم المؤمنين ريحانة بنت زيد , Al-Salehiyah, Jeddah 54443","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:30 م – 1:00 ص","phone":"0555979460","map":"https://maps.app.goo.gl/JCseYMAV7vJHuuvG9","lat":21.5532569,"lng":39.7761508,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: الصالحية – جدة. اتأكد منه."},{"id":60,"name":"النوارية – مكة","region":"الغربية","address":"شارع عتاب بن أسيد، حي بطحاء قريش، مكة المكرمة 24352","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0531959851","map":"https://maps.app.goo.gl/WJE34piKeVahvP4m6","lat":21.3233387,"lng":39.6827044,"note":""},{"id":61,"name":"حي ولي العهد","region":"الغربية","address":"شارع الستين، حي ولي العهد، مكة المكرمة 24567","hours":"يومياً 3:00 م – 11:00 م","phone":"0500968933","map":"https://maps.app.goo.gl/A3rWdt4qm9y5viWB6","lat":21.3659667,"lng":39.8306203,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: العوالي – مكة. اتأكد منه."},{"id":62,"name":"حي الشوقية – مكة","region":"الغربية","address":"شارع الدكتور عبدالقادر كوشك، حي الشوقية، مكة المكرمة 24351","hours":"يومياً: 3:00 م – 2:30 ص","phone":"0506604556","map":"https://maps.app.goo.gl/iYVcmzKf1GrFxncW9","lat":21.376542,"lng":39.7896628,"note":""},{"id":63,"name":"حي الحمراء – مكة","region":"الغربية","address":"شارع آمنة بنت وهب، حي الحمراء أم الجود، مكة المكرمة 23333","hours":"الخميس – السبت: 3:00 م – 1:00 ص\nالأحد – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0569909748","map":"https://maps.app.goo.gl/fXthcP8ESWXJtzwa9","lat":21.4248496,"lng":39.7727134,"note":""},{"id":64,"name":"الوزيرية – جدة","region":"الغربية","address":"عمارة النعمان، حي الوزيرية، مدائن الفهد، جدة 22343","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0537321324","map":"https://maps.app.goo.gl/mHfRUByxw4xgb7jL9","lat":21.4624637,"lng":39.2440078,"note":""},{"id":65,"name":"طريق الامير سلطان – جدة","region":"الغربية","address":"طريق الأمير سلطان، حي النهضة، جدة 23333","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0557811784","map":"https://maps.app.goo.gl/6HSJnNqebDrPVZkR8","lat":21.6182185,"lng":39.1381106,"note":""},{"id":66,"name":"الصفا (ام القرى) – جدة","region":"الغربية","address":"4418 شارع أم القرى، حي الصفا، جدة 23456","hours":"يومياً: 1:00 م – 3:00 ص","phone":"0502289983","map":"https://maps.app.goo.gl/HGU9zhbN9ThRdadW9","lat":21.5955084,"lng":39.2154632,"note":""},{"id":67,"name":"الروضة – جدة","region":"الغربية","address":"4418شارع حمد الجاسر، حي الروضة، جدة 11132","hours":"السبت – الخميس: 6:00 ص – 2:00 ص\nالجمعة: 1:00 م – 2:00 ص","phone":"0557687686","map":"https://maps.app.goo.gl/9ffewck7nXMcpt57A","lat":21.5754469,"lng":39.1577037,"note":""},{"id":68,"name":"المروة – جدة","region":"الغربية","address":"4418طريق الأمير متعب بن عبدالعزيز، حي المروة، جدة 23544","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0554092208","map":"https://maps.app.goo.gl/hzsKvub7qtTxkQd66","lat":21.6236996,"lng":39.1958842,"note":""},{"id":69,"name":"بحرة – جدة","region":"الغربية","address":"طريق مكة القديم ,بحرة 43333","hours":"السبت – الأربعاء: 3:00 م – 1:00 ص\nالخميس – الجمعة: 3:00 م – 2:00 ص","phone":"0550206023","map":"https://maps.app.goo.gl/ietfzx51bLyiFje59","lat":21.4025858,"lng":39.4573954,"note":""},{"id":70,"name":"الحرازات – جدة","region":"الغربية","address":"4418طريق المئة، حي الحرازات، جدة 22393","hours":"يومياً: 2:00 م – 2:00 ص","phone":"0560646377","map":"https://maps.app.goo.gl/56SEoLuyr5kdy64J8","lat":21.4784325,"lng":39.3591499,"note":""},{"id":71,"name":"البترجي – جدة","region":"الغربية","address":"شارع البترجي، حي الزهراء، جدة 23522","hours":"(يومياً 3:00 م – 11:00 م)","phone":"0573810697","map":"https://maps.app.goo.gl/w53iVgT5yFVzmQ9SA","lat":21.5983751,"lng":39.1246491,"note":""},{"id":72,"name":"الروابي – جدة","region":"الغربية","address":"5491 الطريق الدائري، حي الروابي، JIUA7976، 7976، جدة 22345","hours":"الأحد والخميس والجمعة: 2:00 م – 2:00 ص\nالسبت والثلاثاء والأربعاء: 2:00 م – 1:00 ص\nالاثنين: 1:00 م – 1:00 ص","phone":"0568501300","map":"https://maps.app.goo.gl/krena2cnEbX2wqSi6","lat":21.4768592,"lng":39.2711748,"note":""},{"id":73,"name":"الربوة – جدة","region":"الغربية","address":"7335 طريق المكرونة، حي الربوة، جدة 23448","hours":"الأحد – الجمعة: 1:00 م – 1:00 ص\nالسبت: 1:00 م – 12:30 ص","phone":"0550846463","map":"https://maps.app.goo.gl/ni6EacQFvFG9iYe57","lat":21.5918195,"lng":39.1860836,"note":""},{"id":74,"name":"الحمدانية – جدة","region":"الغربية","address":"شارع عمرو بن أبي وقاص الفرعي، حي الفلاح، جدة 62465،","hours":"الخميس: 10:00 ص – 2:00 ص\nالجمعة: 1:00 م – 2:00 ص\nالسبت – الأربعاء: 10:00 ص – 1:00 ص","phone":"0550586582","map":"https://maps.app.goo.gl/xnX5k6KAn3Fjg6cc8","lat":21.7686623,"lng":39.1924849,"note":""},{"id":75,"name":"السنابل – جدة","region":"الغربية","address":"شارع فهد بن خرينق، حي السنابل، جدة 2244","hours":"السبت – الأربعاء: 12:00 ظهراً – 12:00 منتصف الليل\nالخميس: 12:00 ظهراً – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص","phone":"0508426126","map":"https://maps.app.goo.gl/JPfPaRaN1CtuyMMCA","lat":21.395595,"lng":39.274793,"note":""},{"id":76,"name":"التيسير – جدة","region":"الغربية","address":"شارع فلسطين، حي مريخ، جدة 23252","hours":"الخميس – الجمعة: 3:00 م – 1:00 ص\nالسبت – الأربعاء: 3:00 م – 12:00 منتصف الليل","phone":"0537727892","map":"https://maps.app.goo.gl/kiikoxz9WCKkoUrF6","lat":21.5526388,"lng":39.2841759,"note":""},{"id":77,"name":"ابحر الشمالية – جدة","region":"الغربية","address":"4766 شارع عبدالرحمن بن أبي ياسر، حي الشراع، JHYB7287، 7287، جدة 23816","hours":"يومياً: 3:00 م – 3:00 ص","phone":"0555632584","map":"https://maps.app.goo.gl/TDND61cP8DMpVVVw6","lat":21.766452,"lng":39.1117846,"note":""},{"id":78,"name":"الواحة – جدة","region":"الغربية","address":"3339 شارع السامر، حي الواحة، JCWA8467، 8467، جدة 23354","hours":"يومياً: 2:00 م – 2:00 ص","phone":"0502678277","map":"https://maps.app.goo.gl/t9FjHXZYNMxBY6eb9","lat":21.5623397,"lng":39.2440341,"note":""},{"id":79,"name":"الخمرة- جدة","region":"الغربية","address":"طريق الليث الفرعي، حي القرينية، جدة 22535","hours":"الأحد – الأربعاء: 6:30 ص – 12:00 منتصف الليل\nالخميس: 6:30 ص – 1:00 ص\nالجمعة: 2:00 م – 1:00 ص\nالسبت: 2:00 م – 12:00 منتصف الليل","phone":"0502273370","map":"https://maps.app.goo.gl/FoNKRowHrEe5424B8","lat":21.3150301,"lng":39.2606529,"note":""},{"id":80,"name":"النسيم – جدة","region":"الغربية","address":"حي النسيم، جدة 23233","hours":"يومياً: 1:00 م – 2:00 ص","phone":"0508069114","map":"https://maps.app.goo.gl/3i6ju4phyPnwsYqZ8","lat":21.5153805,"lng":39.2241506,"note":""},{"id":81,"name":"الأجاويد – جدة","region":"الغربية","address":"شارع سهل بن عمرو الفرعي، حي الأجاويد، جدة 22441","hours":"الأحد – الخميس: 7:00 ص – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت: 10:00 ص – 1:00 ص","phone":"0555836338","map":"https://maps.app.goo.gl/nNnKht1eNdb1V3oD6","lat":21.419072,"lng":39.2967923,"note":""},{"id":82,"name":"طيبة – جدة","region":"الغربية","address":"حي، شارع ثابت بن معاذ الأنصاري, Taiba, Jeddah 23831","hours":"الأحد – الخميس: 7:00 ص – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت: 10:00 ص – 1:00 ص","phone":"0555021281","map":"https://maps.app.goo.gl/wXwUB5QcFHAiPaF58","lat":21.7955508,"lng":39.1355039,"note":""},{"id":83,"name":"الصفا – جدة","region":"الغربية","address":"طريق الأمير متعب بن عبدالعزيز، حي الصفا، جدة 23453","hours":"الأحد – الخميس: 7:00 ص – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص\nالسبت: 10:00 ص – 1:00 ص","phone":"0500834700","map":"https://maps.app.goo.gl/Tyv5DuvqVbFMcWF57","lat":21.5666992,"lng":39.2115855,"note":""},{"id":84,"name":"ابرق الرغامة – جدة","region":"الغربية","address":"7802 طريق الملك عبدالله، حي أبرق الرغامة، JARB7802، 3652، جدة 22272","hours":"الخميس: 10:00 ص – 2:00 ص\nالجمعة: 1:30 م – 2:00 ص\nالسبت – الأربعاء: 10:00 ص – 1:00 ص","phone":"0538628868","map":"https://maps.app.goo.gl/ybn15ctpghF7SxmM9","lat":21.5051307,"lng":39.3007122,"note":""},{"id":85,"name":"النعيرية","region":"الشرقية","address":"Al Aziziyah, Nairyah 23332","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0501519787","map":"https://maps.app.goo.gl/GfzrhK2NRtunurpR9","lat":27.4684748,"lng":48.5050431,"note":""},{"id":86,"name":"راس تنورة","region":"الشرقية","address":"طريق الملك عبدالله بن عبدالعزيز ,المنتزه ,راس تنورة 23332","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0579309897","map":"https://maps.app.goo.gl/wk3CAbnLuDXQmzAj8","lat":26.7054253,"lng":50.0519003,"note":""},{"id":87,"name":"حفر الباطن","region":"الشرقية","address":"طريق King Abdulaziz Rd, Al Faisaliyah, Hafar Al Batin 39951","hours":"يومياً: 12:00 ظهراً – 12:00 منتصف الليل","phone":"0579288837","map":"https://maps.app.goo.gl/MdcGPLJbBaZrGrqSA","lat":28.4017777,"lng":45.9655483,"note":""},{"id":88,"name":"الحزام الاخضر- الخبر","region":"الشرقية","address":"طريق الأمير فيصل بن فهد، حي الحزام الأخضر، الخبر 34436","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0554487824","map":"https://maps.app.goo.gl/7PVY46JC8668s6rS8","lat":26.3059069,"lng":50.1904924,"note":""},{"id":89,"name":"الهيئة الملكية – الجبيل","region":"الشرقية","address":"خلية خالد الجبيل الصناعيه جلموده","hours":"السبت – الأربعاء: 11:30 ص – 11:30 م\nالخميس – الجمعة: 11:30 ص – 12:30 ص","phone":"0539936656","map":"https://maps.app.goo.gl/AxXFLmE6huKaNDE56","lat":27.1593988,"lng":49.5353888,"note":""},{"id":90,"name":"حي الروضة، الهفوف","region":"الشرقية","address":"شارع الستين، حي الروضة، الهفوف 36362","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0573932300","map":"https://maps.app.goo.gl/Zb5XbMi66xk1jYtw9","lat":25.3572703,"lng":49.6077735,"note":""},{"id":91,"name":"الزرقاء","region":"الشرقية","address":"طريق الملك فهد، حي الزرقاء، بريدة 52372","hours":"يومياً 3:00 م – 11:00 م","phone":"0573890004","map":"https://maps.app.goo.gl/RpSfJmQDuxboyJzX9","lat":26.3398681,"lng":43.9321785,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: الزرقاء-بريدة. اتأكد منه."},{"id":92,"name":"طريق الملك عبدالله-الهفوف","region":"الشرقية","address":"طريق الملك عبدالله، جنوب الهفوف، الهفوف 23333","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0509888473","map":"https://maps.app.goo.gl/3VgCHGaBFr6sT2Kr7","lat":25.3096257,"lng":49.556444,"note":""},{"id":93,"name":"حي القصور","region":"الشرقية","address":"طريق الأمير محمد بن فهد الفرعي، حي القصور، الظهران 23453،","hours":"يومياً 3:00 م – 11:00 م","phone":"0537144489","map":"https://maps.app.goo.gl/ouoGXYuNM2BT4i938","lat":26.3375091,"lng":50.1542411,"note":""},{"id":94,"name":"البلد – الجبيل","region":"الشرقية","address":"9349 طريق أبو بكر الصديق، وسط مدينة الجبيل، الجبيل 35518","hours":"يومياً: 12:00 ظهراً – 12:00 منتصف الليل","phone":"0553797772","map":"https://maps.app.goo.gl/M9KQ9hzUeP6i7gUX9","lat":26.9882902,"lng":49.6480013,"note":""},{"id":95,"name":"العزيزية – الخبر","region":"الشرقية","address":"حي العزيزية، الخبر 34741","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0573656242","map":"https://maps.app.goo.gl/ut5nG6yn28ugvKWM7","lat":26.1726875,"lng":50.1619375,"note":""},{"id":96,"name":"العزيزية – الخفجي","region":"الشرقية","address":"شارع الملك عبدالله بن عبدالعزيز، حي العزيزية، الخفجي 23462","hours":"يومياً: 7:00 ص – 2:00 ص","phone":"0537444209","map":"","lat":null,"lng":null,"note":"مفيش لوكيشن للفرع ده على الموقع، جوجل هيدور بالعنوان. أول زيارة سجل موقعه."},{"id":97,"name":"المروج – تبوك","region":"الشرقية","address":"CHQ3+893, شارع البازعي, Murujal Amir, Tabuk 47315","hours":"السبت – الخميس: 10:00 ص – 12:00 ظهراً | 3:00 م – 2:00 ص\nالجمعة: 3:00 م – 2:00 ص","phone":"0537470672","map":"https://maps.app.goo.gl/KWMRozXpGmo8etAw9","lat":28.4383465,"lng":36.5533356,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: تبوك. اتأكد منه."},{"id":98,"name":"الشعلة- الخبر","region":"الشرقية","address":"شارع الملك عبدالله بن عبدالعزيز، حي العزيزية، الخفجي 23462","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0502464515","map":"https://maps.app.goo.gl/pu8s1TKtnDyVCzD98","lat":26.3684343,"lng":50.0922562,"note":""},{"id":99,"name":"الفيصلية-الدمام","region":"الشرقية","address":"شارع أبو بكر الصديق، حي الفيصلية، الدمام 32272","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0502590481","map":"https://maps.app.goo.gl/jtQ3rcthVc6gYTHb6","lat":26.3835386,"lng":50.0552473,"note":""},{"id":100,"name":"بلجرشي","region":"الجنوبية","address":"7924 شارع 66، المغمس 3840 طريق الملك عبدالعزيز، بلجرشي 65629","hours":"السبت – الأربعاء: 12:30 م – 12:00 منتصف الليل\nالخميس – الجمعة: 1:00 م – 12:00 منتصف الليل","phone":"0558752946","map":"https://maps.app.goo.gl/GDXVfwQT6Y1o2imY6","lat":19.8689439,"lng":41.5732691,"note":""},{"id":101,"name":"المجاردة","region":"الجنوبية","address":"7924حي اليمامة، المجاردة 63836","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0555025160","map":"https://maps.app.goo.gl/FHdfoe5nKiqK8dBS8","lat":19.1051255,"lng":41.9300167,"note":""},{"id":102,"name":"(أحد رفيدة)","region":"الجنوبية","address":"طريق الملك خالد، حي الخليج، أحد رفيدة 62242","hours":"يومياً: 3:00 م – 12:00 منتصف الليل","phone":"0506526889","map":"https://maps.app.goo.gl/4K9roadvpxbdqs4x7","lat":18.1914054,"lng":42.8231888,"note":""},{"id":103,"name":"النماص","region":"الجنوبية","address":"8125 طريق الملك فيصل، حي السلام، AIAA8125، 3152، النماص 67387","hours":"يومياً 3:00 م – 11:00 م","phone":"0559859640","map":"https://maps.app.goo.gl/QvUAgGC37YgpVVQs8","lat":19.1328823,"lng":42.1295053,"note":""},{"id":104,"name":"محايل – عسير","region":"الجنوبية","address":"حي الحيلة الغربي، محايل عسير 63312","hours":"يومياً: 3:00 م – 2:00 ص","phone":"0557401377","map":"https://maps.app.goo.gl/h8uSekRnPaEodUxV8","lat":18.5075003,"lng":42.0649757,"note":""},{"id":105,"name":"بارق","region":"الجنوبية","address":"7924طريق الملك عبدالله، بارق 63916","hours":"يومياً 3:00 م – 11:00 م","phone":"0550840823","map":"https://maps.app.goo.gl/4ubdjuJ9a6bqtGKR7","lat":18.9346875,"lng":41.9380625,"note":""},{"id":106,"name":"بيشة","region":"الجنوبية","address":"طريق الملك سعود، حي المطار، بيشة 13407","hours":"يومياً 3:00 م – 11:00 م","phone":"0505771598","map":"https://maps.app.goo.gl/FVCSfXs77G8cWBQB8","lat":20.0134875,"lng":42.6264836,"note":""},{"id":107,"name":"المنسك-ابها","region":"الجنوبية","address":"أبها 62527","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص","phone":"0535700663","map":"https://maps.app.goo.gl/xUoRsK8ezW2WekRS8","lat":18.2233511,"lng":42.5578499,"note":""},{"id":108,"name":"الفرع المحالة- خميس مشيط","region":"الجنوبية","address":"2230، حي المحالة، أبها 62561","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالجمعة: 1:00 م – 1:00 ص","phone":"0555866719","map":"https://maps.app.goo.gl/mfisj3Uw7f3dbqEH9","lat":18.2577945,"lng":42.5942155,"note":""},{"id":109,"name":"المية – خميس مشيط","region":"الجنوبية","address":"طريق الأمير سلطان, Khamis Mushait 62217","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص","phone":"0509995290","map":"https://maps.app.goo.gl/7by66CH73njvXgbK8","lat":18.2438555,"lng":42.6851049,"note":""},{"id":110,"name":"مخطط الاثايبة – نجران","region":"الجنوبية","address":"طريق الملك سعود، مخطط العذيبة الشمالية الزراعي، نجران 66255","hours":"يومياً: 3:00 م – 12:00 منتصف الليل","phone":"0559181920","map":"","lat":null,"lng":null,"note":"مفيش لوكيشن للفرع ده على الموقع، جوجل هيدور بالعنوان. أول زيارة سجل موقعه."},{"id":111,"name":"المطار- بيشة","region":"الجنوبية","address":"6358 شارع وادي الدواسر العام، 4142، وادي الدواسر 18521","hours":"الأحد – الأربعاء: 3:00 م – 12:30 ص\nالخميس – السبت: 3:00 م – 1:00 ص","phone":"0508839804","map":"https://maps.app.goo.gl/1vNpeUCCh5ZWk82d7","lat":20.458351,"lng":44.8097442,"note":""},{"id":112,"name":"احد المسارحة – جيزان","region":"الجنوبية","address":"طريق الملك عبدالله، حي العز، أحد المسارحة 86211","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0538442877","map":"https://maps.app.goo.gl/uHRUiWSWrgyoixVz9","lat":16.7104636,"lng":42.9486875,"note":""},{"id":113,"name":"الدرب","region":"الجنوبية","address":"الدرب 89886","hours":"يومياً 3:00 م – 11:00 م","phone":"0508910703","map":"https://maps.app.goo.gl/NFBSNoi7X1fALgnr5","lat":17.7376245,"lng":42.2714531,"note":""},{"id":114,"name":"المطار-جيزان","region":"الجنوبية","address":"جازان 12552","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0563941404","map":"https://maps.app.goo.gl/WXU3BoDH8wy7te6JA","lat":16.8976635,"lng":42.5786676,"note":""},{"id":115,"name":"صبيا","region":"الجنوبية","address":"(طريق الملك فهد، صبيا 85299)","hours":"(يومياً 3:00 م – 11:00 م)","phone":"0500335998","map":"https://maps.app.goo.gl/4oC6enxiMgZXKeay6","lat":17.1612105,"lng":42.6428598,"note":""},{"id":116,"name":"طريق الامير سلطان- ابو عريش","region":"الجنوبية","address":"طريق الأمير سلطان، أبو عريش 84721","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0561199404","map":"https://maps.app.goo.gl/cfAQtWEuQx7nAjKU6","lat":16.9568745,"lng":42.810879,"note":""},{"id":117,"name":"شرورة","region":"الجنوبية","address":"مخطط ب، شرورة 68342","hours":"يومياً: 3:00 م – 1:00 ص","phone":"0537753906","map":"https://maps.app.goo.gl/11h7VyLdNS1W559PA","lat":17.4905579,"lng":47.0818527,"note":""},{"id":118,"name":"الباحة","region":"الجنوبية","address":"مخطط ب، شرورة 68342","hours":"يومياً 3:00 م – 11:00 م","phone":"0506886835","map":"https://maps.app.goo.gl/b1JxdvST4Vmxoo8j8","lat":20.0235052,"lng":41.476458,"note":""},{"id":119,"name":"حي الشاطئ","region":"الجنوبية","address":"شارع مكة المكرمة، حي الشاطئ، جازان 82812","hours":"يومياً 3:00 م – 11:00 م","phone":"0560434656","map":"https://maps.app.goo.gl/bqwg2sYZ68e899b2A","lat":16.9287187,"lng":42.5587653,"note":""},{"id":120,"name":"خلية خالد -القنفذة","region":"الجنوبية","address":"شارع الملك فهد, Al Qunfudhah 28821","hours":"الخميس – الجمعة: 12:00 ظهراً – 1:00 ص\nالسبت – الأربعاء: 12:00 ظهراً – 12:00 منتصف اللي","phone":"0533097805","map":"https://maps.app.goo.gl/9vALHis3TuHby8aj6","lat":19.1344259,"lng":41.0755876,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: (القنفذة). اتأكد منه."},{"id":121,"name":"نمرة – العرضية الشمالية","region":"الجنوبية","address":"الشارع العام، نمرة 34562","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0556406535","map":"https://maps.app.goo.gl/tgyLk58TUYSe64Am6","lat":19.5782426,"lng":41.6700453,"note":""},{"id":122,"name":"الموسى – خميس مشيط","region":"الجنوبية","address":"حي الموسى، خميس مشيط 62463","hours":"الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص","phone":"0509477597","map":"https://maps.app.goo.gl/WHZqQCCVZPr9p6eh8","lat":18.3317179,"lng":42.7627831,"note":""},{"id":123,"name":"الضيافة – خميس مشيط","region":"الجنوبية","address":"الظرفة 119، خميس مشيط 62432","hours":"السبت – الخميس: 3:00 م – 1:00 ص\nالجمعة: 1:00 م – 1:00 ص","phone":"0550226450","map":"https://maps.app.goo.gl/ScdpGsQG83a95MqS6","lat":18.279388,"lng":42.693082,"note":""},{"id":124,"name":"الاخضر","region":"الشمالية","address":"إبراهيم الخليل, Alsafa, Tabuk 23333","hours":"يومياً: 1:00 م – 1:00 ص","phone":"0549844327","map":"https://maps.app.goo.gl/HRyBeNKHvQxqHXsr8","lat":28.3664328,"lng":36.503662,"note":""},{"id":125,"name":"الخزامى – حائل","region":"الشمالية","address":"سليط الأنصاري، السويفلة، حائل 55481","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0579271762","map":"https://maps.app.goo.gl/oj9V7QpksRzQQgnz8","lat":27.5666924,"lng":41.7303112,"note":""},{"id":126,"name":"سكاكا","region":"الشمالية","address":"X696+JG6, Al Shalhub, Sakaka 72341","hours":"يومياً: 1:00 م – 1:00 ص","phone":"0557644029","map":"https://maps.app.goo.gl/RE2ufHF6FdJhj7LU7","lat":29.96904,"lng":40.211182,"note":""},{"id":127,"name":"تبوك","region":"الشمالية","address":"شارع البازعي، مروج الأمير، تبوك","hours":"(يومياً 3:00 م – 11:00 م)","phone":"0537470672","map":"https://maps.app.goo.gl/BYVChPr6VUCLqrs6A","lat":28.4383465,"lng":36.5533356,"note":"نفس اللوكيشن على الموقع مستخدم لفرع: المروج – تبوك. اتأكد منه."},{"id":128,"name":"النقرة-حائل","region":"الشمالية","address":"FMC7+G6H، فهد العلى العريفي, An Naqrah, Hail 55433","hours":"السبت – الأربعاء: 3:00 م – 12:00 منتصف الليل\nالخميس – الجمعة: 3:00 م – 1:00 ص","phone":"0501275889","map":"https://maps.app.goo.gl/aBejoan5GLLXW5Zc6","lat":27.471297,"lng":41.663118,"note":""}];
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const API = 'https://script.google.com/macros/s/AKfycbxryj4GQR0OHB8f_3dsNuWevojqYFBHt3ALcEIhYBTp7qy8d5xJBaK9py9Xwo8X4A8a/exec';   // رابط الـ Web app؛ فاضي = من غير حسابات
+let session = (() => { try { return JSON.parse(localStorage.getItem('session')) } catch { return null } })();
+const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let plan = {}, done = {}, log = [], gone = [], fix = load('fix', {});
+function readLocal() { plan = load(scope('plan'), {}); done = load(scope('done'), {}); log = load(scope('log'), []); gone = load(scope('gone'), []) }
+readLocal();
+let view = 'today', day = null, region = 'الكل', query = '', draft = [], draftText = '';
+const byId = Object.fromEntries(B.map(b => [b.id, b]));
+
+/* ---------- الحساب والمزامنة ---------- */
+async function api(body) {
+  // text/plain عشان Apps Script يقبل الطلب من غير preflight
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
+  const j = await r.json();
+  if (j.error === 'auth') { signOut(); throw new Error('auth') }
+  return j;
+}
+function persist() {
+  save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); save(scope('gone'), gone);
+  if (API && session) { save(scope('dirty'), true); push() }
+}
+// خانة السيرفر ليها حد؛ أقدم الزيارات بتفضل في تاب «الزيارات»
+function payload() {
+  let n = log.length, s;
+  do s = JSON.stringify({ plan, done, log: log.slice(0, n), gone }); while (s.length > 44000 && (n -= 10) > 0);
+  return s;
+}
+let pushing = Promise.resolve();
+function push() {
+  return pushing = pushing.then(async () => {
+    if (!session || !load(scope('dirty'), false)) return;
+    const sent = payload();
+    const j = await api({ action:'save', token:session.token, data:JSON.parse(sent) });
+    if (j.ok && sent === payload()) save(scope('dirty'), false);
+  }).catch(() => {});   // مفيش نت: يتبعت المرة الجاية
+}
+function adopt(j) {
+  if (!load(scope('dirty'), false)) { plan = j.data.plan || {}; done = j.data.done || {}; log = j.data.log || []; gone = j.data.gone || []; save(scope('gone'), gone); save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log) }
+  fix = j.fix || {}; save('fix', fix);
+}
+async function sync() {
+  if (!API || !session) return;
+  await push();
+  try { const j = await api({ action:'load', token:session.token }); if (j.ok) { adopt(j); if (view === 'today' || view === 'log') render() } } catch {}
+}
+function signOut() { users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; draft = []; draftText = ''; day = null; view = 'today'; render() }
+async function signIn() {
+  const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
+  if (!user || !pass) return msg.textContent = 'اكتب اسم الدخول والباسورد';
+  msg.textContent = 'لحظة...';
+  try {
+    const j = await api({ action:'login', user, pass });
+    if (!j.ok) return msg.textContent = { bad:'الاسم أو الباسورد غلط', locked:'محاولات كتير. جرب بعد ربع ساعة' }[j.error] || 'حصلت مشكلة، جرب تاني';
+    session = { user:j.user, name:j.name, token:j.token, admin:!!j.admin }; save('session', session);
+    readLocal(); adopt(j); view = 'today'; render(); push();
+  } catch { msg.textContent = 'مفيش اتصال بالنت' }
+}
+
+/* ---------- لوحة الحساب الأساسي ---------- */
+let users = [], visits = [], adminMsg = '';
+const ADMIN_ERR = { login:'اسم الدخول لازم ٣ حروف على الأقل ومن غير مسافات', exists:'اسم الدخول ده موجود', short:'الباسورد ٦ حروف على الأقل', self:'ماينفعش على حسابك', forbidden:'الحساب ده مش مدير', taken:'الرقم السري ده ماينفعش، اختار رقم تاني' };
+async function adminCall(body) {
+  try {
+    const j = await api({ ...body, token:session.token });
+    if (!j.ok) { alert(ADMIN_ERR[j.error] || 'حصلت مشكلة، جرب تاني'); return false }
+    if (j.users) users = j.users;
+    if (j.visits) visits = j.visits;
+    adminMsg = ''; if (view === 'admin') render(); return true;
+  } catch { adminMsg = 'مفيش اتصال بالنت'; if (view === 'admin') render(); return false }
+}
+function adminView() {
+  return `<form class="card login" id="newUser"><h3>حساب مراقب جديد</h3>
+      <input id="nName" placeholder="اسم المراقب">
+      <input id="nUser" placeholder="اسم الدخول" autocapitalize="none" autocomplete="off">
+      <input id="nPass" placeholder="الباسورد (٦ على الأقل)" autocomplete="off">
+      <button class="go">إضافة</button></form>
+    ${adminMsg ? `<div class="warn">${adminMsg}</div>` : ''}
+    <h2>الحسابات (${users.length})</h2>
+    ${users.map(u => `<div class="card ${u.off ? 'done' : ''}"><h3>${esc(u.name)}</h3><div class="muted">${esc(u.user)}${u.admin ? ' — الحساب الأساسي' : ''}${u.off ? ' — موقوف' : ''}</div>
+      <div class="row"><button data-pass="${esc(u.user)}">باسورد جديد</button>${u.admin ? '' : `<button data-off="${esc(u.user)}" data-now="${u.off ? 1 : ''}">${u.off ? 'شغّل' : 'وقّف'}</button><button data-kill="${esc(u.user)}">امسح</button>`}</div></div>`).join('')}
+    <h2>آخر الزيارات (${visits.length})</h2>
+    ${visits.map(v => `<div class="card"><h3>${esc(v.n)}</h3><div class="muted">${esc(v.who)} — ${dateText(v.a)}${v.off ? ' — ملغي' : ''}</div><div class="times">${esc(times(v))}</div>${reviewShow(v)}</div>`).join('') || '<div class="card">لسه مفيش زيارات.</div>'}`;
+}
+async function changePass() {
+  const old = $('#oldPass').value, next = $('#newPass1').value, msg = $('#msg');
+  if (next.length < 6) return msg.textContent = 'الرقم الجديد ٦ على الأقل';
+  if (next !== $('#newPass2').value) return msg.textContent = 'الرقمين الجداد مش زي بعض';
+  msg.textContent = 'لحظة...';
+  try {
+    await push();
+    const j = await api({ action:'password', token:session.token, old, next });
+    if (!j.ok) return msg.textContent = { bad:'الرقم الحالي غلط', locked:'محاولات كتير. جرب بعد ربع ساعة', short:'الرقم الجديد ٦ على الأقل', taken:'الرقم ده ماينفعش، اختار رقم تاني' }[j.error] || 'حصلت مشكلة، جرب تاني';
+    session.token = j.token; save('session', session);
+    $('#passForm').reset(); msg.textContent = '✅ اتغير الرقم السري';
+  } catch { msg.textContent = 'مفيش اتصال بالنت' }
+}
+async function addUser() {
+  const body = { action:'admin.add', name:$('#nName').value.trim(), user:$('#nUser').value.trim(), pass:$('#nPass').value };
+  await adminCall(body);
+}
+
+/* ---------- مطابقة أسماء الفروع ---------- */
+const norm = s => String(s).replace(/[\u064B-\u0652\u0640\u200B-\u200F]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+  .replace(/[()\[\]\-–—_.:]/g,' ').replace(/(^|\s)(خليه خالد|فرع|حي|طريق|مخطط|محافظه)(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();
+const bare = s => norm(s).split(' ').map(w => w.length > 3 ? w.replace(/^ال/,'') : w).join(' ');
+const KEYS = B.map(b => { const [first, ...rest] = b.name.split(/\s*[-–]\s*/); return { id:b.id, full:bare(b.name), base:bare(first), city:bare(rest.join(' ')) } });
+const has = (text, part) => part.length > 1 && (' ' + text + ' ').includes(' ' + part + ' ');
+function match(seg) {
+  const q = bare(seg); if (q.length < 3) return [];
+  const scored = KEYS.map(k => {
+    let s = 0;
+    if (q === k.full) s = 100;
+    else if (has(q, k.base)) s = 70 + Math.min(k.base.length, 20) + (has(q, k.city) ? 5 : 0);
+    else if (has(k.full, q)) s = 60;
+    return { id:k.id, s };
+  }).filter(x => x.s);
+  const top = Math.max(0, ...scored.map(x => x.s));
+  return scored.filter(x => x.s === top).map(x => x.id);
+}
+const DAY_RE = /(?:يوم\s*)?(الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الثلاثا|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/;
+function parse(text) {
+  let current = 'بدون يوم'; const out = [];
+  for (let line of text.split('\n')) {
+    const d = line.match(DAY_RE);
+    if (d) { current = DAYS.find(x => norm(x).startsWith(norm(d[1]).slice(0,5))) || d[1]; line = line.replace(d[0], ' '); }
+    line = line.replace(/[0-9٠-٩]{1,4}\s*[\/\\]\s*[0-9٠-٩]{1,2}(\s*[\/\\]\s*[0-9٠-٩]{2,4})?/g, ' ');
+    for (let seg of line.split(/[،,;|\/+\t•*]+/)) {
+      seg = seg.replace(/^[\s\d٠-٩).\-–:]+|[\s:\-–]+$/g, '').trim();
+      if (!seg) continue;
+      const ids = match(seg);
+      out.push({ day:current, seg, ids, pick: ids.length === 1 ? ids[0] : '' });
+    }
+  }
+  return out;
+}
+
+/* ---------- الخرايط ---------- */
+const point = b => fix[b.id] || (b.lat != null ? [b.lat, b.lng] : null);
+const dest = b => { const p = point(b); return p ? p.join(',') : 'خلية خالد ' + b.name + ' ' + b.address };
+const nav = b => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest(b));
+const route = list => nav(list.at(-1)) + (list.length > 1 ? '&waypoints=' + encodeURIComponent(list.slice(0,-1).map(dest).join('|')) : '');
+const here = () => new Promise((ok, no) => navigator.geolocation
+  ? navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude, p.coords.accuracy]), no, { enableHighAccuracy:true, timeout:15000 })
+  : no());
+const km = (a, b) => { const r = Math.PI/180, x = (b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2), y = (b[0]-a[0])*r; return Math.hypot(x, y)*6371 };
+
+const STEPS = [['a','وصلت','📌 وصلت الفرع'], ['s','بدأت الزيارة','▶️ ابدأ الزيارة'], ['e','خلصت','⏹️ أنهِ الزيارة']];
+const clock = ms => new Date(ms).toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
+const dateText = ms => new Date(ms).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+const mins = v => v.e && v.s ? Math.max(0, Math.round((v.e - v.s) / 60000)) : null;
+const times = v => STEPS.filter(x => v[x[0]]).map(x => x[1] + ': ' + clock(v[x[0]])).join('  |  ') + (mins(v) != null ? `  (المدة ${mins(v)} دقيقة)` : '');
+function stamp(key, id, undo) {
+  const v = { ...(done[key] || { id }), n: byId[id]?.name };
+  if (undo) { const last = STEPS.filter(x => v[x[0]]).at(-1); if (last) delete v[last[0]] }
+  else { const next = STEPS.find(x => !v[x[0]]); if (next) v[next[0]] = Date.now() }
+  const old = done[key]?.a;
+  log = log.filter(x => !(x.id === id && x.a === old));
+  if (v.a) { done[key] = v; log = [v, ...log].slice(0, 250) } else { delete done[key]; if (old) gone = [old, ...gone].slice(0, 100) }
+  persist();
+}
+const logText = () => log.map(v => `${dateText(v.a)} - ${byId[v.id]?.name || ''}\n${times(v)}${v.r || v.t ? '\n' + reviewText(v) : ''}`).join('\n\n');
+
+const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
+const drafts = {};   // اللي لسه بيتكتب ما يضيعش لو الشاشة اتحدثت
+const reviewText = v => (v.r ? 'التقييم: ' + stars(v.r) + '\n' : '') + (v.t || '');
+const reviewShow = v => v.r || v.t ? `<div class="review">${esc(reviewText(v))}</div>` : '';
+function reviewForm(v) {
+  const d = drafts[v.a], val = d || v;
+  return `${reviewShow(v)}<details data-a="${v.a}" ${d ? 'open' : ''}><summary>📝 ${v.r || v.t ? 'عدّل' : 'أضف'} الملخص والتقييم</summary>
+    <select data-rate="${v.a}"><option value="">التقييم</option>${[5,4,3,2,1].map(n => `<option value="${n}" ${+val.r === n ? 'selected' : ''}>${stars(n)} ${['ضعيف','مقبول','جيد','جيد جداً','ممتاز'][n-1]}</option>`).join('')}</select>
+    <textarea data-sum="${v.a}" maxlength="500" placeholder="ملخص الزيارة: الملاحظات، المشاكل، المطلوب...">${esc(val.t || '')}</textarea>
+    <button data-review="${v.a}">حفظ الملخص</button></details>`;
+}
+function saveReview(a) {
+  const d = drafts[a]; if (!d) return;
+  const put = v => v.a === a ? { ...v, r: +d.r || 0, t: (d.t || '').trim() } : v;
+  log = log.map(put);
+  for (const k in done) done[k] = put(done[k]);
+  delete drafts[a]; persist();
+}
+function draftFor(a) { return drafts[a] ||= (({ r, t }) => ({ r, t }))(log.find(v => v.a === a) || {}) }
+
+function card(b, inPlan) {
+  const key = inPlan ? day + '|' + b.id : null, v = key && done[key], isDone = !!v?.e, next = STEPS.find(x => !v?.[x[0]]);
+  return `<div class="card ${isDone ? 'done' : ''}">
+    <h3>${esc(b.name)}</h3>
+    <div class="muted">${esc(b.address)}</div>
+    <div class="muted">${esc(b.hours)}</div>
+    ${fix[b.id] ? '<div class="warn">موقع مصحح من المراقبين</div>' : b.note ? `<div class="warn">${esc(b.note)}</div>` : ''}
+    <a class="btn go" href="${nav(b)}" target="_blank" rel="noopener">📍 ابدأ الطريق</a>
+    ${v ? `<div class="times">${esc(times(v))}</div>${reviewForm(v)}` : ''}
+    ${inPlan && next ? `<button class="go step" data-step="${esc(key)}" data-id="${b.id}">${next[2]}</button>` : ''}
+    <div class="row">
+      ${b.phone ? `<a class="btn" href="tel:${b.phone}">اتصال</a>` : ''}
+      ${b.map ? `<a class="btn" href="${esc(b.map)}" target="_blank" rel="noopener">صفحة الفرع</a>` : ''}
+      ${fix[b.id] ? `<button data-unfix="${b.id}">رجّع الأصلي</button>` : `<button data-fix="${b.id}">الموقع غلط؟</button>`}
+      ${inPlan ? `${v ? `<button data-undo="${esc(key)}" data-id="${b.id}">تراجع</button>` : ''}<button data-del="${b.id}">شيل</button>` : ''}
+    </div></div>`;
+}
+
+function render() {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === view));
+  const m = $('#main'), locked = API && !session;
+  $('nav').style.display = locked ? 'none' : '';
+  $('[data-v=admin]').hidden = !session?.admin;
+  $('#who').innerHTML = API && session ? `<span>أهلاً ${esc(session.name)}</span><span><button id="myPass">تغيير الرقم السري</button> <button id="out">خروج</button></span>` : '';
+  if (locked) {
+    m.innerHTML = `<form class="card login" id="login"><h3>تسجيل الدخول</h3>
+      <input id="user" placeholder="اسم الدخول" autocomplete="username" autocapitalize="none">
+      <input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password">
+      <button class="go">دخول</button><div class="muted" id="msg"></div></form>`;
+  } else if (view === 'today') {
+    const days = Object.keys(plan).filter(d => plan[d].length).sort((a,b) => DAYS.indexOf(a) - DAYS.indexOf(b));
+    if (!days.length) { m.innerHTML = '<div class="card">لسه مفيش جدول. ادخل على <b>إضافة الجدول</b> والصق جدولك.</div>'; return }
+    if (!days.includes(day)) day = days.includes(DAYS[new Date().getDay()]) ? DAYS[new Date().getDay()] : days[0];
+    const list = plan[day].map(id => byId[id]).filter(Boolean), left = list.filter(b => !done[day + '|' + b.id]?.e);
+    m.innerHTML = `<div class="chips">${days.map(d => `<button class="${d === day ? 'on' : ''}" data-day="${d}">${d}</button>`).join('')}</div>
+      <h2>${day}: ${list.length - left.length} من ${list.length} تمت</h2>
+      ${list.map(b => card(b, true)).join('')}
+      ${left.length > 1 ? `<div class="row"><button id="sort">رتّب بالأقرب ليا</button>${left.length <= 4 ? `<a class="btn" target="_blank" rel="noopener" href="${route(left)}">مشوار اليوم كله</a>` : ''}</div>` : ''}
+      <div class="row"><button id="reset">ابدأ الأسبوع من جديد</button><button id="clear">امسح الجدول</button></div>`;
+  } else if (view === 'pass') {
+    m.innerHTML = `<form class="card login" id="passForm"><h3>تغيير الرقم السري</h3>
+      <input id="oldPass" type="password" placeholder="الرقم السري الحالي" autocomplete="current-password">
+      <input id="newPass1" type="password" placeholder="الرقم الجديد (٦ على الأقل)" autocomplete="new-password">
+      <input id="newPass2" type="password" placeholder="اكتب الجديد تاني" autocomplete="new-password">
+      <button class="go">حفظ</button><div class="muted" id="msg"></div></form>`;
+  } else if (view === 'admin') {
+    m.innerHTML = adminView();
+  } else if (view === 'log') {
+    m.innerHTML = log.length ? `<button class="go" id="copy">انسخ السجل</button><h2 style="margin-top:12px">${log.length} زيارة</h2>` + log.map(v => `<div class="card"><h3>${esc(byId[v.id]?.name || '')}</h3><div class="muted">${dateText(v.a)}</div><div class="times">${esc(times(v))}</div>${reviewForm(v)}</div>`).join('')
+      : '<div class="card">لسه مفيش زيارات متسجلة.</div>';
+  } else if (view === 'add') {
+    const found = draft.filter(r => r.pick).length;
+    m.innerHTML = `<div class="card"><h3>الصق جدولك هنا</h3>
+      <div class="muted">اكتب اسم اليوم، وتحته أو جنبه الفروع مفصولة بفاصلة أو كل فرع في سطر.</div>
+      <textarea id="text" placeholder="الأحد: الازدهار، اليرموك، الروضة&#10;الإثنين: الندى، حطين، العارض">${esc(draftText)}</textarea>
+      <button class="go" id="read">اقرأ الجدول</button></div>
+      ${draft.length ? `<h2>راجع: ${found} من ${draft.length} متحدد</h2>` + draft.map((r,i) => `<div class="card">
+        <div class="muted">${r.day} — كتبت: ${esc(r.seg)}</div>
+        ${r.ids.length !== 1 ? `<div class="warn">${r.ids.length ? 'فيه أكتر من فرع بالاسم ده، اختار' : 'ملقتش الاسم، اختار من القايمة'}</div>` : ''}
+        <select data-row="${i}"><option value="">— تجاهل السطر —</option>${(r.ids.length > 1 ? r.ids.map(id => byId[id]) : B).map(b => `<option value="${b.id}" ${b.id === r.pick ? 'selected' : ''}>${esc(b.name)} (${b.region}) — ${esc(b.address.slice(-28))}</option>`).join('')}</select>
+      </div>`).join('') + '<button class="go" id="keep">احفظ الجدول</button>' : ''}`;
+  } else {
+    m.innerHTML = `<input id="q" placeholder="دور باسم الفرع أو المدينة" value="${esc(query)}">
+      <div class="row"><select id="addDay">${DAYS.map(d => `<option ${d === (day || DAYS[0]) ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+      <div class="chips" style="margin-top:8px">${['الكل', ...new Set(B.map(b => b.region))].map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}">${r}</button>`).join('')}</div>
+      <div id="list"></div>`;
+    renderList();
+  }
+}
+function renderList() {
+  const q = norm(query);
+  const list = B.filter(b => (region === 'الكل' || b.region === region) && norm(b.name + ' ' + b.address).includes(q));
+  $('#list').innerHTML = `<h2>${list.length} فرع</h2>` + list.map(b => card(b).replace(/<\/div>$/, `<div class="row"><button data-add="${b.id}">+ ضيف لجدول اليوم المختار</button></div></div>`)).join('');
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { query = e.target.value; renderList() }
+  if (e.target.id === 'text') draftText = e.target.value;
+  if (e.target.dataset.sum) draftFor(+e.target.dataset.sum).t = e.target.value;
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.row) draft[e.target.dataset.row].pick = +e.target.value || '';
+  if (e.target.id === 'addDay') day = e.target.value;
+  if (e.target.dataset.rate) draftFor(+e.target.dataset.rate).r = e.target.value;
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.v) { view = d.v; if (view === 'admin') { render(); await adminCall({ action:'admin.users' }); await adminCall({ action:'admin.visits' }); return } }
+  else if (d.pass) { const pass = prompt('الباسورد الجديد (٦ حروف على الأقل):'); if (!pass) return; if (await adminCall({ action:'admin.pass', user:d.pass, pass })) alert('اتغير'); return }
+  else if (d.off) { await adminCall({ action:'admin.off', user:d.off, off:!d.now }); return }
+  else if (d.kill) { if (confirm('أمسح الحساب ده نهائي؟')) await adminCall({ action:'admin.del', user:d.kill }); return }
+  else if (d.day) day = d.day;
+  else if (d.region) region = d.region;
+  else if (d.step) stamp(d.step, +d.id);
+  else if (d.review) saveReview(+d.review);
+  else if (d.undo) { if (!confirm('أمسح آخر وقت سجلته؟')) return; stamp(d.undo, +d.id, true) }
+  else if (t.id === 'copy') { try { await navigator.clipboard.writeText(logText()); t.textContent = '✅ اتنسخ' } catch { alert('مقدرتش أنسخ') } return }
+  else if (d.del) { plan[day] = plan[day].filter(id => id !== +d.del); persist() }
+  else if (d.add) {
+    const target = $('#addDay').value; plan[target] = [...new Set([...(plan[target] || []), +d.add])]; persist();
+    t.textContent = '✅ اتضاف ليوم ' + target; return;
+  }
+  else if (d.fix) {
+    if (!confirm('انت واقف قدام باب الفرع دلوقتي؟ هسجل مكانك كموقع للفرع.')) return;
+    try { const [la, ln, acc] = await here(); if (acc > 100) return alert('إشارة الموقع ضعيفة، جرب تاني برا المبنى'); if (API) { const j = await api({ action:'fix', token:session.token, id:+d.fix, lat:la, lng:ln }); if (!j.ok) return alert('متسجلش، جرب تاني'); fix = j.fix } else fix[d.fix] = [la, ln]; save('fix', fix) }
+    catch { return alert('متسجلش. اسمح للتطبيق باستخدام الموقع واتأكد من النت.') }
+  }
+  else if (d.unfix) {
+    if (API) { if (!confirm('هترجع الموقع الأصلي عند كل المراقبين. تمام؟')) return; try { const j = await api({ action:'unfix', token:session.token, id:+d.unfix }); if (!j.ok) return; fix = j.fix } catch { return alert('مفيش اتصال بالنت') } }
+    else delete fix[d.unfix]; save('fix', fix) }
+  else if (t.id === 'myPass') view = 'pass';
+  else if (t.id === 'out') {
+    await push();
+    if (load(scope('dirty'), false) && !confirm('فيه تعديلات لسه متحفظتش على السيرفر. تخرج برضه؟')) return;
+    api({ action:'logout', token:session.token }).catch(() => {}); return signOut();
+  }
+  else if (t.id === 'read') { draft = parse(draftText); if (!draft.length) return alert('الصق الجدول الأول') }
+  else if (t.id === 'keep') {
+    const next = {};
+    for (const r of draft) if (r.pick) next[r.day] = [...new Set([...(next[r.day] || []), r.pick])];
+    if (!Object.keys(next).length) return alert('مفيش فروع متحددة');
+    if (Object.keys(plan).length && !confirm('الجدول الجديد هيحل محل القديم. تمام؟')) return;
+    plan = next; done = {}; persist(); draft = []; draftText = ''; day = null; view = 'today';
+  }
+  else if (t.id === 'sort') {
+    let from; try { from = await here() } catch { return alert('اسمح للتطبيق باستخدام الموقع عشان أرتب') }
+    let rest = plan[day].map(id => byId[id]), order = [];
+    while (rest.length) {
+      rest.sort((a,b) => (point(a) ? km(from, point(a)) : 1e9) - (point(b) ? km(from, point(b)) : 1e9));
+      const next = rest.shift(); order.push(next.id); from = point(next) || from;
+    }
+    plan[day] = order; persist();
+  }
+  else if (t.id === 'reset') { done = {}; persist() }
+  else if (t.id === 'clear') { if (!confirm('أمسح الجدول كله؟')) return; plan = {}; done = {}; persist() }
+  else return;
+  render();
+});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login') signIn(); if (e.target.id === 'newUser') addUser(); if (e.target.id === 'passForm') changePass() });
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
+render(); sync();
+</script>
+</body>
+</html>
