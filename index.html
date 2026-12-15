@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1e4a8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="فروعي">
@@ -13,8 +13,9 @@
 <link rel="icon" href="icon-192.png">
 <title>فروعي – خلية خالد</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'IBM Plex Sans Arabic',system-ui,'Geeza Pro',sans-serif;background:#f8f3e5;color:#1e293b;padding-bottom:80px;line-height:1.55}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden;max-width:100vw;font-family:'IBM Plex Sans Arabic',system-ui,'Geeza Pro',sans-serif;background:#f8f3e5;color:#1e293b;padding-bottom:80px;line-height:1.55}
 header{position:relative;background:#1e4a8c;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 34px;font-weight:700;font-size:23px;text-align:center}
 header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cpath fill='%23f8f3e5' d='M0 22V20H90C130 20 140 0 200 0S270 20 310 20H400V22Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 main{padding:12px;max-width:560px;margin:auto}
@@ -794,6 +795,7 @@ document.addEventListener('click', async e => {
   render();
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+['gesturestart', 'gesturechange', 'gestureend'].forEach(g => document.addEventListener(g, e => e.preventDefault()));   // ما يعملش زوم بالقرص على آيفون
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login') signIn(); if (e.target.id === 'newUser') addUser(); if (e.target.id === 'newBranch') addBranch(); if (e.target.id === 'passForm') changePass() });
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
