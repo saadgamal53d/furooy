@@ -59,6 +59,10 @@ nav [hidden]{display:none}
 .stars{color:#d98e04}
 .visit button{margin-top:8px;font-size:13px;padding:6px 12px}
 .tabs button{flex:1;padding:11px;background:#fff}
+#modal{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .sheet{background:#fff;border-radius:18px;padding:16px;max-width:460px;max-height:86vh;overflow:auto;width:100%}
+#modal ol{margin:10px 22px 4px 0;line-height:1.9}
+#modal li{margin-bottom:4px}
 #file{margin-top:9px}
 .pick{display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid #eef1f6}
 .pick.all{border:0}
@@ -169,6 +173,9 @@ async function sync() {
   await push();
   try { const j = await api({ action:'load', token:session.token }); if (j.ok) { adopt(j); if (view === 'today' || view === 'log') render() } } catch {}
 }
+function askLocation() {   // التليفون هو اللي يسأل «سماح؟» من أول مرة، زي أي تطبيق
+  if (/iphone|ipad|ipod|android/i.test(navigator.userAgent) && navigator.geolocation) here(false).catch(() => {});
+}
 function signOut() { found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; render() }
 async function signIn() {
   const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
@@ -178,7 +185,7 @@ async function signIn() {
     const j = await api({ action:'login', user, pass });
     if (!j.ok) return msg.textContent = { bad:'الاسم أو الباسورد غلط', locked:'محاولات كتير. جرب بعد ربع ساعة' }[j.error] || 'حصلت مشكلة، جرب تاني';
     session = { user:j.user, name:j.name, token:j.token, admin:!!j.admin }; save('session', session);
-    readLocal(); adopt(j); view = 'today'; render(); push();
+    readLocal(); adopt(j); view = 'today'; render(); push(); askLocation();
   } catch { msg.textContent = 'مفيش اتصال بالنت' }
 }
 
@@ -531,9 +538,20 @@ const point = b => myFix[b.id] || fix[b.id] || (b.lat != null ? [b.lat, b.lng] :
 const dest = b => { const p = point(b); return p ? p.join(',') : 'خلية خالد ' + b.name + ' ' + b.address };
 const nav = b => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest(b));
 const route = list => nav(list.at(-1)) + (list.length > 1 ? '&waypoints=' + encodeURIComponent(list.slice(0,-1).map(dest).join('|')) : '');
-const here = () => new Promise((ok, no) => navigator.geolocation
-  ? navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude, p.coords.accuracy]), no, { enableHighAccuracy:true, timeout:15000 })
-  : no());
+const here = (high = true) => new Promise((ok, no) => navigator.geolocation   // الترتيب بالأقرب مش محتاج دقة عالية: أسرع وبيفشل أقل جوه المباني
+  ? navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude, p.coords.accuracy]), no, high ? { enableHighAccuracy:true, timeout:20000 } : { enableHighAccuracy:false, timeout:20000, maximumAge:300000 })
+  : no({ code:0 }));
+function locHelp(err) {
+  if (err?.code !== 1) return alert(err?.code === 0 ? 'الجهاز ده مفيهوش تحديد موقع.' : 'مقدرتش أحدد موقعك دلوقتي. جرب تاني أو قرّب من شباك.');
+  const ua = navigator.userAgent, android = /android/i.test(ua), ios = !android && (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const how = ios ? 'الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← <b>Safari Websites</b> ← <b>«أثناء استخدام التطبيق»</b>'
+    : android ? 'اضغط مطولًا على أيقونة التطبيق ← معلومات التطبيق ← الأذونات ← الموقع ← <b>سماح</b>'
+    : 'اضغط أيقونة الموقع جنب شريط العنوان واختار <b>سماح</b>';
+  document.getElementById('modal')?.remove();
+  const m = document.createElement('div'); m.id = 'modal';
+  m.innerHTML = `<div class="sheet"><h3>📍 الموقع متمنع</h3><div class="muted">انت اخترت «لا تسمح» قبل كده، والتليفون مش بيسأل تاني. مرة واحدة بس:</div><p style="margin:10px 0;line-height:1.9">${how}</p><button class="go" id="locClose">تمام</button></div>`;
+  document.body.append(m);
+}
 const km = (a, b) => { const r = Math.PI/180, x = (b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2), y = (b[0]-a[0])*r; return Math.hypot(x, y)*6371 };
 
 const STEPS = [['a','وصلت','📌 وصلت الفرع'], ['s','بدأت الزيارة','▶️ ابدأ الزيارة'], ['e','خلصت','⏹️ أنهِ الزيارة']];
@@ -698,6 +716,7 @@ document.addEventListener('click', async e => {
   else if (d.role) { const u = users.find(x => x.user === d.role); if (confirm(d.now ? `تشيل الإدارة من «${u.name}»؟` : `«${u.name}» هيبقى مدير: يشوف كل الزيارات ويضيف ويحذف حسابات. تمام؟`)) await adminCall({ action:'admin.role', user:d.role, admin:!d.now }); return }
   else if (d.off) { await adminCall({ action:'admin.off', user:d.off, off:!d.now }); return }
   else if (d.kill) { if (confirm(`تحذف حساب «${users.find(u => u.user === d.kill)?.name || d.kill}» نهائي؟ مش هيقدر يدخل تاني. زياراته المسجلة هتفضل في الشيت.`)) await adminCall({ action:'admin.del', user:d.kill }); return }
+  else if (t.id === 'locClose') { document.getElementById('modal')?.remove(); return }
   else if (d.atab) aTab = d.atab;
   else if (d.unmy) { delete myAddr[+d.unmy]; persist(); reindex() }
   else if (d.addr || d.unaddr) {
@@ -740,7 +759,7 @@ document.addEventListener('click', async e => {
   else if (d.fix) {
     if (!confirm('انت واقف قدام باب الفرع دلوقتي؟ هسجل مكانك كموقع للفرع.')) return;
     try { const [la, ln, acc] = await here(); if (acc > 100) return alert('إشارة الموقع ضعيفة، جرب تاني برا المبنى'); if (API && session?.admin) { const j = await api({ action:'fix', token:session.token, id:+d.fix, lat:la, lng:ln }); if (!j.ok) return alert('متسجلش، جرب تاني'); fix = j.fix; save('fix', fix) } else { myFix[d.fix] = [la, ln]; persist() } }
-    catch { return alert('متسجلش. اسمح للتطبيق باستخدام الموقع واتأكد من النت.') }
+    catch (e) { return e && 'code' in e ? locHelp(e) : alert('متسجلش. اتأكد من النت وجرب تاني.') }
   }
   else if (d.unmyfix) { delete myFix[+d.unmyfix]; persist() }
   else if (d.unfix) {
@@ -761,7 +780,7 @@ document.addEventListener('click', async e => {
     plan = next; done = {}; persist(); draft = []; draftText = ''; day = null; view = 'today';
   }
   else if (t.id === 'sort') {
-    let from; try { from = await here() } catch { return alert('اسمح للتطبيق باستخدام الموقع عشان أرتب') }
+    let from; try { from = await here(false) } catch (e) { return locHelp(e) }
     let rest = plan[day].map(id => byId[id]), order = [];
     while (rest.length) {
       rest.sort((a,b) => (point(a) ? km(from, point(a)) : 1e9) - (point(b) ? km(from, point(b)) : 1e9));
@@ -779,7 +798,7 @@ document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id =
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() });
 document.getElementById('installBtn').addEventListener('click', install);
-reindex(); showInstall(); render(); sync();
+reindex(); showInstall(); render(); sync(); if (session) askLocation();
 </script>
 </body>
 </html>
