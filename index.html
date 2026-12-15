@@ -121,8 +121,8 @@ let session = (() => { try { return JSON.parse(localStorage.getItem('session')) 
 const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let myAddr = {}, onway = {}, plan = {}, done = {}, log = [], gone = [], fix = load('fix', {});
-function readLocal() { plan = load(scope('plan'), {}); done = load(scope('done'), {}); log = load(scope('log'), []); gone = load(scope('gone'), []); myAddr = load(scope('myaddr'), {}); onway = load(scope('onway'), {}) }
+let myFix = {}, addDay = null, myAddr = {}, onway = {}, plan = {}, done = {}, log = [], gone = [], fix = load('fix', {});
+function readLocal() { plan = load(scope('plan'), {}); done = load(scope('done'), {}); log = load(scope('log'), []); gone = load(scope('gone'), []); myAddr = load(scope('myaddr'), {}); myFix = load(scope('myfix'), {}); addDay = load(scope('addDay'), null); onway = load(scope('onway'), {}) }
 readLocal();
 let logQ = '', logFrom = '', logTo = '';
 let view = 'today', day = null, region = 'الكل', query = '', draft = [], draftText = '';
@@ -138,13 +138,13 @@ async function api(body) {
   return j;
 }
 function persist() {
-  save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); save(scope('gone'), gone); save(scope('onway'), onway); save(scope('myaddr'), myAddr);
+  save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); save(scope('gone'), gone); save(scope('onway'), onway); save(scope('myaddr'), myAddr); save(scope('myfix'), myFix);
   if (API && session) { save(scope('dirty'), true); push() }
 }
 // خانة السيرفر ليها حد؛ أقدم الزيارات بتفضل في تاب «الزيارات»
 function payload() {
   let n = log.length, s;
-  do s = JSON.stringify({ plan, done, log: log.slice(0, n), gone, onway, addr: myAddr }); while (s.length > 44000 && (n -= 10) > 0);
+  do s = JSON.stringify({ plan, done, log: log.slice(0, n), gone, onway, addr: myAddr, mfix: myFix }); while (s.length > 44000 && (n -= 10) > 0);
   return s;
 }
 let pushing = Promise.resolve();
@@ -158,7 +158,7 @@ function push() {
 }
 function adopt(j) {
   if (session && session.admin !== !!j.admin) { session.admin = !!j.admin; save('session', session); if (!session.admin && view === 'admin') view = 'today'; render() }
-  if (!load(scope('dirty'), false)) { plan = j.data.plan || {}; done = j.data.done || {}; log = j.data.log || []; gone = j.data.gone || []; save(scope('gone'), gone); save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); onway = j.data.onway || {}; save(scope('onway'), onway); myAddr = j.data.addr || {}; save(scope('myaddr'), myAddr) }
+  if (!load(scope('dirty'), false)) { plan = j.data.plan || {}; done = j.data.done || {}; log = j.data.log || []; gone = j.data.gone || []; save(scope('gone'), gone); save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); onway = j.data.onway || {}; save(scope('onway'), onway); myAddr = j.data.addr || {}; save(scope('myaddr'), myAddr); myFix = j.data.mfix || {}; save(scope('myfix'), myFix) }
   fix = j.fix || {}; save('fix', fix);
   if (j.addrs) { addrs = j.addrs; save('addrs', addrs) }
   if (j.extra) { extra = j.extra; save('extra', extra) }
@@ -169,7 +169,7 @@ async function sync() {
   await push();
   try { const j = await api({ action:'load', token:session.token }); if (j.ok) { adopt(j); if (view === 'today' || view === 'log') render() } } catch {}
 }
-function signOut() { found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; myAddr = {}; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; render() }
+function signOut() { found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; render() }
 async function signIn() {
   const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
   if (!user || !pass) return msg.textContent = 'اكتب اسم الدخول والباسورد';
@@ -527,7 +527,7 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- الخرايط ---------- */
-const point = b => fix[b.id] || (b.lat != null ? [b.lat, b.lng] : null);
+const point = b => myFix[b.id] || fix[b.id] || (b.lat != null ? [b.lat, b.lng] : null);
 const dest = b => { const p = point(b); return p ? p.join(',') : 'خلية خالد ' + b.name + ' ' + b.address };
 const nav = b => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest(b));
 const route = list => nav(list.at(-1)) + (list.length > 1 ? '&waypoints=' + encodeURIComponent(list.slice(0,-1).map(dest).join('|')) : '');
@@ -589,7 +589,7 @@ function card(b, inPlan) {
     ${b.rt ? `<div class="gr">⭐ ${b.rt} <small>(${b.rc} تقييم على جوجل ماب)</small></div>` : ''}
     ${b.cl ? `<div class="warn">${esc(b.cl)}</div>` : ''}
     <div class="muted">${esc(b.hours)}</div>
-    ${fix[b.id] ? '<div class="warn">موقع مصحح من المراقبين</div>' : b.note ? `<div class="warn">${esc(b.note)}</div>` : ''}
+    ${myFix[b.id] ? '<div class="warn">موقع مصحح عندك</div>' : fix[b.id] ? '<div class="warn">موقع مصحح من المدير</div>' : b.note ? `<div class="warn">${esc(b.note)}</div>` : ''}
     <a class="btn go" ${key && !v ? `data-go="${esc(key)}"` : ''} href="${nav(b)}" target="_blank" rel="noopener">📍 ابدأ الطريق</a>
     ${v ? `<div class="times">${esc(times(v))}</div>${reviewForm(v)}` : ''}
     ${inPlan && next ? `<button class="go step" data-step="${esc(key)}" data-id="${b.id}">${next[2]}</button>` : ''}
@@ -597,7 +597,7 @@ function card(b, inPlan) {
       ${b.phone ? `<a class="btn" href="tel:${b.phone}">اتصال</a>` : ''}
       ${b.map ? `<a class="btn" href="${esc(b.map)}" target="_blank" rel="noopener">صفحة الفرع</a>` : ''}
       <button data-addr="${b.id}">✏️ ${session?.admin ? 'عدّل العنوان (لكل المراقبين)' : 'عدّل العنوان (عندك بس)'}</button>${myAddr[b.id] ? `<button data-unmy="${b.id}">رجّع العنوان</button>` : session?.admin && addrs[b.id] ? `<button data-unaddr="${b.id}">رجّع العنوان الأصلي</button>` : ''}
-      ${fix[b.id] ? `<button data-unfix="${b.id}">رجّع الأصلي</button>` : `<button data-fix="${b.id}">الموقع غلط؟</button>`}
+      ${myFix[b.id] ? `<button data-unmyfix="${b.id}">رجّع الموقع الأصلي</button>` : session?.admin && fix[b.id] ? `<button data-unfix="${b.id}">رجّع الأصلي (للكل)</button>` : `<button data-fix="${b.id}">الموقع غلط؟ ${session?.admin ? '(لكل المراقبين)' : '(عندك بس)'}</button>`}
       ${inPlan ? `${v ? `<button data-undo="${esc(key)}" data-id="${b.id}">تراجع</button>` : ''}<button data-del="${b.id}">شيل</button>` : ''}
     </div></div>`;
 }
@@ -651,7 +651,7 @@ function render() {
       </div>`).join('') + '<button class="go" id="keep">احفظ الجدول</button>' : ''}`;
   } else {
     m.innerHTML = `<input id="q" placeholder="دور باسم الفرع أو المدينة" value="${esc(query)}">
-      <div class="row"><select id="addDay">${DAYS.map(d => `<option ${d === (day || DAYS[0]) ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+      <div class="row"><select id="addDay">${DAYS.map(d => `<option ${d === (addDay || day || DAYS[new Date().getDay()]) ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
       <div class="chips" style="margin-top:8px">${['الكل', ...new Set(B.map(b => b.region))].map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}">${r}</button>`).join('')}</div>
       <div id="list"></div>`;
     renderList();
@@ -687,7 +687,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.dataset.row) draft[e.target.dataset.row].pick = +e.target.value || '';
-  if (e.target.id === 'addDay') day = e.target.value;
+  if (e.target.id === 'addDay') { day = addDay = e.target.value; save(scope('addDay'), addDay) }
   if (e.target.dataset.rate) draftFor(+e.target.dataset.rate).r = e.target.value;
 });
 document.addEventListener('click', async e => {
@@ -723,7 +723,7 @@ document.addEventListener('click', async e => {
   else if (d.vdel) { if (confirm('تحذف الزيارة دي من القايمة؟ هتفضل في الشيت ومكتوب جنبها «محذوف».')) await adminCall({ action:'admin.delVisit', key:d.vdel }); return }
   else if (t.id === 'aClear') aWho = aState = aQ = aFrom = aTo = '';
   else if (t.id === 'aRefresh') { await adminCall({ action:'admin.visits' }); return }
-  else if (d.day) day = d.day;
+  else if (d.day) { day = addDay = d.day; save(scope('addDay'), addDay) }
   else if (d.region) region = d.region;
   else if (d.step) stamp(d.step, +d.id);
   else if (d.review) saveReview(+d.review);
@@ -739,11 +739,12 @@ document.addEventListener('click', async e => {
   }
   else if (d.fix) {
     if (!confirm('انت واقف قدام باب الفرع دلوقتي؟ هسجل مكانك كموقع للفرع.')) return;
-    try { const [la, ln, acc] = await here(); if (acc > 100) return alert('إشارة الموقع ضعيفة، جرب تاني برا المبنى'); if (API) { const j = await api({ action:'fix', token:session.token, id:+d.fix, lat:la, lng:ln }); if (!j.ok) return alert('متسجلش، جرب تاني'); fix = j.fix } else fix[d.fix] = [la, ln]; save('fix', fix) }
+    try { const [la, ln, acc] = await here(); if (acc > 100) return alert('إشارة الموقع ضعيفة، جرب تاني برا المبنى'); if (API && session?.admin) { const j = await api({ action:'fix', token:session.token, id:+d.fix, lat:la, lng:ln }); if (!j.ok) return alert('متسجلش، جرب تاني'); fix = j.fix; save('fix', fix) } else { myFix[d.fix] = [la, ln]; persist() } }
     catch { return alert('متسجلش. اسمح للتطبيق باستخدام الموقع واتأكد من النت.') }
   }
+  else if (d.unmyfix) { delete myFix[+d.unmyfix]; persist() }
   else if (d.unfix) {
-    if (API) { if (!confirm('هترجع الموقع الأصلي عند كل المراقبين. تمام؟')) return; try { const j = await api({ action:'unfix', token:session.token, id:+d.unfix }); if (!j.ok) return; fix = j.fix } catch { return alert('مفيش اتصال بالنت') } }
+    if (API && session?.admin) { if (!confirm('هترجع الموقع الأصلي عند كل المراقبين. تمام؟')) return; try { const j = await api({ action:'unfix', token:session.token, id:+d.unfix }); if (!j.ok) return; fix = j.fix } catch { return alert('مفيش اتصال بالنت') } }
     else delete fix[d.unfix]; save('fix', fix) }
   else if (t.id === 'myPass') view = 'pass';
   else if (t.id === 'out') {
