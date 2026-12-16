@@ -1134,7 +1134,7 @@ const words = s => bare(String(s).replace(/[؟?!،,؛"'«»%\/]/g, ' ').replace(
 const STOP = new Set(words('هل ما ماذا هو هي ايه اية كم كام في من على عن الى او و لا يا لو معتمد معتمدة المعتمد المعتمدة مسموح ممنوع ينفع يصح يجوز استخدم استخدام نستخدم منتج صنف ماركة براند علامة تجارية البديل بديل ده دي هذا هذه عندي عندنا الفرع ممكن اللي الذي انا عاوز اريد نوع انواع شركة'));
 const TOPIC = new Set(words('صلاحية مدة حرارة درجة ثلاجة فريزر تخزين حفظ ساعة يوم ايام طريقة تحضير كيف ازاي غسل نظافة تنظيف استلام فتح اغلاق'));
 const NOTBRAND = new Set(words('او و العبوة فقط كجم مشتريات بحد اقصى كيلو معمل خلية خالد'));
-const sameSpot = (a, b) => a === b || (a.length > 2 && b.startsWith(a) && b.length - a.length < 3) || (b.length > 2 && a.startsWith(b) && a.length - b.length < 2);
+const same = (a, b) => a === b || (a.length > 2 && b.startsWith(a) && b.length - a.length < 3) || (b.length > 2 && a.startsWith(b) && a.length - b.length < 2);
 const hasWord = (list, w) => list.some(x => same(w, x));
 function answer(q) {
   const all = allItems(), W = words(q).filter(w => !STOP.has(w));
