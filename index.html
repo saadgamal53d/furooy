@@ -238,6 +238,7 @@ function adopt(j) {
   if (session && session.admin !== !!j.admin) { session.admin = !!j.admin; save('session', session); if (!session.admin && view === 'admin') view = 'today'; render() }
   if (!load(scope('dirty'), false)) { plan = j.data.plan || {}; done = j.data.done || {}; log = j.data.log || []; gone = j.data.gone || []; save(scope('gone'), gone); save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); onway = j.data.onway || {}; save(scope('onway'), onway); myAddr = j.data.addr || {}; save(scope('myaddr'), myAddr); myFix = j.data.mfix || {}; save(scope('myfix'), myFix); planWeek = j.data.week || null; save(scope('week'), planWeek); upgrade() }
   fix = j.fix || {}; save('fix', fix);
+  setTimeout(flushAsks, 1500);
   if (j.problems) { problems = j.problems; save('problems', problems) }
   if (j.items) { items = j.items; save('items', items) }
   if (j.refKey) { if (j.refKey !== refKey) ref = guide = null; refKey = j.refKey; save('refKey', refKey); setTimeout(() => loadRef('guide.bin').catch(() => {}), 3000) }
@@ -258,7 +259,7 @@ async function sync() {
 function askLocation() {   // التليفون هو اللي يسأل «سماح؟» من أول مرة، زي أي تطبيق
   if (/iphone|ipad|ipod|android/i.test(navigator.userAgent) && navigator.geolocation) here(false).catch(() => {});
 }
-function signOut() { showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); localStorage.removeItem('refKey'); localStorage.removeItem('items'); items = []; localStorage.removeItem('problems'); problems = []; editProb = null; editItem = null; rQ = ''; self.caches?.delete('pics'); Object.keys(pics).forEach(k => delete pics[k]); refKey = ''; ref = guide = null; refOpen = null; logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
+function signOut() { showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); localStorage.removeItem('refKey'); localStorage.removeItem('items'); items = []; localStorage.removeItem('problems'); problems = []; editProb = null; localStorage.removeItem('asks'); askQueue = []; asked = null; preset = null; clearTimeout(askTimer); cmp = null; editItem = null; rQ = ''; self.caches?.delete('pics'); Object.keys(pics).forEach(k => delete pics[k]); refKey = ''; ref = guide = null; refOpen = null; logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
 async function signIn() {
   const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
   if (!user || !pass) return msg.textContent = 'اكتب اسم الدخول وكلمة المرور';
@@ -883,7 +884,7 @@ function card(b, inPlan) {
 }
 
 // «المرجع»: قائمة الفحص والمنتجات المعتمدة ودليل التشغيل. الملفات مشفرة، والمفتاح من السيرفر بعد الدخول
-let refKey = load('refKey', ''), items = load('items', []), ref = null, guide = null, rTab = 'check', rQ = '', refOpen = null, refError = '', editItem = null, newPic = '', howPick = null, problems = load('problems', []), editProb = null;
+let refKey = load('refKey', ''), items = load('items', []), ref = null, guide = null, rTab = 'check', rQ = '', refOpen = null, refError = '', editItem = null, newPic = '', howPick = null, problems = load('problems', []), editProb = null, asked = null, preset = null, askTimer = 0, askQueue = load('asks', []), sendingAsks = false;
 const refJobs = {};
 function loadRef(name) {
   return refJobs[name] ||= (async () => {
@@ -913,6 +914,7 @@ function needRef(name, got) {
 }
 function renderRef() {
   $('main').innerHTML = `<input id="rQ" type="search" placeholder="ابحث أو اسأل: هل زبدة المراعي معتمدة؟" value="${esc(rQ)}">
+    ${session?.admin ? '' : '<div class="muted">أسئلتك هنا تظهر للمدير لتحسين المرجع.</div>'}
     <div class="chips tabs wrap" id="rTabs">${[['check','📋 قائمة الفحص'],['products','✅ المنتجات'],['guide','📘 الدليل'], ['problems','🛠️ المشاكل']].map(([k, s]) => `<button class="${k === rTab ? 'on' : ''}" data-rtab="${k}">${s}</button>`).join('')}</div><div id="refBody"></div>`;
   if (!ref) needRef('ref.bin', ref);
   else if (rTab === 'guide' && refOpen !== null) needRef('guide.bin', guide);
@@ -1007,13 +1009,59 @@ function answer(q) {
   }
   return box('no', `⚠️ «${esc(typed(W))}» غير مذكور في قائمة المنتجات المعتمدة. لا تعتبره معتمدًا قبل الرجوع إلى الإدارة.`);
 }
+// أسئلة المراقب تتسجل للمدير (بعد ما يبطل كتابة)، وتستنى على الهاتف لو مفيش إنترنت
+function noteAsk() {
+  const text = rQ.trim(), body = $('#refBody');
+  if (!session || session.admin || !ref || !body || text.length < 4 || !words(text).some(w => !STOP.has(w))) return;
+  const ok = !/لا يوجد حل معتمد|غير مذكور في قائمة|لا توجد نتيجة/.test(body.textContent);
+  const kind = body.querySelector('[data-look]') ? 'شكل' : words(text).some(w => ['مشكله', 'مشاكل', 'حل', 'احل', 'حلها'].includes(w)) || body.querySelector('[data-problem]') ? 'مشكلة' : words(text).some(w => HOW.has(w)) ? 'طريقة' : 'صنف';
+  if (askQueue.at(-1)?.q === text) return;
+  askQueue = [...askQueue, { q:text, ok, kind, at:Date.now() }].slice(-100); save('asks', askQueue); flushAsks();
+}
+async function flushAsks() {
+  if (sendingAsks || !session || session.admin || !askQueue.length || !navigator.onLine) return;
+  sendingAsks = true;
+  const batch = askQueue.slice(0, 20);
+  try { const j = await api({ action:'ask', token:session.token, items:batch }); if (j.ok) { askQueue = askQueue.filter(x => !batch.some(b => b.at === x.at)); save('asks', askQueue) } } catch {}
+  sendingAsks = false;
+}
+// للمدير: الأسئلة المتشابهة تتجمع، واللي ملقاش إجابة يتقترح عليه
+function askGroups() {
+  const map = new Map();
+  for (const a of asked || []) {
+    const key = [...new Set(words(a.q).filter(w => !STOP.has(w) && !ASK.has(w) && !HOW.has(w)))].sort().join(' ') || a.q;
+    const g = map.get(key) || { n:0, who:new Set() };
+    g.n++; g.who.add(a.who); Object.assign(g, { q:a.q, ok:a.ok, kind:a.kind });   // آخر مرة هي الحالة الحالية
+    map.set(key, g);
+  }
+  return [...map.values()].sort((a, b) => b.n - a.n);
+}
+const times_ = n => n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتين' : n <= 10 ? n + ' مرات' : n + ' مرة';
+function insights() {
+  if (asked === null) { loadAsked(); return '<div class="card">جارٍ تحميل أسئلة المراقبين…</div>' }
+  const groups = askGroups(), missing = groups.filter(g => !g.ok).slice(0, 8);
+  const line = g => `<b>«${esc(g.q)}»</b><div class="muted">${esc(g.kind)} · سُئل ${times_(g.n)} · ${esc([...g.who].join('، '))}</div>`;
+  return (missing.length ? `<h2>💡 اقتراحات لك (بلا إجابة)</h2>` + missing.map(g => `<div class="card ref">${line(g)}<button data-suggest="${groups.indexOf(g)}">${g.kind === 'صنف' ? '➕ أضف هذا الصنف' : '➕ أضف حلًا'}</button></div>`).join('') : '') +
+    `<h2>📊 أكثر ما يسأل عنه المراقبون</h2>` + (groups.slice(0, 10).map(g => `<div class="card ref">${line(g)}</div>`).join('') || '<div class="card">لا توجد أسئلة بعد.</div>');
+}
+async function loadAsked() {
+  asked = [];
+  try { const j = await api({ action:'admin.asked', token:session.token }); if (j.ok) asked = j.asked; else asked = null } catch { asked = [] }
+  if (view === 'ref' && rTab === 'problems' && !rQ.trim() && editProb === null) paintRef();
+}
+function suggest(i) {
+  const g = askGroups()[i]; if (!g) return;
+  if (g.kind === 'صنف') { preset = { n:words(g.q).filter(w => !STOP.has(w)).join(' ') }; rTab = 'products'; editItem = 'new'; newPic = '' }
+  else { preset = { t:g.q }; editProb = 'new' }
+  renderRef(); scrollTo(0, 0);
+}
 // مشاكل الخلية وحلولها: المعتمد يظهر للجميع، والمسودات للمدير فقط حتى يعتمدها
 const liveProblems = () => problems.filter(p => !p.del);
 const probDrafts = () => (ref.drafts || []).filter(d => !problems.some(p => p.id === d.id));
 const keysOf = p => p.t + ' ' + ((ref.drafts || []).find(d => d.id === p.id)?.k || '');
 function problemCard(p, draft) {
   const boss = !!session?.admin;
-  return `<div class="card ref how">${draft ? '<div class="warn">مسودة غير معتمدة، لا تظهر للمراقبين</div>' : ''}<h3>${esc(p.t)}</h3><ol>${p.s.split('\n').filter(l => l.trim()).map(l => `<li>${esc(l)}</li>`).join('')}</ol>
+  return `<div class="card ref how" data-problem="1">${draft ? '<div class="warn">مسودة غير معتمدة، لا تظهر للمراقبين</div>' : ''}<h3>${esc(p.t)}</h3><ol>${p.s.split('\n').filter(l => l.trim()).map(l => `<li>${esc(l)}</li>`).join('')}</ol>
     ${boss ? `<div class="row"><button data-pedit="${p.id}">${draft ? '✅ راجع واعتمد' : '✏️ تعديل'}</button><button class="kill" data-pdel="${p.id}">🗑️ حذف</button></div>` : ''}</div>`;
 }
 function problemForm(p) {
@@ -1050,8 +1098,77 @@ function howResults() {
     `<div class="card ref how"><h3>${esc(open.h.t)}</h3><ol>${open.h.s.map(t => `<li>${esc(t)}</li>`).join('')}</ol>${open.h.note ? `<div class="warn">${esc(open.h.note)}</div>` : ''}
     <div class="muted">للتأكد من الدليل نفسه:</div>${open.h.pages.map(n => `<button data-gpage="${n - 1}">📘 صفحة ${n}</button>`).join(' ')}</div>`;
 }
+// «ما الشكل المثالي؟»: صور المنتجات من دليل التشغيل (قسم ١٨)، كل صورة وحدها
+const LOOKS = [['خلية بر',76,0],['خلية سينابون',76,1],['خلية مكس صوصات',77,0],['خلية كراميل (بيكان)',77,1],['خلية نوتيلا بالزعتر',78,0],['خلية سجنتشر بنز',78,1],['خلية كنافة',79,0],['خلية تشيز كيك',79,1],['مثلثات الخلية',80,0],['كب بايتس',80,1],['كيكة',81,0],['بودنق التمر',81,1]];
+const SHAPE = new Set(words('شكل شكلها شكله مظهر مظهرها مثالي مثالية'));
+const PICWORD = new Set(words('صورة صور صورتها'));
+const LOOKSKIP = new Set(words('خلية المثالي المثالية شكل الشكل صورة صور للخلية الخلية يكون تكون المطلوب النهائي بعد الخبز'));
+const lookCache = {};
+function lookResults() {
+  const W = words(rQ).filter(w => !STOP.has(w));
+  const bare_ = w => w.replace(/^ال(?=..)/, '');
+  const shape = W.some(w => SHAPE.has(w) || SHAPE.has(bare_(w)));
+  const pic = W.some(w => PICWORD.has(w) || PICWORD.has(bare_(w))) && W.some(w => bare_(w) === 'خليه');
+  if (!shape && !pic) return '';
+  const K = W.filter(w => !LOOKSKIP.has(w) && !LOOKSKIP.has(bare_(w)) && !SHAPE.has(w) && !SHAPE.has(bare_(w)) && !PICWORD.has(w) && !HOW.has(w)).map(bare_);
+  const score = LOOKS.map(([t]) => K.filter(k => words(t).map(bare_).some(w => w === k)).length);
+  const top = Math.max(0, ...score);
+  const list = LOOKS.map((l, i) => i).filter(i => top ? score[i] === top : LOOKS[i][0].includes('خلية'));
+  if (!guide) needRef('guide.bin', guide); else setTimeout(paintLooks);
+  return '<div class="muted">الشكل المطلوب من دليل التشغيل. اضغط الصورة للتكبير.</div>' +
+    list.map(i => `<div class="card ref"><h3>${esc(LOOKS[i][0])}</h3><img class="page" data-look="${i}" alt="${esc(LOOKS[i][0])}">${i < 8 ? `<button data-cmp="${i}">📷 قارن خليتك بها</button>` : ''}</div>`).join('') +
+    (guide ? '' : `<div class="card">${esc(refError || 'جارٍ تحميل الصور…')}</div>`);
+}
+async function paintLooks() {
+  for (const el of document.querySelectorAll('img[data-look]')) {
+    const [, page, slot] = LOOKS[el.dataset.look], key = el.dataset.look;
+    try {
+      if (!lookCache[key]) {
+        const img = new Image(); img.src = guide.pages[page - 1]; await img.decode();
+        const k = img.naturalWidth / 919, c = document.createElement('canvas'); c.width = 563 * k; c.height = 376 * k;
+        c.getContext('2d').drawImage(img, 178 * k, (slot ? 803 : 307) * k, c.width, c.height, 0, 0, c.width, c.height);
+        lookCache[key] = c.toDataURL('image/jpeg', .85);
+      }
+      el.src = el.dataset.zoom = lookCache[key];
+    } catch {}
+  }
+}
+// «افحص خلية»: المراقب يصورها ويقارنها بصورة الدليل. الصورة تفضل على الهاتف ولا تُرفع ولا تُحفظ
+let cmp = null;   // { i: نوع الخلية أو null، photo, ans: {} }
+const CHECKS = [   // [السؤال، مرفوض؟، عبارة البحث عن الحل]
+  ['هل الوجه أو القاع محروق؟', true, 'حل مشكلة الخلية محروقة'],
+  ['افتح قطعة: هل هي نيئة من الداخل؟', true, 'حل مشكلة الخلية نيئة من الداخل'],
+  ['هل هي صغيرة أو قاسية (لم تتخمر)؟', true, 'حل مشكلة الخلية لم تتخمر'],
+  ['هل يوجد نمش أو بقع على الوجه؟', false, 'حل مشكلة النمش'],
+  ['هل لونها أفتح أو أغمق من صورة الدليل؟', false, 'حل مشكلة لون الخلية'],
+  ['هل الحبات غير متساوية أو شكلها مختلف عن الصورة؟', false, 'حل مشكلة شكل الخلية'],
+  ['هل الإضافات أو الصوص ناقصة أو غير موزعة؟', false, 'حل مشكلة توزيع الإضافات']];
+function verdict() {
+  const bad = CHECKS.filter((c, n) => cmp.ans[n]), serious = bad.some(c => c[1]);
+  if (!serious && Object.keys(cmp.ans).length < CHECKS.length) return '<div class="card muted">أجب عن كل الأسئلة ليظهر الحكم.</div>';
+  const [kind, title] = serious ? ['no', '❌ لا تنفع: لا تُقدَّم للعميل'] : bad.length ? ['', '⚠️ غير مطابقة: اعرضها على المدير قبل تقديمها'] : ['yes', '✅ تنفع: مطابقة حسب إجاباتك'];
+  return `<div class="card answer ${kind}"><b>${title}</b>${bad.map(c => `<div>• ${esc(c[0].replace(/^.*?هل (هي )?|؟/g, ''))} <button data-cfix="${esc(c[2])}">🛠️ الحل</button></div>`).join('')}</div>`;
+}
+function compareView() {
+  const back = '<button class="card sec" data-cmp="">→ رجوع</button><h2>📷 افحص خلية</h2>';
+  if (cmp.i === null) return back + '<div class="muted">اختر نوع الخلية:</div>' + LOOKS.slice(0, 8).map(([t], i) => `<button class="card sec" data-cmp="${i}">${esc(t)}</button>`).join('');
+  if (!guide) needRef('guide.bin', guide); else setTimeout(paintLooks);
+  const t = esc(LOOKS[cmp.i][0]);
+  return back + `<div class="card ref"><h3>صورة الدليل: ${t}</h3><img class="page" data-look="${cmp.i}" alt="${t}">${guide ? '' : `<div class="muted">${esc(refError || 'جارٍ تحميل الصورة…')}</div>`}</div>
+    <div class="card ref"><h3>صورتك</h3>${cmp.photo ? `<img class="page" src="${cmp.photo}" alt="الخلية المصورة" data-zoom="${cmp.photo}">` : ''}
+      <label class="card sec">📷 ${cmp.photo ? 'صوّر من جديد' : 'صوّر الخلية'}<input type="file" id="cPic" accept="image/*" capture="environment" hidden></label>
+      <div class="muted">الصورة لا تُرفع ولا تُحفظ.</div></div>` +
+    CHECKS.map(([q], n) => `<div class="card ref"><b>${q}</b><div class="chips">${[[1, 'نعم'], [0, 'لا']].map(([v, l]) => `<button class="${cmp.ans[n] === v ? 'on' : ''}" data-ans="${n}:${v}">${l}</button>`).join('')}</div></div>`).join('') +
+    verdict() + '<div class="warn">معايير مبدئية لم تعتمدها الإدارة بعد. الحكم مبني على إجاباتك، والبرنامج لا يحلل الصورة.</div>';
+}
+function cmpPhoto(file) {
+  if (cmp.photo) URL.revokeObjectURL(cmp.photo);
+  cmp.photo = URL.createObjectURL(file); cmp.ans = {}; paintRef();
+}
 function searchResults() {
   const W = words(rQ).filter(w => !STOP.has(w));
+  const looks = lookResults();
+  if (looks) return looks;
   const fixes = problemResults();
   if (fixes) return fixes;
   const steps = howResults();
@@ -1076,19 +1193,22 @@ function searchResults() {
 function paintRef() {
   const body = $('#refBody'); if (!body) return;
   const wait = text => `<div class="card">${esc(refError || text)}${refError ? '<button data-rtab="' + rTab + '">إعادة المحاولة</button>' : ''}</div>`;
-  $('#rTabs').hidden = !!rQ.trim();
+  $('#rTabs').hidden = !!rQ.trim() || !!cmp;
+  $('#rQ').hidden = !!cmp;
   if (!refKey) return body.innerHTML = '<div class="card">سيظهر المرجع بعد أول اتصال بالإنترنت.</div>';
   if (!ref) return body.innerHTML = wait('جارٍ فتح المرجع…');
-  if (editProb !== null) return body.innerHTML = problemForm(editProb === 'new' ? {} : problems.find(p => p.id === editProb) || (ref.drafts || []).find(d => d.id === editProb) || {});
-  if (editItem !== null) return body.innerHTML = itemForm(editItem === 'new' ? {} : allItems(true).find(x => x.id === editItem) || {});
+  if (editProb !== null) return body.innerHTML = problemForm(editProb === 'new' ? preset || {} : problems.find(p => p.id === editProb) || (ref.drafts || []).find(d => d.id === editProb) || {});
+  if (editItem !== null) return body.innerHTML = itemForm(editItem === 'new' ? preset || {} : allItems(true).find(x => x.id === editItem) || {});
+  if (cmp) return body.innerHTML = compareView();
   if (rQ.trim()) return body.innerHTML = searchResults();
+  const checkBtn = '<button class="go" data-cmp="new">📷 افحص خلية (قارنها بالصورة)</button>';
   if (rTab === 'problems') {
     const boss = !!session?.admin, live = liveProblems(), waiting = boss ? probDrafts() : [];
-    return body.innerHTML = (boss ? '<button class="go" data-pedit="new">➕ إضافة مشكلة وحلها</button>' : '') +
+    return body.innerHTML = checkBtn + (boss ? '<button class="go" data-pedit="new">➕ إضافة مشكلة وحلها</button>' + insights() + '<h2>الحلول</h2>' : '') +
       (live.map(p => problemCard(p)).join('') || '<div class="card">لا توجد حلول معتمدة بعد.</div>') +
       (waiting.length ? `<h2>مسودات تحتاج اعتمادك (${waiting.length})</h2>` + waiting.map(p => problemCard(p, true)).join('') : '');
   }
-  if (rTab === 'check') body.innerHTML = ref.checklist.map(s => `<div class="card ref"><h3 class="${s.fine ? 'fine' : ''}">${esc(s.t)}</h3>${s.note ? `<div class="warn">${esc(s.note)}</div>` : ''}<ul>${s.i.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  if (rTab === 'check') body.innerHTML = checkBtn + ref.checklist.map(s => `<div class="card ref"><h3 class="${s.fine ? 'fine' : ''}">${esc(s.t)}</h3>${s.note ? `<div class="warn">${esc(s.note)}</div>` : ''}<ul>${s.i.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
   else if (rTab === 'products') {
     const boss = !!session?.admin, gone = boss ? allItems(true).filter(x => x.del) : [];
     body.innerHTML = (boss ? '<button class="go" data-iedit="new">➕ إضافة صنف</button>' : '') + allItems().map(itemCard).join('') +
@@ -1121,6 +1241,7 @@ async function submitItem() {
   if (ok) { editItem = null; newPic = ''; view = 'ref'; renderRef() }
 }
 document.addEventListener('change', async e => {
+  if (e.target.id === 'cPic' && e.target.files[0] && cmp) return cmpPhoto(e.target.files[0]);
   if (e.target.id !== 'iPic' || !e.target.files[0]) return;
   try { newPic = await shrink(e.target.files[0]) } catch { newPic = '' }
   if (!newPic) return alert('تعذّر قراءة الصورة، جرّب صورة أخرى.');
@@ -1234,7 +1355,7 @@ document.addEventListener('click', e => {   // «ابدأ الطريق» بيظ�
 });
 document.addEventListener('click', e => { if (e.target.dataset?.zoom) zoom(e.target.dataset.zoom) });
 document.addEventListener('input', e => {
-  if (e.target.id === 'rQ') { howPick = null; rQ = e.target.value; refOpen = null; editItem = null; editProb = null; paintRef() }
+  if (e.target.id === 'rQ') { clearTimeout(askTimer); askTimer = setTimeout(noteAsk, 2500); howPick = null; rQ = e.target.value; refOpen = null; editItem = null; editProb = null; paintRef() }
   if (e.target.id === 'q') { query = e.target.value; renderList() }
   if (e.target.id === 'text') draftText = e.target.value;
   if (e.target.id === 'aQ') { aQ = e.target.value; renderAdminList() }
@@ -1254,13 +1375,17 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
-  if (d.rtab) { rTab = d.rtab; refOpen = null; editItem = null; editProb = null; refError = ''; return renderRef() }
-  if (d.pedit) { editProb = d.pedit === 'new' ? 'new' : +d.pedit; paintRef(); return scrollTo(0, 0) }
+  if (d.rtab) { rTab = d.rtab; if (rTab === 'problems') asked = null; refOpen = null; editItem = null; editProb = null; refError = ''; return renderRef() }
+  if (d.suggest !== undefined) return suggest(+d.suggest);
+  if (d.cmp !== undefined) { if (cmp?.photo) URL.revokeObjectURL(cmp.photo); cmp = d.cmp === '' ? null : { i: d.cmp === 'new' ? null : +d.cmp, ans: {} }; paintRef(); return scrollTo(0, 0) }
+  if (d.ans !== undefined) { const [n, v] = d.ans.split(':'); cmp.ans[n] = +v; return paintRef() }
+  if (d.cfix !== undefined) { cmp = null; rQ = d.cfix; renderRef(); return scrollTo(0, 0) }
+  if (d.pedit) { preset = null; editProb = d.pedit === 'new' ? 'new' : +d.pedit; paintRef(); return scrollTo(0, 0) }
   if (d.pcancel) { editProb = null; return paintRef() }
   if (d.pdel) { if (confirm('حذف هذه المشكلة وحلها؟') && await adminCall({ action:'admin.delProblem', id:+d.pdel })) { view = 'ref'; renderRef() } return }
   if (d.how !== undefined) { howPick = +d.how; return paintRef() }
   if (d.gpage !== undefined) return openGuidePage(+d.gpage);
-  if (d.iedit) { editItem = d.iedit === 'new' ? 'new' : +d.iedit; newPic = ''; paintRef(); return scrollTo(0, 0) }
+  if (d.iedit) { preset = null; editItem = d.iedit === 'new' ? 'new' : +d.iedit; newPic = ''; paintRef(); return scrollTo(0, 0) }
   if (d.icancel) { editItem = null; newPic = ''; return paintRef() }
   if (d.idel || d.iback) {
     if (d.idel && !confirm('حذف هذا الصنف من قائمة المعتمدة عند الجميع؟ يمكنك استرجاعه من أسفل القائمة.')) return;
@@ -1346,7 +1471,7 @@ document.addEventListener('click', async e => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(g => document.addEventListener(g, e => e.preventDefault()));   // ما يعملش زوم بالقرص على آيفون
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login') signIn(); if (e.target.id === 'newUser') addUser(); if (e.target.id === 'itemForm') submitItem(); if (e.target.id === 'probForm') submitProblem(); if (e.target.id === 'newBranch') addBranch(); if (e.target.id === 'editForm') saveEdit(); if (e.target.id === 'passForm') changePass() });
-addEventListener('online', () => { paintSave(); sync() });
+addEventListener('online', () => { paintSave(); sync(); flushAsks() });
 addEventListener('offline', paintSave);
 setInterval(() => { if (session && !document.hidden && !sending && load(scope('dirty'), false)) push() }, 30000);   // حدث «online» مش مضمون على كل التليفونات
 $('#saveState').addEventListener('click', () => sync());
