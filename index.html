@@ -21,6 +21,23 @@ header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:22p
 main{padding:12px;max-width:560px;margin:auto}
 .card{background:#fff;border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 2px 10px #1e4a8c14}
 .card.done{opacity:.55}
+.ref h3.fine,.ref .fine{color:#b42318}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+#rTabs button{flex:1 1 40%}
+#probForm textarea{width:100%;line-height:1.7}
+.how ol{margin:8px 20px 10px 0;padding:0}.how li{padding:6px 0;line-height:1.7;border-bottom:1px solid #eef1f6}
+.ref ul{margin:6px 18px 0 0;padding:0}.ref li{padding:4px 0}
+button.sec .muted{display:block;font-weight:400}
+.thumb{display:block;width:100%;height:170px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}
+.tick{display:flex;gap:8px;align-items:center}.tick input{width:auto;flex:none}
+.answer{border-inline-start:6px solid #03488c;font-size:16px}.answer.yes{border-color:#14663a;background:#eef8f1}.answer.no{border-color:#b42318;background:#fdf0ee}
+button.sec{display:block;width:100%;text-align:right;color:#03488c;font-weight:700}
+.page{display:block;width:100%;margin:8px 0;border-radius:10px;background:#fff}
+#zoom{position:fixed;inset:0;z-index:50;background:#111d;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#zoom button{align-self:flex-start;margin:10px;flex:none}
+#zoom div{flex:1;overflow:auto;direction:ltr}
+#zoom img{display:block;width:100%}
+#zoom.big img{width:260%}
 #saveState{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;width:max-content;max-width:calc(50% - 60px);padding:5px 10px;font-size:12.5px;background:#ffffff26;color:#fff}
 #saveState.wait{background:#fff3cd;color:#7a5600}
 #saveState.bad{background:#fdecec;color:#b42318}
@@ -108,7 +125,7 @@ nav .on{color:#1e4a8c;box-shadow:inset 0 3px #1e4a8c}
 <header><img id="logo" src="data:image/webp;base64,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" alt="خلية خالد"><span>فروعي</span><small>أداة داخلية لمراقبين التشغيل</small><div id="who"></div><button id="saveState" type="button" aria-live="polite" hidden></button></header>
 <div id="install" hidden><button id="installBtn">📲 تنزيل التطبيق على الشاشة</button><div id="installHow" hidden></div></div>
 <main id="main"></main>
-<nav><button data-v="today">جدولي</button><button data-v="add">إضافة الجدول</button><button data-v="live" hidden>التحركات</button><button data-v="all">كل الفروع</button><button data-v="log">السجل</button><button data-v="admin" hidden>الإدارة</button></nav>
+<nav><button data-v="today">جدولي</button><button data-v="add">إضافة الجدول</button><button data-v="live" hidden>التحركات</button><button data-v="all">كل الفروع</button><button data-v="log">السجل</button><button data-v="ref">المرجع</button><button data-v="admin" hidden>الإدارة</button></nav>
 <script>
 /* ---------- تنزيل التطبيق ---------- */
 let installEvt = null;
@@ -221,6 +238,9 @@ function adopt(j) {
   if (session && session.admin !== !!j.admin) { session.admin = !!j.admin; save('session', session); if (!session.admin && view === 'admin') view = 'today'; render() }
   if (!load(scope('dirty'), false)) { plan = j.data.plan || {}; done = j.data.done || {}; log = j.data.log || []; gone = j.data.gone || []; save(scope('gone'), gone); save(scope('plan'), plan); save(scope('done'), done); save(scope('log'), log); onway = j.data.onway || {}; save(scope('onway'), onway); myAddr = j.data.addr || {}; save(scope('myaddr'), myAddr); myFix = j.data.mfix || {}; save(scope('myfix'), myFix); planWeek = j.data.week || null; save(scope('week'), planWeek); upgrade() }
   fix = j.fix || {}; save('fix', fix);
+  if (j.problems) { problems = j.problems; save('problems', problems) }
+  if (j.items) { items = j.items; save('items', items) }
+  if (j.refKey) { if (j.refKey !== refKey) ref = guide = null; refKey = j.refKey; save('refKey', refKey); setTimeout(() => loadRef('guide.bin').catch(() => {}), 3000) }
   if (j.addrs) { addrs = j.addrs; save('addrs', addrs) }
   if (j.extra) { extra = j.extra; save('extra', extra) }
   if (session?.admin) reportsN = j.reportsN || 0;
@@ -238,7 +258,7 @@ async function sync() {
 function askLocation() {   // التليفون هو اللي يسأل «سماح؟» من أول مرة، زي أي تطبيق
   if (/iphone|ipad|ipod|android/i.test(navigator.userAgent) && navigator.geolocation) here(false).catch(() => {});
 }
-function signOut() { showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
+function signOut() { showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); localStorage.removeItem('refKey'); localStorage.removeItem('items'); items = []; localStorage.removeItem('problems'); problems = []; editProb = null; editItem = null; rQ = ''; self.caches?.delete('pics'); Object.keys(pics).forEach(k => delete pics[k]); refKey = ''; ref = guide = null; refOpen = null; logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
 async function signIn() {
   const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
   if (!user || !pass) return msg.textContent = 'اكتب اسم الدخول وكلمة المرور';
@@ -255,12 +275,14 @@ async function signIn() {
 let users = [], visits = [], pending = [], adminMsg = '';
 let aTab = 'users', aWho = '', aState = '', aQ = '', aFrom = '', aTo = '';
 const STATES = { office:'🏢 دوام مكتبي', done:'تمت ✅', busy:'الزيارة جارية ⏳', here:'وصل ولم يبدأ 📌', way:'في الطريق 🚗', wait:'لم يتحرك بعد', off:'ملغي' };
-const ADMIN_ERR = { login:'يجب ألا يقل اسم الدخول عن ٣ أحرف، ودون مسافات', exists:'اسم الدخول مستخدم بالفعل', short:'يجب ألا تقل كلمة المرور عن ٦ أحرف', self:'لا يمكن تنفيذ ذلك على حسابك', forbidden:'هذا الحساب ليس حساب مدير', name:'اكتب اسم الفرع', loc:'الإحداثيات غير صحيحة', main:'هذا هو الحساب الأساسي، ولا يعدّله إلا صاحبه', taken:'لا يمكن استخدام كلمة المرور هذه، اختر غيرها' };
+const ADMIN_ERR = { problem:'اكتب المشكلة والحل', pic:'الصورة كبيرة أو غير صالحة',  login:'يجب ألا يقل اسم الدخول عن ٣ أحرف، ودون مسافات', exists:'اسم الدخول مستخدم بالفعل', short:'يجب ألا تقل كلمة المرور عن ٦ أحرف', self:'لا يمكن تنفيذ ذلك على حسابك', forbidden:'هذا الحساب ليس حساب مدير', name:'اكتب اسم الفرع', loc:'الإحداثيات غير صحيحة', main:'هذا هو الحساب الأساسي، ولا يعدّله إلا صاحبه', taken:'لا يمكن استخدام كلمة المرور هذه، اختر غيرها' };
 async function adminCall(body) {
   try {
     const j = await api({ ...body, token:session.token });
     if (!j.ok) { alert(ADMIN_ERR[j.error] || 'حدثت مشكلة، حاول مرة أخرى'); return false }
     if (j.users) users = j.users;
+    if (j.problems) { problems = j.problems; save('problems', problems) }
+    if (j.items) { items = j.items; save('items', items) }
     if (j.visits) visits = j.visits;
     if (j.pending) pending = j.pending;
     if (j.addrLog) addrLog = j.addrLog;
@@ -860,6 +882,257 @@ function card(b, inPlan) {
     </div></div>`;
 }
 
+// «المرجع»: قائمة الفحص والمنتجات المعتمدة ودليل التشغيل. الملفات مشفرة، والمفتاح من السيرفر بعد الدخول
+let refKey = load('refKey', ''), items = load('items', []), ref = null, guide = null, rTab = 'check', rQ = '', refOpen = null, refError = '', editItem = null, newPic = '', howPick = null, problems = load('problems', []), editProb = null;
+const refJobs = {};
+function loadRef(name) {
+  return refJobs[name] ||= (async () => {
+    const box = self.caches && await caches.open('ref');
+    const fromNet = async () => {
+      const r = await fetch(name, { cache:'no-cache' });
+      if (!r.ok) throw new Error('http');
+      if (box) await box.put(name, r.clone()).catch(() => {});
+      return r;
+    };
+    const saved = box && await box.match(name);
+    if (saved) fromNet().catch(() => {});   // النسخة المحفوظة أولًا، والتحديث يظهر المرة القادمة
+    const raw = await (saved || await fromNet()).arrayBuffer();
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(refKey), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:raw.slice(0, 12) }, key, raw.slice(12));
+    const n = new DataView(plain).getUint32(0), head = JSON.parse(new TextDecoder().decode(plain.slice(4, 4 + n)));
+    let at = 4 + n;
+    head.pages = head.sizes.map(size => URL.createObjectURL(new Blob([plain.slice(at, at += size)], { type:'image/jpeg' })));
+    return head;
+  })().finally(() => setTimeout(() => delete refJobs[name]));
+}
+function needRef(name, got) {
+  if (got || !refKey) return;
+  refError = '';
+  loadRef(name).then(x => { if (name === 'ref.bin') ref = x; else guide = x; if (view === 'ref') renderRef() })
+    .catch(() => { refError = 'تعذّر فتح المرجع. تأكد من الإنترنت ثم أعد المحاولة.'; if (view === 'ref') paintRef() });
+}
+function renderRef() {
+  $('main').innerHTML = `<input id="rQ" type="search" placeholder="ابحث أو اسأل: هل زبدة المراعي معتمدة؟" value="${esc(rQ)}">
+    <div class="chips tabs wrap" id="rTabs">${[['check','📋 قائمة الفحص'],['products','✅ المنتجات'],['guide','📘 الدليل'], ['problems','🛠️ المشاكل']].map(([k, s]) => `<button class="${k === rTab ? 'on' : ''}" data-rtab="${k}">${s}</button>`).join('')}</div><div id="refBody"></div>`;
+  if (!ref) needRef('ref.bin', ref);
+  else if (rTab === 'guide' && refOpen !== null) needRef('guide.bin', guide);
+  paintRef();
+}
+const shot = src => `<img class="page" src="${src}" alt="صفحة من الملف، اضغط للتكبير" data-zoom="${src}">`;
+// الأصناف = الملف الأصلي + تعديلات المدير (جديد، تعديل، حذف)
+function allItems(withDeleted) {
+  const map = new Map(ref.products.map((x, i) => [i + 1, { ...x, id:i + 1 }]));
+  for (const o of items) {
+    const base = map.get(o.id) || { id:o.id, n:'', b:'', a:'' };
+    map.set(o.id, o.n ? { ...base, ...o } : { ...base, del:o.del });
+  }
+  return [...map.values()].filter(x => x.n && (withDeleted || !x.del));
+}
+// صور المدير: تنزل مرة وتتحفظ على الهاتف
+const pics = {};
+async function loadPic(x) {
+  const id = x.id + '-' + x.v;
+  if (pics[id] !== undefined) return;
+  pics[id] = '';
+  try {
+    const box = self.caches && await caches.open('pics'), saved = box && await box.match('pic-' + id);
+    let data = saved ? await saved.text() : '';
+    if (!data) { const j = await api({ action:'itemPic', id:x.id, token:session.token }); data = j.pic || ''; if (data && box) await box.put('pic-' + id, new Response(data)); }
+    if (!data) return void delete pics[id];
+    pics[id] = data;
+    document.querySelectorAll(`img[data-pid="${id}"]`).forEach(i => { i.src = data; i.dataset.zoom = data; i.hidden = false });
+  } catch { delete pics[id] }
+}
+function itemImage(x) {
+  if (x.v) { const id = x.id + '-' + x.v; loadPic(x); return `<img class="thumb" data-pid="${id}" data-zoom="${pics[id] || ''}" src="${pics[id] || ''}" ${pics[id] ? '' : 'hidden'} alt="${esc(x.n)}">` }
+  const src = ref.pages[x.id - 1];
+  return src ? `<img class="thumb" src="${src}" data-zoom="${src}" alt="${esc(x.n)}">` : '';
+}
+function itemForm(x) {
+  return `<form class="card login" id="itemForm"><h3>${x.id ? 'تعديل الصنف' : 'صنف جديد'}</h3>
+    <input id="iName" placeholder="اسم الصنف" value="${esc(x.n || '')}" maxlength="80">
+    <input id="iBrand" placeholder="العلامة المعتمدة" value="${esc(x.b || '')}" maxlength="120">
+    <input id="iAlt" placeholder="البديل المعتمد (اتركه فارغًا إن لم يوجد)" value="${esc(x.a || '')}" maxlength="160">
+    <label class="tick"><input type="checkbox" id="iLab" ${x.lab ? 'checked' : ''}> من معمل خلية خالد فقط (المخالفة عليها غرامة)</label>
+    <label>صورة الصنف${x.id ? ' (اختر صورة لتغيير الحالية)' : ''}<input type="file" id="iPic" accept="image/*"></label>
+    <img class="thumb" id="iPreview" src="${newPic}" ${newPic ? '' : 'hidden'} alt="">
+    <button class="go">حفظ</button><button type="button" data-icancel="1">إلغاء</button></form>`;
+}
+function itemCard(x) {
+  const boss = !!session?.admin;
+  return `<div class="card ref">${itemImage(x)}<h3 class="${x.lab ? 'fine' : ''}">${esc(x.n)}</h3><div>المعتمد: <b>${esc(x.lab ? 'معمل خلية خالد' : x.b)}</b></div>
+    ${x.lab ? '<div class="fine">من المعمل فقط، والمخالفة عليها غرامة</div>' : `<div class="muted">البديل: ${esc(x.a || 'لا يوجد')}</div>`}
+    ${boss ? `<div class="row"><button data-iedit="${x.id}">✏️ تعديل</button><button class="kill" data-idel="${x.id}">🗑️ حذف</button></div>` : ''}</div>`;
+}
+// البحث والسؤال: إجابة من ملفات المرجع نفسها، تعمل بلا إنترنت
+const SYN = { جبن:'جبنه', طحين:'دقيق', لبن:'حليب', سمنه:'سمن', بيضه:'بيض', نوتلا:'نوتيلا', مكسر:'مكسرات', زبده:'زبده' };
+const words = s => bare(String(s).replace(/[؟?!،,؛"'«»%\/]/g, ' ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase().split(' ')
+  .map(w => w.replace(/^(وال|بال|فال|لل)(?=..)/, '')).map(w => SYN[w] || w).filter(Boolean);
+const STOP = new Set(words('هل ما ماذا هو هي ايه اية كم كام في من على عن الى او و لا يا لو معتمد معتمدة المعتمد المعتمدة مسموح ممنوع ينفع يصح يجوز استخدم استخدام نستخدم منتج صنف ماركة براند علامة تجارية البديل بديل ده دي هذا هذه عندي عندنا الفرع ممكن اللي الذي انا عاوز اريد نوع انواع شركة'));
+const TOPIC = new Set(words('صلاحية مدة حرارة درجة ثلاجة فريزر تخزين حفظ ساعة يوم ايام طريقة تحضير كيف ازاي غسل نظافة تنظيف استلام فتح اغلاق'));
+const NOTBRAND = new Set(words('او و العبوة فقط كجم مشتريات بحد اقصى كيلو معمل خلية خالد'));
+const same = (a, b) => a === b || (a.length > 2 && b.startsWith(a) && b.length - a.length < 3) || (b.length > 2 && a.startsWith(b) && a.length - b.length < 2);
+const hasWord = (list, w) => list.some(x => same(w, x));
+function answer(q) {
+  const all = allItems(), W = words(q).filter(w => !STOP.has(w));
+  if (!W.length || W.some(w => TOPIC.has(w))) return '';
+  const brandsOf = x => words(x.b + ' ' + x.a).filter(w => !NOTBRAND.has(w));
+  const brandWords = [...new Set(all.flatMap(brandsOf))];
+  const scored = all.map(x => ({ x, hit:W.filter(w => hasWord(words(x.n), w)) })).filter(s => s.hit.length);
+  const top = Math.max(0, ...scored.map(s => s.hit.length)), hits = scored.filter(s => s.hit.length === top);
+  const box = (kind, html) => `<div class="card answer ${kind}">${html}</div>`;
+  // الكلمة كما كتبها السائل (بـ«ال» والهمزات) عند عرضها في الإجابة
+  const typed = list => q.replace(/[؟?!،,.]/g, ' ').split(/\s+/).filter(t => words(t).some(w => list.includes(w))).join(' ') || list.join(' ');
+  const covered = s => words(s.x.n).every(w => hasWord(W, w));
+  if (hits.length) {
+    let cards = hits.map(({ x, hit }) => { const card = verdict(x, hit); return { card, full:covered({ x }), yes:card.startsWith('<div class="card answer yes') } });
+    const exact = cards.filter(c => c.full);
+    if (exact.some(c => c.yes)) cards = cards.filter(c => c.yes);
+    else if (exact.length && !cards.some(c => c.yes)) cards = exact;
+    return cards.sort((a, b) => b.yes - a.yes).slice(0, 4).map(c => c.card).join('');
+  }
+  function verdict(x, hit) {
+    const rest = W.filter(w => !hit.includes(w)), name = esc(x.n);
+    const alt = x.a ? ` والبديل: <b>${esc(x.a)}</b>` : ' ولا يوجد بديل';
+    if (x.lab) return box(rest.length && !rest.some(w => NOTBRAND.has(w)) ? 'no' : 'info', `${rest.length ? '❌ ' : '⚠️ '}<b>${name}</b> من معمل خلية خالد فقط. شراؤه من الخارج مخالفة عليها غرامة.`);
+    if (!rest.length) return box('info', `المعتمد في <b>${name}</b>: <b>${esc(x.b)}</b>،${alt}.`);
+    const main = words(x.b), second = words(x.a);
+    if (rest.every(w => hasWord(main, w))) return box('yes', `✅ نعم، معتمد في <b>${name}</b>: ${esc(x.b)}.`);
+    if (rest.every(w => hasWord(second, w))) return box('yes', `✅ نعم، معتمد كبديل في <b>${name}</b> (الأساسي: ${esc(x.b)}).`);
+    return box('no', `❌ «${esc(typed(rest))}» ليس ضمن المعتمد في <b>${name}</b>. المعتمد: <b>${esc(x.b)}</b>،${alt}.`);
+  }
+  if (W.every(w => hasWord(brandWords, w))) {
+    const list = all.filter(x => W.every(w => hasWord(brandsOf(x), w)));
+    if (list.length) return box('yes', `✅ «${esc(typed(W))}» معتمد في: ${list.map(x => `<b>${esc(x.n)}</b>${W.every(w => hasWord(words(x.a), w)) ? ' (كبديل)' : ''}`).join('، ')}. غير ذلك من منتجاته غير معتمد.`);
+  }
+  return box('no', `⚠️ «${esc(typed(W))}» غير مذكور في قائمة المنتجات المعتمدة. لا تعتبره معتمدًا قبل الرجوع إلى الإدارة.`);
+}
+// مشاكل الخلية وحلولها: المعتمد يظهر للجميع، والمسودات للمدير فقط حتى يعتمدها
+const liveProblems = () => problems.filter(p => !p.del);
+const probDrafts = () => (ref.drafts || []).filter(d => !problems.some(p => p.id === d.id));
+const keysOf = p => p.t + ' ' + ((ref.drafts || []).find(d => d.id === p.id)?.k || '');
+function problemCard(p, draft) {
+  const boss = !!session?.admin;
+  return `<div class="card ref how">${draft ? '<div class="warn">مسودة غير معتمدة، لا تظهر للمراقبين</div>' : ''}<h3>${esc(p.t)}</h3><ol>${p.s.split('\n').filter(l => l.trim()).map(l => `<li>${esc(l)}</li>`).join('')}</ol>
+    ${boss ? `<div class="row"><button data-pedit="${p.id}">${draft ? '✅ راجع واعتمد' : '✏️ تعديل'}</button><button class="kill" data-pdel="${p.id}">🗑️ حذف</button></div>` : ''}</div>`;
+}
+function problemForm(p) {
+  return `<form class="card login" id="probForm"><h3>${p.id ? 'مراجعة الحل' : 'مشكلة جديدة'}</h3>
+    <input id="pTitle" placeholder="المشكلة (مثال: نمش على وجه الخلية)" value="${esc(p.t || '')}" maxlength="160">
+    <textarea id="pFix" rows="9" placeholder="الحل، كل خطوة في سطر" maxlength="3000">${esc(p.s || '')}</textarea>
+    <button class="go">اعتماد وحفظ</button><button type="button" data-pcancel="1">إلغاء</button></form>`;
+}
+async function submitProblem() {
+  const title = $('#pTitle').value.trim(), solution = $('#pFix').value.trim();
+  if (title.length < 3 || solution.length < 3) return alert('اكتب المشكلة والحل.');
+  if (await adminCall({ action:'admin.problem', id:editProb === 'new' ? 0 : editProb, title, solution })) { editProb = null; view = 'ref'; renderRef() }
+}
+const ASK = new Set(words('مشكلة مشاكل مشكله حل حلها احل واجهت واجهتني حصل حصلت عندي بتيجي بيجي يجي تيجي طالعة طلعت بتطلع الخلية خلية على فيها'));
+function problemResults() {
+  const all = words(rQ).filter(w => !STOP.has(w)), K = all.filter(w => !ASK.has(w) && !HOW.has(w));
+  const asked = words(rQ).some(w => ['مشكله', 'مشاكل', 'حل', 'احل', 'حلها'].includes(w));
+  const rank = p => K.filter(w => hasWord(words(keysOf(p)), w)).length;
+  const pick = list => { const scored = list.map(p => ({ p, n:rank(p) })), max = Math.max(0, ...scored.map(x => x.n)); return max ? scored.filter(x => x.n === max).map(x => x.p) : [] };
+  let live = pick(liveProblems()), waiting = session?.admin ? pick(probDrafts()) : [];
+  if (asked && !K.length) { live = liveProblems(); waiting = session?.admin ? probDrafts() : [] }
+  const html = live.map(p => problemCard(p)).join('') + waiting.map(p => problemCard(p, true)).join('');
+  return html || (asked ? '<div class="card answer no">لا يوجد حل معتمد لهذه المشكلة بعد. ارجع إلى المدير.</div>' : '');
+}
+// «كيف؟»: خطوات مكتوبة بسهولة، ومعها زر صفحة الدليل للتأكد
+const HOW = new Set(words('طريقة تحضير خطوات كيف ازاي اعمل نعمل عمل يتعمل اجهز تجهيز طبخ اطبخ خبز'));
+function howResults() {
+  const all = words(rQ).filter(w => !STOP.has(w)), K = all.filter(w => !HOW.has(w)), asked = K.length < all.length;
+  const list = (ref.howto || []).map((h, i) => ({ h, i, score:K.filter(w => hasWord(words(h.t + ' ' + h.k), w)).length }));
+  const top = Math.max(0, ...list.map(x => x.score));
+  if (!all.length || (!asked && (!K.length || top < K.length)) || (K.length && !top)) return '';
+  const found = list.filter(x => x.score === top), open = found.find(x => x.i === howPick) || found[0];
+  return (found.length > 1 ? `<div class="muted">اختر المطلوب:</div><div class="chips wrap">${found.map(x => `<button class="${x === open ? 'on' : ''}" data-how="${x.i}">${esc(x.h.t)}</button>`).join('')}</div>` : '') +
+    `<div class="card ref how"><h3>${esc(open.h.t)}</h3><ol>${open.h.s.map(t => `<li>${esc(t)}</li>`).join('')}</ol>${open.h.note ? `<div class="warn">${esc(open.h.note)}</div>` : ''}
+    <div class="muted">للتأكد من الدليل نفسه:</div>${open.h.pages.map(n => `<button data-gpage="${n - 1}">📘 صفحة ${n}</button>`).join(' ')}</div>`;
+}
+function searchResults() {
+  const W = words(rQ).filter(w => !STOP.has(w));
+  const fixes = problemResults();
+  if (fixes) return fixes;
+  const steps = howResults();
+  if (steps) return steps;
+  if (!W.length) return '<div class="card">اكتب اسم الصنف أو العلامة التجارية أو سؤالك.</div>';
+  const key = W.filter(w => !['صلاحيه', 'مده', 'طريقه', 'كيف', 'ازاي', 'درجه'].includes(w)), K = key.length ? key : W;
+  const rank = (text) => { const t = words(text); return K.filter(w => hasWord(t, w)).length };
+  const best = list => { const max = Math.max(0, ...list.map(x => x.score)); return max ? list.filter(x => x.score === max) : [] };
+  const prods = best(allItems().map(x => ({ x, score:rank(x.n + ' ' + x.b + ' ' + x.a) }))).slice(0, 12);
+  const lines = best(ref.checklist.flatMap(s => s.i.map(t => ({ s, t, score:rank(t + ' ' + s.t) })))).slice(0, 12);
+  const pages = (ref.text || []).map((t, i) => ({ t, i, score:i > 2 ? rank(t) : 0 })).filter(p => p.score === K.length)
+    .map(p => ({ ...p, near:Math.max(...p.t.split('\n').map(rank)) })).sort((a, b) => b.near - a.near).slice(0, 8);   // الصفحة اللي الكلمات فيها في سطر واحد أولًا
+  const snippet = t => { const rows = t.split('\n'), at = rows.findIndex(r => K.some(w => hasWord(words(r), w))); return rows.slice(Math.max(0, at), Math.max(0, at) + 2).join(' ').slice(0, 140) };
+  const how = W.some(w => ['طريقه', 'تحضير', 'كيف', 'ازاي'].includes(w));   // سؤال «كيف»: الدليل أولًا
+  const fromGuide = pages.length ? '<h2>من دليل التشغيل</h2>' + pages.map(p => `<button class="card sec" data-gpage="${p.i}">📘 صفحة ${p.i + 1}<span class="muted">${esc(snippet(p.t))}</span></button>`).join('') : '';
+  return answer(rQ) + (how ? fromGuide : '') +
+    (lines.length ? '<h2>من قائمة الفحص</h2>' + lines.map(l => `<div class="card ref"><div class="muted">${esc(l.s.t)}</div>${esc(l.t)}</div>`).join('') : '') +
+    (prods.length ? '<h2>الأصناف</h2>' + prods.map(p => itemCard(p.x)).join('') : '') +
+    (how ? '' : fromGuide) ||
+    '<div class="card">لا توجد نتيجة.</div>';
+}
+function paintRef() {
+  const body = $('#refBody'); if (!body) return;
+  const wait = text => `<div class="card">${esc(refError || text)}${refError ? '<button data-rtab="' + rTab + '">إعادة المحاولة</button>' : ''}</div>`;
+  $('#rTabs').hidden = !!rQ.trim();
+  if (!refKey) return body.innerHTML = '<div class="card">سيظهر المرجع بعد أول اتصال بالإنترنت.</div>';
+  if (!ref) return body.innerHTML = wait('جارٍ فتح المرجع…');
+  if (editProb !== null) return body.innerHTML = problemForm(editProb === 'new' ? {} : problems.find(p => p.id === editProb) || (ref.drafts || []).find(d => d.id === editProb) || {});
+  if (editItem !== null) return body.innerHTML = itemForm(editItem === 'new' ? {} : allItems(true).find(x => x.id === editItem) || {});
+  if (rQ.trim()) return body.innerHTML = searchResults();
+  if (rTab === 'problems') {
+    const boss = !!session?.admin, live = liveProblems(), waiting = boss ? probDrafts() : [];
+    return body.innerHTML = (boss ? '<button class="go" data-pedit="new">➕ إضافة مشكلة وحلها</button>' : '') +
+      (live.map(p => problemCard(p)).join('') || '<div class="card">لا توجد حلول معتمدة بعد.</div>') +
+      (waiting.length ? `<h2>مسودات تحتاج اعتمادك (${waiting.length})</h2>` + waiting.map(p => problemCard(p, true)).join('') : '');
+  }
+  if (rTab === 'check') body.innerHTML = ref.checklist.map(s => `<div class="card ref"><h3 class="${s.fine ? 'fine' : ''}">${esc(s.t)}</h3>${s.note ? `<div class="warn">${esc(s.note)}</div>` : ''}<ul>${s.i.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  else if (rTab === 'products') {
+    const boss = !!session?.admin, gone = boss ? allItems(true).filter(x => x.del) : [];
+    body.innerHTML = (boss ? '<button class="go" data-iedit="new">➕ إضافة صنف</button>' : '') + allItems().map(itemCard).join('') +
+      (gone.length ? `<h2>المحذوفة (${gone.length})</h2>` + gone.map(x => `<div class="card ref">${esc(x.n)}<button data-iback="${x.id}">↩️ استرجاع</button></div>`).join('') : '');
+  } else {
+    if (refOpen === null) return body.innerHTML = ref.toc.map(([t], i) => `<button class="card sec" data-sec="${i}">${esc(t)}</button>`).join('');
+    const [title, from] = ref.toc[refOpen], to = ref.toc[refOpen + 1]?.[1];
+    body.innerHTML = `<button class="card sec" data-sec="">→ كل الأقسام</button><h2>${esc(title)}</h2>` + (guide ? guide.pages.slice(from - 1, to ? to - 1 : from + 7).map(shot).join('') : wait('جارٍ تحميل صفحات الدليل…'));
+  }
+}
+async function openGuidePage(i) {
+  try { guide ||= await loadRef('guide.bin'); zoom(guide.pages[i]) } catch { alert('تعذّر فتح الصفحة. تأكد من الإنترنت ثم أعد المحاولة.') }
+}
+// صورة المدير تتصغر قبل الرفع (خانة الشيت لها حد)
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  for (let side = 600; side >= 200; side -= 80) {
+    const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .7);
+    if (data.length <= 45000) return data;
+  }
+  return '';
+}
+async function submitItem() {
+  const name = $('#iName').value.trim(), brand = $('#iBrand').value.trim(), lab = $('#iLab').checked;
+  if (name.length < 2 || (!lab && brand.length < 2)) return alert('اكتب اسم الصنف والعلامة المعتمدة.');
+  const ok = await adminCall({ action:'admin.item', id:editItem === 'new' ? 0 : editItem, name, brand, alt:$('#iAlt').value.trim(), lab, pic:newPic });
+  if (ok) { editItem = null; newPic = ''; view = 'ref'; renderRef() }
+}
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'iPic' || !e.target.files[0]) return;
+  try { newPic = await shrink(e.target.files[0]) } catch { newPic = '' }
+  if (!newPic) return alert('تعذّر قراءة الصورة، جرّب صورة أخرى.');
+  $('#iPreview').src = newPic; $('#iPreview').hidden = false;
+});
+function zoom(src) {
+  const d = document.createElement('div'); d.id = 'zoom';
+  d.innerHTML = `<button type="button">✕ إغلاق</button><div><img src="${src}" alt=""></div>`;
+  d.querySelector('button').onclick = () => d.remove();
+  d.querySelector('img').onclick = e => { d.classList.toggle('big'); const box = d.lastChild; box.scrollLeft = box.scrollWidth };
+  document.body.append(d);
+}
 function render() {
   paintSave();
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === view));
@@ -898,6 +1171,8 @@ function render() {
       ${left.length > 1 ? `<div class="row"><button id="sort">ترتيب حسب الأقرب إليّ</button>${left.length <= 4 ? `<a class="btn" target="_blank" rel="noopener" href="${route(left)}">مسار اليوم كاملًا</a>` : ''}</div>` : ''}
       ${(plan[day] || []).includes(OFFICE) ? '' : '<div class="row"><button id="addOffice">🏢 إضافة دوام مكتبي لهذا اليوم</button></div>'}
       <div class="row"><button id="reset">مسح علامات الزيارات</button><button id="clear">مسح الجدول</button></div>`;
+  } else if (view === 'ref') {
+    renderRef();
   } else if (view === 'pass') {
     m.innerHTML = `<form class="card login" id="passForm"><h3>تغيير كلمة المرور</h3>
       <input id="oldPass" type="password" placeholder="كلمة المرور الحالية" autocomplete="current-password">
@@ -957,7 +1232,9 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {   // «ابدأ الطريق» بيظهر للمدير «في الطريق»
   const a = e.target.closest('a[data-go]'); if (a) { onway = { [a.dataset.go]: Date.now() }; persist() }
 });
+document.addEventListener('click', e => { if (e.target.dataset?.zoom) zoom(e.target.dataset.zoom) });
 document.addEventListener('input', e => {
+  if (e.target.id === 'rQ') { howPick = null; rQ = e.target.value; refOpen = null; editItem = null; editProb = null; paintRef() }
   if (e.target.id === 'q') { query = e.target.value; renderList() }
   if (e.target.id === 'text') draftText = e.target.value;
   if (e.target.id === 'aQ') { aQ = e.target.value; renderAdminList() }
@@ -977,6 +1254,20 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
+  if (d.rtab) { rTab = d.rtab; refOpen = null; editItem = null; editProb = null; refError = ''; return renderRef() }
+  if (d.pedit) { editProb = d.pedit === 'new' ? 'new' : +d.pedit; paintRef(); return scrollTo(0, 0) }
+  if (d.pcancel) { editProb = null; return paintRef() }
+  if (d.pdel) { if (confirm('حذف هذه المشكلة وحلها؟') && await adminCall({ action:'admin.delProblem', id:+d.pdel })) { view = 'ref'; renderRef() } return }
+  if (d.how !== undefined) { howPick = +d.how; return paintRef() }
+  if (d.gpage !== undefined) return openGuidePage(+d.gpage);
+  if (d.iedit) { editItem = d.iedit === 'new' ? 'new' : +d.iedit; newPic = ''; paintRef(); return scrollTo(0, 0) }
+  if (d.icancel) { editItem = null; newPic = ''; return paintRef() }
+  if (d.idel || d.iback) {
+    if (d.idel && !confirm('حذف هذا الصنف من قائمة المعتمدة عند الجميع؟ يمكنك استرجاعه من أسفل القائمة.')) return;
+    if (await adminCall({ action:'admin.delItem', id:+(d.idel || d.iback), restore:!!d.iback })) { view = 'ref'; renderRef() }
+    return;
+  }
+  if (d.sec !== undefined) { refOpen = d.sec === '' ? null : +d.sec; scrollTo(0, 0); return renderRef() }
   if (d.v) { view = d.v; if (view === 'admin') { render(); await adminCall({ action:'admin.users' }); return } if (session?.admin && (view === 'live' || view === 'log')) { render(); await refreshBoss(); return } }
   else if (d.pass) { const pass = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):'); if (!pass) return; if (await adminCall({ action:'admin.pass', user:d.pass, pass })) alert('تم التغيير'); return }
   else if (d.role) { const u = users.find(x => x.user === d.role); if (confirm(d.now ? `هل تريد إلغاء صلاحية المدير من «${u.name}»؟` : `سيصبح «${u.name}» مديرًا: يطّلع على جميع الزيارات ويضيف الحسابات ويحذفها. هل تريد المتابعة؟`)) await adminCall({ action:'admin.role', user:d.role, admin:!d.now }); return }
@@ -1054,7 +1345,7 @@ document.addEventListener('click', async e => {
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(g => document.addEventListener(g, e => e.preventDefault()));   // ما يعملش زوم بالقرص على آيفون
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login') signIn(); if (e.target.id === 'newUser') addUser(); if (e.target.id === 'newBranch') addBranch(); if (e.target.id === 'editForm') saveEdit(); if (e.target.id === 'passForm') changePass() });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'login') signIn(); if (e.target.id === 'newUser') addUser(); if (e.target.id === 'itemForm') submitItem(); if (e.target.id === 'probForm') submitProblem(); if (e.target.id === 'newBranch') addBranch(); if (e.target.id === 'editForm') saveEdit(); if (e.target.id === 'passForm') changePass() });
 addEventListener('online', () => { paintSave(); sync() });
 addEventListener('offline', paintSave);
 setInterval(() => { if (session && !document.hidden && !sending && load(scope('dirty'), false)) push() }, 30000);   // حدث «online» مش مضمون على كل التليفونات

@@ -1,10 +1,10 @@
 // يشتغل من غير نت: ملفات التطبيق محفوظة على الجهاز
-const C='b-ea9cb036', L='libs';
+const C='b-0b81b44e', L='libs';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','apple-touch-icon.png'].map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==L).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==L&&x!=='ref'&&x!=='pics').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request, u=new URL(r.url), own=u.origin===location.origin;
-  if(r.method!=='GET'||!(own||/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(u.hostname)))return;
+  if(r.method!=='GET'||u.pathname.endsWith('.bin')||!(own||/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(u.hostname)))return;
   const box=own?C:L;
   const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();e.waitUntil(caches.open(box).then(c=>c.put(r,copy)))}return res});
   const saved=()=>caches.match(r,{ignoreSearch:own}).then(m=>m||(r.mode==='navigate'?caches.match('./'):undefined));
