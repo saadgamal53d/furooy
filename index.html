@@ -1077,7 +1077,7 @@ function needRef(name, got) {
 function renderRef() {
   $('main').innerHTML = `<input id="rQ" type="search" placeholder="ابحث أو اسأل: هل زبدة المراعي معتمدة؟" value="${esc(rQ)}">
     ${session?.admin ? '' : '<div class="muted">أسئلتك هنا تظهر للمدير لتحسين المرجع.</div>'}
-    <div class="chips tabs wrap" id="rTabs">${[['check','📋 قائمة الفحص'],['products','✅ المنتجات'],['guide','📘 الدليل'], ['problems','🛠️ المشاكل']].map(([k, s]) => `<button class="${k === rTab ? 'on' : ''}" data-rtab="${k}">${s}</button>`).join('')}</div><div id="refBody"></div>`;
+    <div class="chips tabs wrap" id="rTabs">${[['check','📋 قائمة الفحص'],['products','✅ المنتجات'],['guide','📘 الدليل'], ['problems','🛠️ المشاكل'], ['rules','📚 الإجراءات']].map(([k, s]) => `<button class="${k === rTab ? 'on' : ''}" data-rtab="${k}">${s}</button>`).join('')}</div><div id="refBody"></div>`;
   if (!ref) needRef('ref.bin', ref);
   else if (rTab === 'guide' && refOpen !== null) needRef('guide.bin', guide);
   paintRef();
@@ -1129,7 +1129,7 @@ function itemCard(x) {
     ${boss ? `<div class="row"><button data-iedit="${x.id}">✏️ تعديل</button><button class="kill" data-idel="${x.id}">🗑️ حذف</button></div>` : ''}</div>`;
 }
 // البحث والسؤال: إجابة من ملفات المرجع نفسها، تعمل بلا إنترنت
-const SYN = { جبن:'جبنه', طحين:'دقيق', لبن:'حليب', سمنه:'سمن', بيضه:'بيض', نوتلا:'نوتيلا', مكسر:'مكسرات', زبده:'زبده', ذبده:'زبده', نوتيلي:'نوتيلا', نوتلي:'نوتيلا', نوتيله:'نوتيلا', نوتله:'نوتيلا' };
+const SYN = { جبن:'جبنه', طحين:'دقيق', لبن:'حليب', سمنه:'سمن', بيضه:'بيض', نوتلا:'نوتيلا', مكسر:'مكسرات', زبده:'زبده', ذبده:'زبده', نوتيلي:'نوتيلا', نوتلي:'نوتيلا', نوتيله:'نوتيلا', نوتله:'نوتيلا', حلي:'حلاوه' };
 const words = s => bare(String(s).replace(/[؟?!،,؛"'«»%\/]/g, ' ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase().split(' ')
   .map(w => w.replace(/^(وال|بال|فال|لل)(?=..)/, '')).map(w => SYN[w] || w).filter(Boolean);
 const STOP = new Set(words('انا احنا لقيت لقينا شفت وجدت منتج المنتج هوا هوه ده دا دي معمد معمدة متعمد متعمدة هل ما ماذا هو هي ايه اية كم كام في من على عن الى او و لا يا لو معتمد معتمدة المعتمد المعتمدة مسموح ممنوع ينفع يصح يجوز استخدم استخدام نستخدم منتج صنف ماركة براند علامة تجارية البديل بديل ده دي هذا هذه عندي عندنا الفرع ممكن اللي الذي انا عاوز اريد نوع انواع شركة'));
@@ -1220,13 +1220,13 @@ function suggest(i) {
   renderRef(); scrollTo(0, 0);
 }
 // مشاكل الخلية وحلولها: المعتمد يظهر للجميع، والمسودات للمدير فقط حتى يعتمدها
-const liveProblems = () => problems.filter(p => !p.del);
+const liveProblems = () => [...(ref.defects || []).map(d => ({ ...d, fixed:1 })), ...problems.filter(p => !p.del)];
 const probDrafts = () => (ref.drafts || []).filter(d => !problems.some(p => p.id === d.id));
-const keysOf = p => p.t + ' ' + ((ref.drafts || []).find(d => d.id === p.id)?.k || '');
+const keysOf = p => p.t + ' ' + (p.k || (ref.drafts || []).find(d => d.id === p.id)?.k || '');
 function problemCard(p, draft) {
   const boss = !!session?.admin;
-  return `<div class="card ref how" data-problem="1">${draft ? '<div class="warn">مسودة غير معتمدة، لا تظهر للمراقبين</div>' : ''}<h3>${esc(p.t)}</h3><ol>${p.s.split('\n').filter(l => l.trim()).map(l => `<li>${esc(l)}</li>`).join('')}</ol>
-    ${boss ? `<div class="row"><button data-pedit="${p.id}">${draft ? '✅ راجع واعتمد' : '✏️ تعديل'}</button><button class="kill" data-pdel="${p.id}">🗑️ حذف</button></div>` : ''}</div>`;
+  return `<div class="card ref how" data-problem="1">${draft ? '<div class="warn">مسودة غير معتمدة، لا تظهر للمراقبين</div>' : ''}${p.fixed ? '<div class="muted">من ورقة «عيوب المنتجات والإجراءات التصحيحية»</div>' : ''}<h3>${esc(p.t)}</h3><ol>${p.s.split('\n').filter(l => l.trim()).map(l => `<li>${esc(l)}</li>`).join('')}</ol>
+    ${boss && !p.fixed ? `<div class="row"><button data-pedit="${p.id}">${draft ? '✅ راجع واعتمد' : '✏️ تعديل'}</button><button class="kill" data-pdel="${p.id}">🗑️ حذف</button></div>` : ''}</div>`;
 }
 function problemForm(p) {
   return `<form class="card login" id="probForm"><h3>${p.id ? 'مراجعة الحل' : 'مشكلة جديدة'}</h3>
@@ -1239,12 +1239,13 @@ async function submitProblem() {
   if (title.length < 3 || solution.length < 3) return alert('اكتب المشكلة والحل.');
   if (await adminCall({ action:'admin.problem', id:editProb === 'new' ? 0 : editProb, title, solution })) { editProb = null; view = 'ref'; renderRef() }
 }
-const ASK = new Set(words('مشكلة مشاكل مشكله حل حلها احل واجهت واجهتني حصل حصلت عندي بتيجي بيجي يجي تيجي طالعة طلعت بتطلع الخلية خلية على فيها'));
+const ASK = new Set(words('كتير كثير زيادة زايد مشكلة مشاكل مشكله حل حلها احل واجهت واجهتني حصل حصلت عندي بتيجي بيجي يجي تيجي طالعة طلعت بتطلع الخلية خلية على فيها'));
 function problemResults() {
   const all = words(rQ).filter(w => !STOP.has(w)), K = all.filter(w => !ASK.has(w) && !HOW.has(w));
   const asked = words(rQ).some(w => ['مشكله', 'مشاكل', 'حل', 'احل', 'حلها'].includes(w));
   const rank = p => K.filter(w => hasWord(words(keysOf(p)), w)).length;
-  const pick = list => { const scored = list.map(p => ({ p, n:rank(p) })), max = Math.max(0, ...scored.map(x => x.n)); return max ? scored.filter(x => x.n === max).map(x => x.p) : [] };
+  const need = asked || K.length < 2 ? 1 : Math.ceil(K.length * .6);
+  const pick = list => { const scored = list.map(p => ({ p, n:rank(p) })), max = Math.max(0, ...scored.map(x => x.n)); return max >= need ? scored.filter(x => x.n === max).map(x => x.p) : [] };
   let live = pick(liveProblems()), waiting = session?.admin ? pick(probDrafts()) : [];
   if (asked && !K.length) { live = liveProblems(); waiting = session?.admin ? probDrafts() : [] }
   const html = live.map(p => problemCard(p)).join('') + waiting.map(p => problemCard(p, true)).join('');
@@ -1261,6 +1262,19 @@ function howResults() {
   return (found.length > 1 ? `<div class="muted">اختر المطلوب:</div><div class="chips wrap">${found.map(x => `<button class="${x === open ? 'on' : ''}" data-how="${x.i}">${esc(x.h.t)}</button>`).join('')}</div>` : '') +
     `<div class="card ref how"><h3>${esc(open.h.t)}</h3><ol>${open.h.s.map(t => `<li>${esc(t)}</li>`).join('')}</ol>${open.h.note ? `<div class="warn">${esc(open.h.note)}</div>` : ''}
     <div class="muted">للتأكد من الدليل نفسه:</div>${open.h.pages.map(n => `<button data-gpage="${n - 1}">📘 صفحة ${n}</button>`).join(' ')}</div>`;
+}
+// إجراءات الشركة (أمان الغذاء، الزيت، النظافة، الإنذارات…): من ملفات الشركة، مشفّرة مع المرجع
+function factCard(f, noGroup) {
+  return `<div class="card ref how">${noGroup === true ? '' : `<div class="muted">${esc(f.g)}</div>`}<h3>${esc(f.t)}</h3><ul>${f.s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${f.note ? `<div class="warn">${esc(f.note)}</div>` : ''}</div>`;
+}
+function factResults() {
+  const K = words(rQ).filter(w => !STOP.has(w) && !HOW.has(w) && !ASK.has(w));
+  if (!K.length || !(ref.facts || []).length) return { top:'', rest:'' };
+  const list = ref.facts.map(f => ({ f, head:K.filter(w => hasWord(words(f.t + ' ' + f.k), w)).length, all:K.filter(w => hasWord(words(f.t + ' ' + f.k + ' ' + f.s.join(' ')), w)).length }));
+  const need = Math.max(1, Math.ceil(K.length * .6)), maxHead = Math.max(0, ...list.map(x => x.head));
+  const top = maxHead >= need ? list.filter(x => x.head === maxHead).slice(0, 3) : [];
+  const rest = list.filter(x => !top.includes(x) && x.all >= Math.max(1, K.length) && x.all === K.length).slice(0, 3);
+  return { top:top.map(x => factCard(x.f)).join(''), rest:rest.length ? '<h2>من إجراءات الشركة</h2>' + rest.map(x => factCard(x.f)).join('') : '' };
 }
 // «ما الشكل المثالي؟»: صور المنتجات من دليل التشغيل (قسم ١٨)، كل صورة وحدها
 const LOOKS = [['خلية بر',76,0],['خلية سينابون',76,1],['خلية مكس صوصات',77,0],['خلية كراميل (بيكان)',77,1],['خلية نوتيلا بالزعتر',78,0],['خلية سجنتشر بنز',78,1],['خلية كنافة',79,0],['خلية تشيز كيك',79,1],['مثلثات الخلية',80,0],['كب بايتس',80,1],['كيكة',81,0],['بودنق التمر',81,1]];
@@ -1358,10 +1372,12 @@ function searchResults() {
   const fixes = problemResults();
   if (fixes) return fixes;
   // سؤال عن الاعتماد («معتمد؟ بديل؟») إجابته من قائمة المنتجات، لا من خطوات التحضير
-  const approval = words(rQ).some(w => words('معتمد معتمدة المعتمد المعتمدة معمد معمدة متعمد بديل البديل منتج براند ماركة').includes(w));
+  const approval = !words(rQ).some(w => ['عقوبه', 'عقوبات', 'غرامه', 'جزاء', 'مخالفه'].includes(w)) && words(rQ).some(w => words('معتمد معتمدة المعتمد المعتمدة معمد معمدة متعمد بديل البديل منتج براند ماركة').includes(w));
   const steps = approval ? '' : howResults();
   if (steps) return steps;
   if (!W.length) return '<div class="card">اكتب اسم الصنف أو العلامة التجارية أو سؤالك.</div>';
+  const fc = approval ? { top:'', rest:'' } : factResults();
+  if (fc.top) return fc.top;
   const key = W.filter(w => !['صلاحيه', 'مده', 'طريقه', 'كيف', 'ازاي', 'درجه'].includes(w)), K = key.length ? key : W;
   const rank = (text) => { const t = words(text); return K.filter(w => hasWord(t, w)).length };
   const best = list => { const max = Math.max(0, ...list.map(x => x.score)); return max ? list.filter(x => x.score === max) : [] };
@@ -1375,7 +1391,7 @@ function searchResults() {
   return answer(rQ) + (how ? fromGuide : '') +
     (lines.length ? '<h2>من قائمة الفحص</h2>' + lines.map(l => `<div class="card ref"><div class="muted">${esc(l.s.t)}</div>${esc(l.t)}</div>`).join('') : '') +
     (prods.length ? '<h2>الأصناف</h2>' + prods.map(p => itemCard(p.x)).join('') : '') +
-    (how ? '' : fromGuide) ||
+    (how ? '' : fromGuide) + fc.rest ||
     '<div class="card">لا توجد نتيجة.</div>';
 }
 function paintRef() {
@@ -1396,7 +1412,8 @@ function paintRef() {
       (live.map(p => problemCard(p)).join('') || '<div class="card">لا توجد حلول معتمدة بعد.</div>') +
       (waiting.length ? `<h2>مسودات تحتاج اعتمادك (${waiting.length})</h2>` + waiting.map(p => problemCard(p, true)).join('') : '');
   }
-  if (rTab === 'check') body.innerHTML = checkBtn + ref.checklist.map(s => `<div class="card ref"><h3 class="${s.fine ? 'fine' : ''}">${esc(s.t)}</h3>${s.note ? `<div class="warn">${esc(s.note)}</div>` : ''}<ul>${s.i.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  if (rTab === 'rules') { const gs = [...new Set((ref.facts || []).map(f => f.g))]; body.innerHTML = gs.map(g => `<h2>${esc(g)}</h2>` + ref.facts.filter(f => f.g === g).map(f => factCard(f, true)).join('')).join('') || '<div class="card">لا توجد إجراءات.</div>' }
+  else if (rTab === 'check') body.innerHTML = checkBtn + ref.checklist.map(s => `<div class="card ref"><h3 class="${s.fine ? 'fine' : ''}">${esc(s.t)}</h3>${s.note ? `<div class="warn">${esc(s.note)}</div>` : ''}<ul>${s.i.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
   else if (rTab === 'products') {
     const boss = !!session?.admin, gone = boss ? allItems(true).filter(x => x.del) : [];
     body.innerHTML = '<button class="go" data-icmp="new">📷 افحص صنف أو خامة</button>' + (boss ? '<button class="go" data-iedit="new">➕ إضافة صنف</button>' : '') + allItems().map(itemCard).join('') +
