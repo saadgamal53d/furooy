@@ -170,7 +170,17 @@ nav .on{color:#1e4a8c;box-shadow:inset 0 3px #1e4a8c}
   #rTabs button{flex:1 1 auto}
   .card{padding:16px 18px}
   #modal .sheet{max-width:560px}
+  main:has(#list,#adminList,#logList){max-width:1120px}
+  #list,#adminList,#logList{align-items:stretch}
+  #list>.card,#adminList>.card,#logList>.card{display:flex;flex-direction:column;margin-bottom:14px}
+  #list>.card>.row,#adminList>.card>.row{margin-top:auto;padding-top:8px}
+  #list>.card.office{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+  #list>.card.office .go{width:auto;margin:0;padding:10px 22px}
+  #list .card>.go{font-size:15px;padding:10px}
+  main>.chips{flex-wrap:wrap;overflow:visible}
+  main>#q{max-width:none}
 }
+@media (min-width:1400px){ main:has(#list,#adminList,#logList){max-width:1360px} #list,#adminList,#logList{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:1500px){ main,#install{max-width:1240px} #refBody{grid-template-columns:1fr 1fr 1fr} }
 label.go{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:12px;margin-top:8px;text-align:center;cursor:pointer}
 </style>
@@ -1574,7 +1584,7 @@ function renderLog() {
 function renderList() {
   const q = norm(query);
   const list = B.filter(b => (region === 'الكل' || b.region === region) && (txt => txt.includes(q) || skel(txt).includes(skel(q)))(norm(b.name + ' ' + b.address + ' ' + (b.alt || '') + ' ' + (b.n0 || ''))));
-  const office = region === 'الكل' && (!q || norm('مكتب الشركة').includes(q)) ? `<div class="card"><h3>🏢 مكتب الشركة</h3><a class="btn go" href="${nav(officeItem)}" target="_blank" rel="noopener">📍 موقع المكتب</a></div>` : '';
+  const office = region === 'الكل' && (!q || norm('مكتب الشركة').includes(q)) ? `<div class="card office"><h3>🏢 مكتب الشركة</h3><a class="btn go" href="${nav(officeItem)}" target="_blank" rel="noopener">📍 موقع المكتب</a></div>` : '';
   $('#list').innerHTML = `<h2>${list.length} فرع</h2>` + office + list.map(b => session?.admin ? card(b) : card(b).replace(/<\/div>$/, `<div class="row"><button data-add="${b.id}">+ إضافة إلى جدول اليوم المحدد</button></div></div>`)).join('');
 }
 
