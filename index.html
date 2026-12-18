@@ -301,7 +301,7 @@ function toDateKeys(obj, week) {
 }
 function rebuildPast() {   // الزيارة المنفذة تفضل في يومها حتى لو اتبدّل الجدول (من السجل، بدون تكرار ولا تغيير توقيت)
   if (!API || !localStorage.getItem('session')) return; const gn = new Set(gone || []);
-  for (const v of log || []) { if (!v?.a || !v.id || gn.has(v.a)) continue; const d = new Date(v.a).toLocaleDateString('en-CA'), k = d + '|' + v.id; if (!done[k]) done[k] = v; if (!(plan[d] || []).includes(v.id)) plan[d] = [...(plan[d] || []), v.id] }
+  for (const v of log || []) { if (!v?.a || !v.id || gn.has(v.a)) continue; const d = new Date(v.a).toLocaleDateString('en-CA'), k = d + '|' + v.id; if (v.hid || done[k]?.hid) continue; if (!done[k]) done[k] = v; if (!(plan[d] || []).includes(v.id)) plan[d] = [...(plan[d] || []), v.id] }
 }
 const upgrade = () => { plan = toDateKeys(plan, planWeek); done = toDateKeys(done, planWeek); onway = toDateKeys(onway, planWeek); rebuildPast() };
 const $ = s => document.querySelector(s);
@@ -2562,7 +2562,7 @@ document.addEventListener('click', async e => {
   else if (t.id === 'logpdf') { const L = shown(); if (!L.length) return alert('لا توجد زيارات لتصديرها.'); const tx = t.textContent; t.disabled = true; t.textContent = '⏳ جارٍ الإنشاء…'; try { const blob = await textPdf('سجل الزيارات — ' + (session?.name || ''), `${ar(L.length)} زيارة · ${dFull(L.at(-1).a)} إلى ${dFull(L[0].a)}`, L.map(v => ({ h:`${fullDay(dayKey(v.a))} — ${byId[v.id]?.name || v.n || ''}`, rows:[{ t:times(v) || '—' }, ...(v.r || v.t ? [{ t:reviewText(v), c:'#1e4a8c' }] : [])] }))); await sharePdf(blob, 'سجل-الزيارات-' + todayKey() + '.pdf') } catch { alert('تعذّر إنشاء ملف PDF.') } finally { t.disabled = false; t.textContent = tx } return }
   else if (t.id === 'copy') { try { await navigator.clipboard.writeText(logText()); t.textContent = '✅ تم النسخ' } catch { alert('تعذّر النسخ') } return }
   else if (t.id === 'useFound') return useFound();
-  else if (d.del) { plan[day] = plan[day].filter(id => id !== +d.del); persist() }
+  else if (d.del) { plan[day] = plan[day].filter(id => id !== +d.del); { const k = day + '|' + d.del; if (done[k]) { visitSet(k, { hid:1 }); return render() } } persist() }
   else if (d.add) {
     const target = $('#addDay').value; plan[target] = [...new Set([...(plan[target] || []), +d.add])]; persist();
     t.textContent = '✅ أُضيف إلى يوم ' + fullDay(target); return;
