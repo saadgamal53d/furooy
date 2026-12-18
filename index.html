@@ -1434,6 +1434,7 @@ function auditRedraw(id) { const y = scrollY; renderAudit(); scrollTo(0, y) }
   const end = () => { if (!sg || !audit) { sg = null; return } (audit.sig ||= {})[sg.dataset.sig] = sg.toDataURL('image/png'); sg = null; auditSave() };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-sigclr]'); if (!b || !audit) return; const k = b.dataset.sigclr, c = document.querySelector(`canvas[data-sig="${k}"]`); c?.getContext('2d').clearRect(0, 0, c.width, c.height); if (audit.sig) delete audit.sig[k]; auditSave() });
+  document.addEventListener('input', e => { if (e.target.id === 'sigSupPh' && audit) { const d = e.target.value.replace(/\D/g, ''); if (d) supPh[audit.bid] = d; else delete supPh[audit.bid]; save('supph', supPh) } });
   document.addEventListener('input', e => { if (e.target.id === 'sigSupName' && audit) { (audit.sig ||= {}).supName = e.target.value; auditSave() } });
   document.addEventListener('change', e => { if (e.target.id === 'sigNoSup' && audit) { (audit.sig ||= {}).noSup = e.target.checked; auditSave() } }) }
 document.addEventListener('toggle', e => { if (e.target.id === 'aLive') auditLive = e.target.open }, true);
@@ -1560,11 +1561,12 @@ document.addEventListener('click', async e => {
     if (d.afin === '1') { const stt = auditStats(), bads = stt.qs.filter(q => audit.ans[q.id]?.v === 'n'), nop = bads.filter(q => !phList(q.id).length).length;
       $('#aMiss').innerHTML = `<div class="card answer"><h3>🧾 مراجعة قبل الإنهاء</h3><div class="chips"><button class="on">✅ ${ar(stt.yes)} مطابق</button><button>❌ ${ar(stt.no)} مخالفة</button><button>⛔ ${ar(stt.miss)} غير موجود</button></div>${bads.length ? bads.map(q => { const a = audit.ans[q.id]; return `<div class="gd"><button class="sec" data-jump="${q.id}"><b>${esc(q.t)}</b></button><div class="muted">${a.pr ? PRI[a.pr] : 'بلا أولوية'} · ${phList(q.id).length ? '📷 ' + ar(phList(q.id).length) : '⚠️ بلا صورة'}</div></div>` }).join('') : '<div class="muted">لا توجد مخالفات.</div>'}${nop ? `<div class="warn">${ar(nop)} ${nop === 1 ? 'مخالفة بلا صورة' : nop === 2 ? 'مخالفتان بلا صورة' : 'مخالفات بلا صور'}. الصور تقوّي التقرير، وإضافتها اختيارية.</div>` : ''}<button class="go" data-afin="2">التالي: التوقيعات ←</button></div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
     if (d.afin === '2') { const g = audit.sig || {};
-      $('#aMiss').innerHTML = `<div class="card answer"><h3>✍️ التوقيعات</h3><div class="muted">يوقّع المراقب ومشرف الفرع بالإصبع داخل المربعين، وتظهر التوقيعات في آخر التقرير.</div><b>المراقب: ${esc(session?.name || '')}</b><canvas class="sigpad" data-sig="obs" width="600" height="220"></canvas><button class="sec" data-sigclr="obs">مسح التوقيع</button><b style="display:block;margin-top:12px">مشرف الفرع</b><input type="text" id="sigSupName" placeholder="اسم مشرف الفرع" value="${esc(g.supName || '')}"><canvas class="sigpad" data-sig="sup" width="600" height="220"></canvas><button class="sec" data-sigclr="sup">مسح التوقيع</button><label class="chk"><input type="checkbox" id="sigNoSup" ${g.noSup ? 'checked' : ''}> مشرف الفرع غير متواجد</label><div id="sigErr"></div><button class="go" data-afin="3">✔️ إنهاء الفحص نهائيًا</button></div>`;
+      $('#aMiss').innerHTML = `<div class="card answer"><h3>✍️ التوقيعات</h3><div class="muted">يوقّع المراقب ومشرف الفرع بالإصبع داخل المربعين، وتظهر التوقيعات في آخر التقرير.</div><b>المراقب: ${esc(session?.name || '')}</b><canvas class="sigpad" data-sig="obs" width="600" height="220"></canvas><button class="sec" data-sigclr="obs">مسح التوقيع</button><b style="display:block;margin-top:12px">مشرف الفرع</b><input type="text" id="sigSupName" placeholder="اسم مشرف الفرع" value="${esc(g.supName || '')}"><input type="tel" inputmode="tel" id="sigSupPh" placeholder="جوال مشرف الفرع لإرسال الملاحظات عبر واتساب (اختياري)" value="${esc(supPh[audit.bid] || '')}"><canvas class="sigpad" data-sig="sup" width="600" height="220"></canvas><button class="sec" data-sigclr="sup">مسح التوقيع</button><label class="chk"><input type="checkbox" id="sigNoSup" ${g.noSup ? 'checked' : ''}> مشرف الفرع غير متواجد</label><div id="sigErr"></div><button class="go" data-afin="3">✔️ إنهاء الفحص نهائيًا</button></div>`;
       document.querySelectorAll('.sigpad').forEach(c => { const im = audit.sig?.[c.dataset.sig]; if (im) { const i = new Image(); i.onload = () => c.getContext('2d').drawImage(i, 0, 0); i.src = im } });
       return $('#aMiss').scrollIntoView({ block:'center' }) }
     { const g = audit.sig || {}, bad = !g.obs ? 'توقيع المراقب مطلوب.' : !g.sup && !g.noSup ? 'توقيع مشرف الفرع مطلوب، أو اختر «مشرف الفرع غير متواجد».' : g.sup && !(g.supName || '').trim() ? 'اكتب اسم مشرف الفرع.' : ''; if (bad) { $('#sigErr').innerHTML = `<div class="warn">${bad}</div>`; return $('#sigErr').scrollIntoView({ block:'center' }) } }
     audit.sig = { ...(audit.sig || {}), signedAt:Date.now() };
+    if (!audit.gps) { try { const p = await Promise.race([here(false), new Promise(r => setTimeout(() => r(null), 6000))]); if (p) audit.gps = [+p[0].toFixed(5), +p[1].toFixed(5)] } catch {} }
     audit.sum = true; audit.end = Date.now(); { const b = byId[audit.bid], vk = audit.vkey || todayKey() + '|' + audit.bid; if (!done[vk] && b) { const v = { id:b.id, n:b.name, a:audit.at, s:audit.at, e:audit.end, ra:audit.at }; done[vk] = v; log = [v, ...log].slice(0, 250); if (!(plan[todayKey()] || []).includes(b.id)) plan[todayKey()] = [...(plan[todayKey()] || []), b.id]; persist() } audit.vkey = vk; visitSet(vk, { rz:audit.end, aid:audit.id }) } auditSave(); fupSync(); renderAudit(); cloudSoon(300); auditPdfSave(); return scrollTo(0, 0);
   }
   if (d.acopy) { const t = $(d.acopy === 'q' ? '#aQtyText' : '#aSumText'); try { await navigator.clipboard.writeText(t.value); e.target.textContent = '✓ تم النسخ' } catch { t.select(); document.execCommand('copy'); e.target.textContent = '✓ تم النسخ' } return }
@@ -1578,8 +1580,11 @@ const aUpText = qid => { const ps = audit ? auditPhotos().filter(p => p.qid === 
 const fupCloudText = f => !aCanSync() ? '' : [f.noB ? '' : f.upB ? '☁️ قبل محفوظة' : '⚠️ «قبل» لم تُرفع', f.after ? (f.upA === f.apv ? '☁️ بعد محفوظة' : '⚠️ «بعد» لم تُرفع') : '', f.fixedAt ? (f.pushed === f.fixedAt ? '☁️ التعديل مسجّل' : '⚠️ التعديل لم يُسجَّل') : '', f.sent ? (f.pushedSent === f.sent ? '📤 وصل المدير' : '⏳ لم يصل المدير بعد') : ''].filter(Boolean).join(' · ');
 function aCloudText() { if (!audit || !aCanSync()) return ''; if (audit.cloudErr) return '⚠️ ' + audit.cloudErr; const ps = auditPhotos(); return ps.length ? `☁️ حُفظت ${ps.filter(p => audit.up?.[p.uk] === p.pv).length} من ${ps.length} صورة على السيرفر` : '' }
 function auditUpMark(qid) { const e = document.getElementById('up-' + qid); if (e) e.textContent = aUpText(qid); const c = $('#aCloud'); if (c) c.textContent = aCloudText() }
-const unsent = () => !aCanSync() ? 0 : (audit ? auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv).length + (audit.rm?.length || 0) : 0) + fups.filter(f => !f.upB || (f.after && f.upA !== f.apv) || (f.fixedAt && f.pushed !== f.fixedAt) || (f.sent && f.pushedSent !== f.sent)).length;
+const unsent = () => !aCanSync() ? 0 : (audit ? auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv).length + (audit.rm?.length || 0) + sigPending() : 0) + fups.filter(f => !f.upB || (f.after && f.upA !== f.apv) || (f.fixedAt && f.pushed !== f.fixedAt) || (f.sent && f.pushedSent !== f.sent)).length;
 function cloudSoon(ms) { clearTimeout(aTimer); aTimer = setTimeout(cloudSync, ms) }
+const sigMeta = () => audit?.sum && (audit.sig || audit.gps) ? JSON.stringify({ n:audit.sig?.supName || '', ns:audit.sig?.noSup ? 1 : 0, at:audit.sig?.signedAt || 0, ...(audit.gps ? { g:audit.gps } : {}) }) : '';
+const sigPending = () => audit?.sum && audit.sig ? ['obs', 'sup'].filter(k => audit.sig[k] && audit.sig.up?.[k] !== audit.sig.signedAt).length : 0;
+const sigJpeg = src => new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 450; c.height = 165; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 450, 165); x.drawImage(im, 0, 0, 450, 165); ok(c.toDataURL('image/jpeg', .7)) }; im.onerror = () => ok(''); im.src = src });
 async function cloudSync() {
   if (aSyncing || !aCanSync()) return; aSyncing = true;
   const put = async (aid, qid, kind, blob) => { const pic = await shrink(blob); if (!pic) return true; return !!(await api({ action:'audit.pic', token:session.token, aid, qid, kind, pic })).ok };
@@ -1587,13 +1592,14 @@ async function cloudSync() {
     if (audit?.dirty) {
       const A0 = audit, v0 = audit.ver;
       const items = auditStats().qs.filter(q => audit.ans[q.id]?.v).map(q => ({ qid:q.id, s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', pr:audit.ans[q.id].pr || '', dl:dlOf(audit.ans[q.id]), at:audit.at, fixedAt:fups.find(f => f.id === audit.id + '|' + q.id)?.fixedAt, sentAt:fups.find(f => f.id === audit.id + '|' + q.id)?.sent })), st = auditStats();
-      const j = await api({ action:'audit.save', token:session.token, aid:audit.id, name:audit.name, head:{ bid:audit.bid, name:audit.name, at:audit.at, sum:audit.sumText || auditText(), qty:qtyText(), apps:APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('، '), yes:st.yes, no:st.no, miss:st.miss, fin:audit.sum ? 1 : 0, ver:audit.ver || 0 }, items });
+      const j = await api({ action:'audit.save', token:session.token, aid:audit.id, name:audit.name, head:{ bid:audit.bid, name:audit.name, at:audit.at, sum:audit.sumText || auditText(), qty:qtyText(), apps:APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('، '), yes:st.yes, no:st.no, miss:st.miss, fin:audit.sum ? 1 : 0, ver:audit.ver || 0, sig:sigMeta() }, items });
       audit.cloudErr = j.error === 'big' ? 'عدد البنود أكبر من المسموح للرفع. المسودة محفوظة على هاتفك ولم يُرفع منها شيء.' : '';
       if (j.ok && audit === A0 && audit.ver === v0) audit.dirty = false; else if (j.ok) cloudSoon(1500); save('audit', audit);
     }
     if (audit) {
       const up = (audit.up ||= {});
       for (const [qid, slot] of (audit.rm || []).slice()) { if ((await api({ action:'audit.pic', token:session.token, aid:audit.id, qid, kind:slot, pic:'' })).ok) { audit.rm = audit.rm.filter(r => !(r[0] === qid && r[1] === slot)); save('audit', audit) } }
+      if (sigPending()) for (const k of ['obs', 'sup']) { const im = audit.sig[k]; if (!im || audit.sig.up?.[k] === audit.sig.signedAt) continue; const pic = await sigJpeg(im); if (pic && pic.length < 45000 && (await api({ action:'audit.pic', token:session.token, aid:audit.id, qid:k === 'obs' ? 'sigo' : 'sigs', kind:'b', pic })).ok) { (audit.sig.up ||= {})[k] = audit.sig.signedAt; save('audit', audit) } }
       for (const p of auditPhotos()) { if (up[p.uk] === p.pv) continue; const b = await photoGet(p.key); if (!b) continue; if (await put(audit.id, p.qid, p.slot, b)) { up[p.uk] = p.pv; if (p.slot === 'b') { const f = fups.find(f => f.id === audit.id + '|' + p.qid); if (f) f.upB = true; fupSave() } save('audit', audit); auditUpMark(p.qid) } }
     }
     for (const f of fups) {
@@ -1759,18 +1765,25 @@ async function openAudit(k) {
   v.innerHTML = `<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📋 ${esc(h.n)}</h3><div class="muted">${esc(h.who)} · ${dFull(h.at)}${h.fin === 0 ? ' · ⚠️ مسودة لم تنتهِ بعد' : ''}</div><div class="chips"><button class="on">✅ ${h.yes} نعم</button><button>❌ ${h.no} لا</button><button>⛔ ${h.miss} غير موجود</button></div><button class="go" data-mpdf="${esc(k)}">📄 تقرير PDF بالصور</button></div>${cmp}
     <div class="card"><h3>📝 الملخص</h3><div style="white-space:pre-wrap">${esc(h.sum)}</div></div>
     <div class="card"><h3>📦 الجرد</h3><div style="white-space:pre-wrap">${esc(h.qty)}${h.apps ? '\n\nتطبيقات التوصيل: ' + esc(h.apps) : ''}</div></div>
+    ${(() => { let m = {}; try { m = JSON.parse(h.sig || '{}') } catch {} const so = has('sigo', 'b'), ss = has('sigs', 'b'); return so || ss || m.n || m.ns || m.g ? `<div class="card"><h3>✍️ التوقيعات</h3><div class="fpair"><figure>${so ? '<img class="apic" data-aq="sigo|b" alt="توقيع المراقب">' : '<div class="apic empty">لا يوجد توقيع</div>'}<figcaption>المراقب: ${esc(h.who)}</figcaption></figure><figure>${ss ? '<img class="apic" data-aq="sigs|b" alt="توقيع المشرف">' : `<div class="apic empty">${m.ns ? 'مشرف الفرع غير متواجد' : 'لا يوجد توقيع'}</div>`}<figcaption>مشرف الفرع${m.n ? ': ' + esc(m.n) : ''}</figcaption></figure></div>${m.at ? `<div class="muted">وُقّع بتاريخ ${tmFull(m.at)}</div>` : ''}${m.g ? `<div><a href="https://www.google.com/maps?q=${+m.g[0]},${+m.g[1]}" target="_blank" rel="noopener">📍 موقع المراقب وقت إنهاء الفحص</a></div>` : ''}</div>` : '' })()}
     <h2>الملاحظات (${bad.length})</h2>${bad.map(item).join('') || '<div class="card">لا توجد ملاحظات.</div>'}
     <details id="audOk"><summary><b>البنود المطابقة (${ok.length})</b></summary>${ok.map(item).join('')}</details></div>`;
   const box = v.querySelector('.aud');
-  await audPics(k, bad.flatMap(i => [...bk(i.qid), 'a'].map(k => [i.qid, k])), box);
+  await audPics(k, [['sigo', 'b'], ['sigs', 'b'], ...bad.flatMap(i => [...bk(i.qid), 'a'].map(k => [i.qid, k]))], box);
   document.getElementById('audOk').addEventListener('toggle', e => { if (e.target.open) audPics(k, ok.flatMap(i => bk(i.qid).map(k2 => [i.qid, k2])), box) }, { once:true });
+}
+async function mgrSig(k, h) {
+  let m = {}; try { m = JSON.parse(h.sig || '{}') } catch {}
+  if (!h.sig) return null;
+  const get = async q => { try { const j = await api({ action:'admin.apic', token:session.token, k, qid:q, kind:'b' }); return j.pic || '' } catch { return '' } };
+  return { obs:await get('sigo'), sup:await get('sigs'), supName:m.n || '', noSup:!!m.ns, obsName:h.who };
 }
 document.addEventListener('click', async e => {
   const mb = e.target.closest('[data-mpdf]'); if (!mb) return; const k = mb.dataset.mpdf, txt = mb.textContent; mb.disabled = true;
   try {
     const j = await api({ action:'admin.audit', token:session.token, k }), h = j.head, bks = ['b', 'b1', 'b2', 'b3', 'b4', 'b5'];
     const items = j.items.map(i => ({ s:i.s, t:i.t, v:i.v === 'نعم' ? 'y' : i.v === 'لا' ? 'n' : 'x', note:i.note, tag:i.fixedAt ? '✅ عُدّلت بتاريخ ' + dFull(i.fixedAt) : '', pics:[...bks, 'a'].filter(kd => j.pics.includes(i.qid + '|' + kd)).map(kd => async () => (await api({ action:'admin.apic', token:session.token, k, qid:i.qid, kind:kd })).pic) })).sort((a, b) => (a.v === 'y') - (b.v === 'y'));
-    const blob = await reportPdf({ title:h.n, sub:`${h.who} — ${dFull(h.at)}`, st:{ yes:h.yes, no:h.no, miss:h.miss }, sum:h.sum, qty:h.qty + (h.apps ? '\n\nتطبيقات التوصيل: ' + h.apps : ''), items }, t => { mb.textContent = '⏳ ' + t.slice(0, 24) });
+    const blob = await reportPdf({ title:h.n, sub:`${h.who} — ${dFull(h.at)}`, st:{ yes:h.yes, no:h.no, miss:h.miss }, sum:h.sum, qty:h.qty + (h.apps ? '\n\nتطبيقات التوصيل: ' + h.apps : ''), items, sig:await mgrSig(k, h) }, t => { mb.textContent = '⏳ ' + t.slice(0, 24) });
     await sharePdf(blob, `تقرير-${h.n}-${new Date(h.at).toISOString().slice(0, 10)}.pdf`);
   } catch { alert('تعذّر إنشاء ملف PDF.') } finally { mb.disabled = false; mb.textContent = txt }
 });
@@ -1846,6 +1859,8 @@ function fupCard(f) {
     <div class="fpair"><figure>${f.noB ? '<div class="apic empty">لا توجد صورة قبل</div>' : `<img class="apic" data-fpic="${f.id}" alt="قبل">`}<figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
     <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div><div class="muted" data-fcloud="${f.id}">${fupCloudText(f)}</div>${acts}</div>`;
 }
+let supPh = load('supph', {});
+const waNum = d => { d = String(d || '').replace(/\D/g, ''); return d.startsWith('00') ? d.slice(2) : d.startsWith('05') ? '966' + d.slice(1) : d.startsWith('5') && d.length === 9 ? '966' + d : d };
 async function fupWa(name) {
   const l = fups.filter(f => !f.fixedAt && f.name === name).sort((a, b) => a.at - b.at); if (!l.length) return;
   const when = ms => new Date(ms).toLocaleString('ar-EG', { weekday:'long', day:'numeric', month:'long', hour:'numeric', minute:'2-digit' }), grp = {};
@@ -1853,14 +1868,16 @@ async function fupWa(name) {
   const txt = `السلام عليكم ورحمة الله\nملاحظات فحص فرع ${name}:\n` + Object.values(grp).map(g => `\n📅 فحص ${dFull(g[0].at)}:\n` + g.map((f, i) => `${i + 1}) ${f.pr ? PRI[f.pr] + ' ' : ''}${f.t}${f.v === 'x' ? ' — غير موجود' : ''}${f.note ? ': ' + f.note : ''}${dueAt(f) === Infinity ? '' : `\n   ⏰ الموعد: ${when(dueAt(f))}${Date.now() > dueAt(f) ? ' (متأخر)' : ''}`}`).join('\n')).join('\n') + '\n\nنرجو المعالجة وإرسال صورة بعد التعديل لكل ملاحظة.';
   const files = []; for (const f of l.slice(0, 5)) { const b = !f.noB && await photoGet(f.id); if (b) files.push(new File([b], `ملاحظة-${files.length + 1}.jpg`, { type:'image/jpeg' })) }
   if (files.length && navigator.canShare?.({ files })) { try { await navigator.share({ text:txt, files }); return } catch (e) { if (e.name === 'AbortError') return } }
-  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+  const ph = waNum(supPh[l[0].bid]);
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(txt), '_blank');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fwa]'); if (b) fupWa(b.dataset.fwa) });
+document.addEventListener('click', e => { const b = e.target.closest('[data-fph]'); if (!b) return; const f = fups.find(x => x.name === b.dataset.fph && !x.fixedAt); if (!f) return; const v = prompt('رقم جوال مشرف فرع ' + b.dataset.fph + ' (مثال: 05xxxxxxxx):', supPh[f.bid] || ''); if (v === null) return; const d = v.replace(/\D/g, ''); if (d) supPh[f.bid] = d; else delete supPh[f.bid]; save('supph', supPh); renderFup() });
 function renderFup() {
   const open = fups.filter(f => !f.fixedAt), done = fups.filter(f => f.fixedAt), list = fupTab === 'open' ? open : done, by = {};
   list.sort((a, b) => a.at - b.at).forEach(f => (by[f.name] ||= []).push(f));
   $('#main').innerHTML = `<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
-    (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>${fupTab === 'open' ? `<button class="go" data-fwa="${esc(n)}">📲 إرسال الملاحظات لمشرف الفرع (واتساب)</button>` : ''}` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
+    (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>${fupTab === 'open' ? `<button class="go" data-fwa="${esc(n)}">📲 إرسال الملاحظات لمشرف الفرع (واتساب)</button><button class="sec" data-fph="${esc(n)}">📞 ${supPh[(a[0] || {}).bid] ? 'تغيير رقم المشرف' : 'حفظ رقم المشرف'}</button>` : ''}` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
   fupPaint();
 }
 async function fupPaint() {
@@ -2671,6 +2688,7 @@ async function textPdf(title, sub, blocks) {
   for (const b of blocks) k.card(b.h, b.rows.length ? b.rows : [{ t:'—', c:PC.mut }]);
   return k.finish();
 }
+const secRows = det => { const m = {}; det.forEach(({ j }) => j.items.forEach(i => { const c = (m[i.s || '—'] ||= { y:0, t:0 }); c.t++; if (i.v === 'نعم') c.y++ })); return Object.entries(m).map(([s, c]) => ({ s, r:Math.round(c.y / c.t * 100), n:c.t })).sort((a, b) => a.r - b.r).map(x => ({ t:`${x.s} — ${ar(x.r)}٪ مطابقة (${ar(x.n)} بند)`, c:x.r < 80 ? '#b42318' : '#333' })) };
 async function weeklyPdf(btn) {
   const now = Date.now(), wk = audits.filter(a => a.at >= now - 7 * 864e5 && a.fin !== 0).sort((a, b) => a.at - b.at); if (!wk.length) return alert('لا توجد فحوص في آخر ٧ أيام.');
   const txt = btn.textContent; btn.disabled = true;
@@ -2683,6 +2701,7 @@ async function weeklyPdf(btn) {
     const blob = await textPdf('خلية خالد — الملخص الأسبوعي', `${dFull(now - 7 * 864e5)} إلى ${dFull(now)} · ${wk.length} فحص`, [
       { h:'نظرة عامة', rows:[{ t:`الفحوص المحلَّلة بالتفصيل: ${det.length} من ${wk.length}${det.length < wk.length ? ' (التقرير غير مكتمل)' : ''}`, c:det.length < wk.length ? '#b42318' : '#555' }, { t:`عدد الفحوص: ${wk.length} · متوسط المطابقة: ${avg}٪`, b:1 }, { t:`ملاحظات متأخرة عن مهلتها: ${late.length}`, c:late.length ? '#b42318' : '#14663a' }] },
       { h:'أضعف ٥ فحوص مطابقة', rows:weak.map(a => ({ t:`${a.n} — ${rate(a)}٪ (${a.no + a.miss} ملاحظة) — ${a.who} — ${dFull(a.at)}` })) },
+      { h:'نسبة المطابقة حسب القسم', rows:secRows(det) },
       { h:'أكثر الملاحظات تكرارًا', rows:top.map(c => ({ t:`${c.t} — ${c.n} مرة في ${c.br.size} فرع` })) },
       { h:'ملاحظات متأخرة لم تُعدَّل', rows:late.slice(0, 40).map(t => ({ t, c:'#b42318' })) },
       { h:'كل الفحوص', rows:wk.map(a => ({ t:`${dFull(a.at)} — ${a.n} — ${rate(a)}٪ — ${a.who}` })) }]);
