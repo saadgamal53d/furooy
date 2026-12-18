@@ -228,6 +228,8 @@ button,.btn{border-radius:16px;background:#e8eef7;color:#1e4a8c}
 .chips .dn{background:#e7f6ec;color:#14663a;border:2px solid #1f9d55}.chips .dn.on{background:#1f9d55;color:#fff}
 input,select,textarea{border-radius:16px;background:#fff;border:1.5px solid #dde4ef}
 .tick{box-shadow:0 3px 10px #1e4a8c18}
+#addDay{font-size:16px;min-height:52px;padding:12px 16px;font-weight:700;color:#1e4a8c;border-radius:18px;box-shadow:0 3px 10px #1e4a8c10}
+.srow input{min-height:52px}.srow button{border-radius:18px}
 nav .on{background:#1e4a8c;color:#fff}
 @media (max-width:899px){
  nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:28px;background:#fff;box-shadow:0 12px 34px #1e4a8c33}
@@ -2263,7 +2265,7 @@ function render() {
       return;
     }
     const list = (plan[day] || []).map(id => byId[id]).filter(Boolean), branches = list.filter(b => !b.office), left = branches.filter(b => !done[day + '|' + b.id]?.e && !ticks[day + '|' + b.id]);
-    setTimeout(() => document.querySelector('.chips .on')?.scrollIntoView({ inline:'start', block:'nearest' }));
+    setTimeout(() => document.querySelector('.chips .on')?.scrollIntoView({ inline:'center', block:'nearest' }));
     m.innerHTML = `${banner}<div class="mnav"><button class="sec" data-mon="-1">→ السابق</button><b>${monthName}</b><button class="sec" data-mon="1">التالي ←</button></div><div class="chips days">${days.map(d => `<button class="${d === day ? 'on' : ''}${dayDone(d) ? ' dn' : ''}" data-day="${d}">${dayName(d)}${d === today ? ' (اليوم)' : ''}<small>${shortDate(d)}</small></button>`).join('')}</div>
       <h2>${fullDay(day)}: ${branches.length ? `${branches.length - left.length} من ${branches.length} تمت` : list.length ? 'دوام مكتبي' : 'لا توجد فروع'}</h2>
       ${list.length ? '' : '<div class="card">لا توجد فروع في جدولك لهذا اليوم. اختر يومًا آخر من الأعلى، أو أضف من <b>كل الفروع</b>.</div>'}
