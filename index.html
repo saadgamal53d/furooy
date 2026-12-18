@@ -229,13 +229,15 @@ button,.btn{border-radius:16px;background:#e8eef7;color:#1e4a8c}
 .chips .dn{background:#e7f6ec;color:#14663a;border:2px solid #1f9d55}.chips .dn.on{background:#1f9d55;color:#fff}
 input,select,textarea{border-radius:16px;background:#fff;border:1.5px solid #dde4ef}
 .tick{box-shadow:0 3px 10px #1e4a8c18}
-#addDay{font-size:16px;min-height:52px;padding:12px 16px;font-weight:700;color:#1e4a8c;border-radius:18px;box-shadow:0 3px 10px #1e4a8c10}
+#addDay,#aWho{font-size:16px;min-height:52px;padding:12px 16px;font-weight:700;color:#1e4a8c;border-radius:18px;box-shadow:0 3px 10px #1e4a8c10}
 .srow input{min-height:52px}.srow button{border-radius:18px}
 nav .on{background:#1e4a8c;color:#fff}
 @media (max-width:899px){
- nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:28px;background:#fff;box-shadow:0 12px 34px #1e4a8c33}
- nav button{border-radius:22px;padding:11px 2px}
- body{padding-bottom:104px}
+ nav{left:0;right:0;bottom:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;border:0;border-radius:24px 24px 0 0;background:#fff;box-shadow:0 -6px 24px #1e4a8c26}
+ nav button{flex:1 1 0;min-width:0;border-radius:16px;padding:7px 1px 6px;font-size:11.5px;line-height:1.25;white-space:normal;text-align:center;gap:2px}
+ nav button::before{font-size:20px;line-height:1;content:'•'}
+ nav [data-v=today]::before{content:'🗓️'}nav [data-v=add]::before{content:'➕'}nav [data-v=live]::before{content:'📡'}nav [data-v=all]::before{content:'🏪'}nav [data-v=audit]::before{content:'📋'}nav [data-v=fup]::before{content:'📌'}nav [data-v=log]::before{content:'🕘'}nav [data-v=ref]::before{content:'📚'}nav [data-v=admin]::before{content:'⚙️'}
+ body{padding-bottom:92px}
 }
 /* THEME2-END */
 </style>
@@ -422,7 +424,7 @@ const mfNew = () => mfups.filter(f => f.sentAt && f.sentAt > fupSeen).length;
 const updBadge = () => { const n = reportsN + ideasN + mfNew(); const el = $('[data-v=admin]'); if (el) el.textContent = n ? `الإدارة (${n})` : 'الإدارة' };
 let aTab = 'users', aWho = '', aState = '', aQ = '', aFrom = '', aTo = '';
 const STATES = { office:'🏢 دوام مكتبي', done:'تمت ✅', busy:'الزيارة جارية ⏳', here:'وصل ولم يبدأ 📌', way:'في الطريق 🚗', wait:'لم يتحرك بعد', off:'ملغي' };
-const ADMIN_ERR = { problem:'اكتب المشكلة والحل', pic:'الصورة كبيرة أو غير صالحة',  login:'يجب ألا يقل اسم الدخول عن ٣ أحرف، ودون مسافات', exists:'اسم الدخول مستخدم بالفعل', short:'يجب ألا تقل كلمة المرور عن ٦ أحرف', self:'لا يمكن تنفيذ ذلك على حسابك', forbidden:'هذا الحساب ليس حساب مدير', name:'اكتب اسم الفرع', loc:'الإحداثيات غير صحيحة', main:'هذا هو الحساب الأساسي، ولا يعدّله إلا صاحبه', taken:'لا يمكن استخدام كلمة المرور هذه، اختر غيرها' };
+const ADMIN_ERR = { nameshort:'الاسم من ٢ إلى ٤٠ حرفًا', problem:'اكتب المشكلة والحل', pic:'الصورة كبيرة أو غير صالحة',  login:'يجب ألا يقل اسم الدخول عن ٣ أحرف، ودون مسافات', exists:'اسم الدخول مستخدم بالفعل', short:'يجب ألا تقل كلمة المرور عن ٦ أحرف', self:'لا يمكن تنفيذ ذلك على حسابك', forbidden:'هذا الحساب ليس حساب مدير', name:'اكتب اسم الفرع', loc:'الإحداثيات غير صحيحة', main:'هذا هو الحساب الأساسي، ولا يعدّله إلا صاحبه', taken:'لا يمكن استخدام كلمة المرور هذه، اختر غيرها' };
 async function adminCall(body) {
   try {
     const j = await api({ ...body, token:session.token });
@@ -472,7 +474,7 @@ function adminView() {
       <button class="go">إضافة</button></form>
     <h2>الحسابات (${users.length})</h2>
     ${users.map(u => `<div class="card ${u.off ? 'done' : ''}"><h3>${esc(u.name)}</h3><div class="muted">${esc(u.user)}${u.user === 'admin' ? ' — الحساب الأساسي' : u.admin ? ' — مدير' : ''}${u.off ? ' — موقوف' : ''}</div>
-      <div class="row">${u.user === 'admin' && session.user !== 'admin' ? '' : `<button data-pass="${esc(u.user)}">كلمة مرور جديدة</button>`}${u.user === 'admin' || u.user === session.user ? '' : `<button data-role="${esc(u.user)}" data-now="${u.admin ? 1 : ''}">${u.admin ? 'إلغاء صلاحية المدير' : 'تعيينه مديرًا'}</button><button data-off="${esc(u.user)}" data-now="${u.off ? 1 : ''}">${u.off ? 'تفعيل' : 'إيقاف'}</button><button class="kill" data-kill="${esc(u.user)}">🗑️ حذف</button>`}</div>${u.admin ? '' : `<div class="row"><button data-wipe="marks" data-who="${esc(u.user)}">مسح علامات الزيارات</button><button data-wipe="plan" data-who="${esc(u.user)}">مسح الجدول</button></div>`}</div>`).join('')}`;
+      <div class="row">${u.user === 'admin' && session.user !== 'admin' ? '' : `<button data-pass="${esc(u.user)}">كلمة مرور جديدة</button>`}${u.user === 'admin' && session.user !== 'admin' ? '' : `<button data-rename="${esc(u.user)}" data-nm="${esc(u.name)}">✏️ تغيير الاسم</button>`}${u.user === 'admin' || u.user === session.user ? '' : `<button data-role="${esc(u.user)}" data-now="${u.admin ? 1 : ''}">${u.admin ? 'إلغاء صلاحية المدير' : 'تعيينه مديرًا'}</button><button data-off="${esc(u.user)}" data-now="${u.off ? 1 : ''}">${u.off ? 'تفعيل' : 'إيقاف'}</button><button class="kill" data-kill="${esc(u.user)}">🗑️ حذف</button>`}</div>${u.admin ? '' : `<div class="row"><button data-wipe="marks" data-who="${esc(u.user)}">مسح علامات الزيارات</button><button data-wipe="plan" data-who="${esc(u.user)}">مسح الجدول</button></div>`}</div>`).join('')}`;
 }
 // سجل المدير: الزيارات التي تمت فقط
 function bossLog() {
@@ -489,12 +491,13 @@ function adminRows() {
   const q = norm(aQ);
   return { all, list: all.filter(v => v.state === 'done' && (!aWho || v.who === aWho) && (!q || norm(v.n).includes(q)) && (!aFrom || v.day >= aFrom) && (!aTo || v.day <= aTo)) };
 }
+let bossShown = [];
 function renderAdminList() {
   if (!$('#adminList')) return;
   const { all, list } = adminRows();
   const names = [...new Set([...users.filter(u => !u.admin).map(u => u.name), ...all.map(v => v.who)])];
   $('#aWho').innerHTML = `<option value="">كل المراقبين</option>` + names.map(n => `<option ${n === aWho ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  $('#adminList').innerHTML = `<h2>${list.length} زيارة تمت</h2>` + (list.map(v => `<div class="card visit">
+  $('#adminList').innerHTML = `<h2>${list.length} زيارة تمت</h2>` + ((bossShown = list).map((v, vi) => `<div class="card visit" data-vopen="${vi}" style="cursor:pointer">
       <div class="top"><b>${esc(v.n)}</b><span class="state ${v.state}">${STATES[v.state]}</span></div>
       <div class="muted">${esc(v.who)}${v.a ? ' — ' + dateText(v.a) : ' — اليوم'}${v.go ? ' — انطلق ' + clock(v.go) : ''}</div>
       ${v.a ? `<div class="muted">${esc(times(v))}</div>` : ''}
@@ -1335,7 +1338,8 @@ async function ratesFetch() {   // نسبة آخر فحص ومتوسط الفح�
 }
 const trimHours = h => h.replace(/(<div class="openst off">[^<]*?الآن)[^<]*<\/div>/, '$1</div>').replace(/(<div class="openst (?:on|off)">[^<]*<\/div>)\s*<div class="muted">[\s\S]*?<\/div>/, '$1');
 const schedCard = (b, inPlan) => b.office ? card(b, inPlan) : trimHours(rateHtml(card(b, inPlan), b));
-const pickCard = (b, page) => rateHtml(card(b), b).replace(/(<div class="openst off">[^<]*?الآن)[^<]*<\/div>/, '$1</div>').replace(/(<div class="openst (?:on|off)">[^<]*<\/div>)\s*<div class="muted">[\s\S]*?<\/div>/, '$1').replace(/<a class="btn go"[^>]*>📍 ابدأ الطريق<\/a>/, '').replace(/<div class="row">[\s\S]*?<\/div>/, '').replace(/^<div class="card ([^"]*)">/, page ? '<div class="card $1">' : `<div class="card $1" data-abr="${b.id}" style="cursor:pointer">`).replace(/<\/div>$/, `<div class="row"><button class="go" data-astart="${b.id}">📋 ابدأ الفحص${plan[todayKey()]?.includes(b.id) ? ' (جدول اليوم)' : ''}</button>${page ? '' : `<button class="go alt" data-abr="${b.id}">🕘 الفحوصات السابقة</button>`}</div></div>`);
+const hasAud = b => !brRates || !!brRates[b.id];   // الفرع اللي ما اتفحصش قبل كده: مفيش «فحوصات سابقة»
+const pickCard = (b, page) => rateHtml(card(b), b).replace(/(<div class="openst off">[^<]*?الآن)[^<]*<\/div>/, '$1</div>').replace(/(<div class="openst (?:on|off)">[^<]*<\/div>)\s*<div class="muted">[\s\S]*?<\/div>/, '$1').replace(/<a class="btn go"[^>]*>📍 ابدأ الطريق<\/a>/, '').replace(/<div class="row">[\s\S]*?<\/div>/, '').replace(/^<div class="card ([^"]*)">/, page ? '<div class="card $1">' : hasAud(b) ? `<div class="card $1" data-abr="${b.id}" style="cursor:pointer">` : '<div class="card $1">').replace(/<\/div>$/, `<div class="row"><button class="go" data-astart="${b.id}">📋 ابدأ الفحص${plan[todayKey()]?.includes(b.id) ? ' (جدول اليوم)' : ''}</button>${page || !hasAud(b) ? '' : `<button class="go alt" data-abr="${b.id}">🕘 الفحوصات السابقة</button>`}</div></div>`);
 let auditBr = null, brHist = {};
 async function brHistLoad(bid) {
   if (!aCanSync() || brHist[bid]?.at && Date.now() - brHist[bid].at < 30000) return;
@@ -1694,11 +1698,12 @@ async function audPics(k, list, box) {
 async function openAudit(k) {
   audOpen = k; let v = document.getElementById('audView');
   if (!v) { v = document.createElement('div'); v.id = 'audView'; document.body.appendChild(v) }
-  v.innerHTML = '<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card">جارٍ فتح التقرير…</div></div>';
-  let j; try { j = await api({ action:'admin.audit', token:session.token, k }) } catch { return v.querySelector('.card').textContent = 'لا يوجد اتصال بالإنترنت' }
+  v.innerHTML = '<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card">جارٍ فتح التقرير… قد يستغرق بضع ثوانٍ</div></div>';
+  let prev = null; { const cur = audits.find(a => a.k === k); if (cur) prev = audits.filter(a => a.bid === cur.bid && a.at < cur.at && a.fin !== 0).sort((a, b) => b.at - a.at)[0] }
+  const pPrev = prev ? api({ action:'admin.audit', token:session.token, k:prev.k }).catch(() => null) : null;   // الفحص السابق بالتوازي لتوفير الانتظار
+  let j; try { j = await api({ action:'admin.audit', token:session.token, k }) } catch { return v.querySelector('.card').textContent = 'لا يوجد اتصال بالإنترنت. أغلق وحاول مرة أخرى.' }
   if (!j.ok) return v.querySelector('.card').textContent = 'تعذّر فتح التقرير';
-  let prev = null, pj = null; { const cur = audits.find(a => a.k === k); if (cur) prev = audits.filter(a => a.bid === cur.bid && a.at < cur.at && a.fin !== 0).sort((a, b) => b.at - a.at)[0] }
-  if (prev) { try { const r = await api({ action:'admin.audit', token:session.token, k:prev.k }); if (r.ok) pj = r } catch {} }
+  let pj = null; if (pPrev) { const r = await pPrev; if (r?.ok) pj = r }
   const pbad = new Set((pj?.items || []).filter(i => i.v !== 'نعم').map(i => i.qid)), pok = new Set((pj?.items || []).filter(i => i.v === 'نعم').map(i => i.qid));
   const h = j.head, has = (q, kind) => j.pics.includes(q + '|' + kind), bk = q => ['b', 'b1', 'b2', 'b3', 'b4', 'b5'].filter(k => has(q, k)), bad = j.items.filter(i => i.v !== 'نعم'), ok = j.items.filter(i => i.v === 'نعم');
   const pic = (q, kind, lab) => has(q, kind) ? `<figure><img class="apic" data-aq="${q}|${kind}" alt="${lab}"><figcaption>${lab}</figcaption></figure>` : '';
@@ -1725,6 +1730,15 @@ document.addEventListener('click', async e => {
   } catch { alert('تعذّر إنشاء ملف PDF.') } finally { mb.disabled = false; mb.textContent = txt }
 });
 document.addEventListener('click', e => {
+  const vo = e.target.closest('[data-vopen]');
+  if (vo && !e.target.closest('button,a,input,select,textarea')) {   // فتح الزيارة كاملة من سجل المدير
+    const sv = bossShown[+vo.dataset.vopen] || {}, key = sv.key, a = sv.a || 0, n = sv.n, who = sv.who, day = dayKey(+a), au = audits.find(x => x.who === who && x.n === n && dayKey(x.at) === day) || audits.find(x => x.n === n && dayKey(x.at) === day);
+    if (au) return openAudit(au.k);
+    const v = visits.find(x => (key && x.key === key) || (x.a === +a && x.n === n)) || {};
+    let o = document.getElementById('audView'); if (!o) { o = document.createElement('div'); o.id = 'audView'; document.body.appendChild(o) }
+    o.innerHTML = `<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📍 ${esc(n)}</h3><div class="muted">${esc(who)} — ${v.a ? dateText(v.a) : ''}</div><div class="times">${esc(v.a ? times(v) : '')}</div>${v.r ? `<div class="stars">${stars(v.r)}</div>` : ''}${v.t ? `<div style="white-space:pre-wrap;margin-top:8px">${esc(v.t)}</div>` : '<div class="muted">لا يوجد ملخص مكتوب لهذه الزيارة.</div>'}<div class="muted" style="margin-top:8px">لا يوجد تقرير فحص (أسئلة وصور) مرتبط بهذه الزيارة.</div></div></div>`;
+    return;
+  }
   const d = e.target.closest('[data-aud],[data-audclose]')?.dataset; if (!d) return;
   if (d.audclose) { document.getElementById('audView')?.remove(); return }
   if (d.aud) openAudit(d.aud);
@@ -2152,13 +2166,11 @@ function menuView() {
   const status = !d ? '<div class="warn">⚠️ تعذّر الوصول لمصدر المنيو والعروض (موقع الطلب الرسمي) ولا توجد نسخة محفوظة. سيُعاد المحاولة تلقائيًا.</div>' :
     `<div class="${menuSt === 'fail' ? 'warn' : 'muted'}">${menuSt === 'fail' ? '⚠️ تعذّر التحديث الآن، وهذه آخر نسخة محفوظة على هاتفك. ' : ''}المصدر: ${esc(d.src || 'غير مذكور')} · آخر تحديث: ${dFull(d.at)}${d.auto !== false ? ' · يتحدث تلقائيًا' : ' · أدخله المدير يدويًا'}${menuSt === '' ? ' · جارٍ التحقق…' : ''}</div>`;
   const list = d?.items?.length ? '<div class="mgrid">' + d.items.map(x => `<div class="mitem">${x.i ? `<img src="${esc(x.i)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">` : ''}${x.o ? `<span class="mtag">🎁 ${esc(x.o.split(' — ')[0].slice(0, 40))}</span>` : ''}<div class="mbody"><b>${esc(x.n)}</b>${x.c ? `<div class="muted">${esc(x.c)}${x.k ? ' · ' + ar(x.k) + ' سعرة' : ''}</div>` : ''}${x.d ? `<div class="mdesc">${esc(x.d)}</div>` : ''}${x.p ? `<div class="mprice">${esc(x.p)} ر.س</div>` : ''}</div></div>`).join('') + '</div>' : '';
-  const edit = boss ? `<div class="card"><h3>✏️ تحديث المنيو والعروض</h3><div class="muted">سطر لكل صنف: الاسم | السعر | العرض (اختياري) | التصنيف (اختياري). يظهر للمراقبين مع تاريخ التحديث.</div>
-    <input id="menuSrc" placeholder="مصدر المنيو، مثل: تطبيق خلية خالد (النسخة المعتمدة)" value="${esc(d?.src || '')}"><textarea id="menuTxt" rows="9" placeholder="كرواسان | ٥ | عرض ١+١ | معجنات">${esc((d?.items || []).map(x => [x.n, x.p, x.o, x.c].join(' | ').replace(/( \| )+$/, '')).join('\n'))}</textarea>
-    <button class="go" data-menusave="1">حفظ يدوي وتحديث عند الجميع</button><button data-menuauto="1">🔄 رجوع للتحديث التلقائي من موقع الطلب</button></div>` : '';
+  const edit = boss ? `<div class="card"><div class="muted">المنيو والعروض تُجلب تلقائيًا من موقع الطلب الرسمي بصورها، ولا يوجد تعديل يدوي.</div><button class="go" data-menuauto="1">🔄 تحديث الآن من موقع الطلب</button></div>` : '';
   return status + edit + (list || (boss ? '' : '<div class="card muted">لا توجد أصناف بعد.</div>'));
 }
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-menuauto]')) { try { const j = await api({ action:'admin.menu', token:session.token, menu:{ auto:true } }); if (!j.ok) throw 0; menuData = j.menu; save('menu', menuData); menuSt = 'ok'; paintRef(); alert('✓ رجع المنيو للتحديث التلقائي') } catch { alert('تعذّر الاتصال بموقع الطلب الآن. حاول لاحقًا.') } return }
+  if (e.target.closest('[data-menuauto]')) { try { const j = await api({ action:'admin.menu', token:session.token, menu:{ auto:true } }); if (!j.ok) throw 0; menuData = j.menu; save('menu', menuData); menuSt = 'ok'; paintRef(); alert('✓ تم تحديث المنيو من موقع الطلب') } catch { alert('تعذّر الاتصال بموقع الطلب الآن. حاول لاحقًا.') } return }
   if (!e.target.closest('[data-menusave]')) return;
   const items = $('#menuTxt').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ n:a[0], p:a[1] || '', o:a[2] || '', c:a[3] || '' })), src = $('#menuSrc').value.trim();
   if (!src) return alert('اكتب مصدر المنيو حتى يعرف المراقبون من أين جاء.');
@@ -2243,7 +2255,7 @@ function render() {
   $('nav').style.display = locked ? 'none' : '';
   $('[data-v=admin]').hidden = !session?.admin;
   updBadge();
-  $('#who').innerHTML = API && session ? `<span>أهلًا ${esc(session.name)}</span><span class="row2"><button id="out">خروج</button>${session.admin ? '<button id="myPass">تغيير كلمة المرور</button>' : ''}</span>` : '';
+  $('#who').innerHTML = API && session ? `<span>أهلًا ${esc(session.name)}</span><span class="row2"><button id="out">خروج</button></span>` : '';
   document.body.classList.toggle('out', !!locked);
   if (locked) {
     m.innerHTML = `<form class="card login" id="login"><h3>أهلًا بك 👋</h3><p>سجّل دخولك لتبدأ جولتك</p>
@@ -2404,6 +2416,7 @@ document.addEventListener('click', async e => {
   }
   if (d.sec !== undefined) { refOpen = d.sec === '' ? null : +d.sec; scrollTo(0, 0); return renderRef() }
   if (d.v) { view = d.v; if (view === 'today') mBase = null; if (view === 'audit') { auditList = false; auditBr = null } if (view === 'admin') { render(); await adminCall({ action:'admin.users' }); return } if (session?.admin && (view === 'live' || view === 'log')) { render(); await refreshBoss(); return } }
+  else if (d.rename) { const nm = prompt('الاسم الجديد للحساب:', d.nm || ''); if (nm === null || nm.trim().length < 2) return; if (await adminCall({ action:'admin.name', user:d.rename, name:nm.trim() })) alert('تم تغيير الاسم'); return }
   else if (d.pass) { const pass = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):'); if (!pass) return; if (await adminCall({ action:'admin.pass', user:d.pass, pass })) alert('تم التغيير'); return }
   else if (d.role) { const u = users.find(x => x.user === d.role); if (confirm(d.now ? `هل تريد إلغاء صلاحية المدير من «${u.name}»؟` : `سيصبح «${u.name}» مديرًا: يطّلع على جميع الزيارات ويضيف الحسابات ويحذفها. هل تريد المتابعة؟`)) await adminCall({ action:'admin.role', user:d.role, admin:!d.now }); return }
   else if (d.wipe) { const n = users.find(u => u.user === d.who)?.name || d.who; if (!confirm(d.wipe === 'plan' ? `هل تريد مسح جدول «${n}» كاملًا؟` : `هل تريد مسح علامات الزيارات عند «${n}»؟`)) return; if (await adminCall({ action:'admin.clear', user:d.who, what:d.wipe })) alert('✅ تم المسح'); return }
