@@ -1774,6 +1774,17 @@ document.addEventListener('click', async e => {
     await sharePdf(blob, `تقرير-${h.n}-${new Date(h.at).toISOString().slice(0, 10)}.pdf`);
   } catch { alert('تعذّر إنشاء ملف PDF.') } finally { mb.disabled = false; mb.textContent = txt }
 });
+document.addEventListener('click', async e => {
+  const vb = e.target.closest('[data-vpdf]'); if (!vb) return;
+  const v = log.find(x => x.a === +vb.dataset.vpdf); if (!v) return; const tx = vb.textContent; vb.disabled = true; vb.textContent = '⏳ جارٍ الإنشاء…';
+  const nm = byId[v.id]?.name || v.n || '', day = new Date(v.a).toISOString().slice(0, 10);
+  try {
+    let blob = v.aid ? await photoGet('pdf|' + v.aid) : null;   // الفحص المنتهي: تقريره الكامل لو موجود على الهاتف
+    if (blob) return await sharePdf(blob, `تقرير-${nm}-${day}.pdf`);
+    blob = await textPdf('زيارة — ' + nm, `${session?.name || ''} — ${dFull(v.a)}`, [{ h:nm, rows:[{ t:times(v) || '—' }, ...(v.r || v.t ? [{ t:reviewText(v), c:'#1e4a8c' }] : [])] }]);
+    await sharePdf(blob, `زيارة-${nm}-${day}.pdf`);
+  } catch { alert('تعذّر إنشاء ملف PDF.') } finally { vb.disabled = false; vb.textContent = tx }
+});
 document.addEventListener('click', e => {
   const lo = e.target.closest('[data-lopen]');
   if (lo && !e.target.closest('button,a,input,select,textarea,details,label')) {   // فتح الفحص كاملًا من سجل المراقب
@@ -2401,8 +2412,8 @@ function render() {
 }
 function renderLog() {
   const list = shown();
-  $('#logList').innerHTML = `<div class="row"><button class="go" id="copy">📋 نسخ كنص</button><button class="go alt" id="logpdf">📄 حفظ كملف PDF</button></div><div class="muted">الزرّان يشملان الزيارات المعروضة حاليًا بعد التصفية: «نسخ كنص» للصقها في واتساب، و«PDF» لملف منسّق للأرشيف.</div><h2 style="margin-top:12px">${list.length} من ${log.length} زيارة</h2>` +
-    (list.map(v => `<div class="card ${v.aid ? 'lopen' : ''}" ${v.aid ? `data-lopen="${v.a}" role="button"` : ''}><h3>${esc(byId[v.id]?.name || v.n || '')}</h3><div class="muted">${dateText(v.a)}</div><div class="times">${esc(times(v))}</div>${auditTag(v)}${v.aid ? '<div class="muted">👆 المس البطاقة لعرض الفحص كاملًا</div>' : ''}${reviewForm(v)}<div class="row"><button class="kill" data-logdel="${v.a}">🗑️ حذف الزيارة</button></div></div>`).join('') || '<div class="card">لا توجد زيارات مطابقة للتصفية.</div>');
+  $('#logList').innerHTML = `<div class="row"><button class="go" id="copy">📋 نسخ كنص</button><button class="go alt" id="logpdf">📄 حفظ كملف PDF</button></div><div class="muted">الزرّان يشملان كل الزيارات المعروضة بعد التصفية. ولكل زيارة زرّ «حفظ / إرسال PDF» خاص بها داخل بطاقتها.</div><h2 style="margin-top:12px">${list.length} من ${log.length} زيارة</h2>` +
+    (list.map(v => `<div class="card ${v.aid ? 'lopen' : ''}" ${v.aid ? `data-lopen="${v.a}" role="button"` : ''}><h3>${esc(byId[v.id]?.name || v.n || '')}</h3><div class="muted">${dateText(v.a)}</div><div class="times">${esc(times(v))}</div>${auditTag(v)}${v.aid ? '<div class="muted">👆 المس البطاقة لعرض الفحص كاملًا</div>' : ''}${reviewForm(v)}<div class="row"><button class="go alt" data-vpdf="${v.a}">📄 حفظ / إرسال PDF</button><button class="kill" data-logdel="${v.a}">🗑️ حذف الزيارة</button></div></div>`).join('') || '<div class="card">لا توجد زيارات مطابقة للتصفية.</div>');
 }
 function renderList() {
   ratesFetch();
