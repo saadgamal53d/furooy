@@ -20,7 +20,7 @@ header{position:relative;background:#1e4a8c;color:#fff;padding:calc(env(safe-are
 header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cpath fill='%23f8f3e5' d='M0 22V20H90C130 20 140 0 200 0S270 20 310 20H400V22Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 main{padding:12px;max-width:560px;margin:auto}
 .card{background:#fff;border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 2px 10px #1e4a8c14}
-.card.done{opacity:.55}
+.card.done{border:2px solid #1f9d55;background:#f3fbf6}.card{position:relative}.tick{position:absolute;top:10px;left:10px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #b9c4d6;background:#fff;color:#b9c4d6;font-size:22px;font-weight:700;line-height:1}.tick.on{background:#1f9d55;border-color:#1f9d55;color:#fff}.card:has(.tick) h3{padding-left:46px}
 .ref h3.fine,.ref .fine{color:#b42318}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 #rTabs button{flex:1 1 40%}
@@ -98,7 +98,7 @@ details button{width:100%}
 .review{background:#f3f5f8;border-radius:8px;padding:7px 9px;margin-top:8px;font-size:14px;white-space:pre-wrap}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{white-space:nowrap}
-.chips .on{background:#1e4a8c;color:#fff}
+.chips .on{background:#1e4a8c;color:#fff}.chips .dn{background:#e7f6ec;color:#14663a;border:2px solid #1f9d55}.chips .dn.on{background:#1f9d55;color:#fff}
 .openst{font-weight:600;font-size:14px;margin-top:4px}.openst.on{color:#14663a}.openst.off{color:#b42318}
 .cmpimg .thumb{width:100%;max-width:100%;height:auto;max-height:340px;object-fit:contain;float:none;margin:0 0 8px}
 .warn{background:#fff3cd;color:#7a5600;border-radius:8px;padding:6px 9px;font-size:13px;margin-top:6px}
@@ -275,8 +275,8 @@ let session = (() => { try { return JSON.parse(localStorage.getItem('session')) 
 const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let showMonth = false, planWeek = null, assignedAt = 0, dist = [], distWeek = '', distBusy = false, myFix = {}, addDay = null, myAddr = {}, myTitle = {}, titles = load('titles', {}), onway = {}, plan = {}, done = {}, log = [], gone = [], fix = load('fix', {});
-function readLocal() { plan = load(scope('plan'), {}); done = load(scope('done'), {}); log = load(scope('log'), []); gone = load(scope('gone'), []); planWeek = load(scope('week'), null); assignedAt = load(scope('assignedAt'), 0); myAddr = load(scope('myaddr'), {}); myTitle = load(scope('mytitle'), {}); myFix = load(scope('myfix'), {}); addDay = load(scope('addDay'), null); onway = load(scope('onway'), {}); upgrade() }
+let ticks = load(scope('ticks'), {}), mBase = null, showMonth = false, planWeek = null, assignedAt = 0, dist = [], distWeek = '', distBusy = false, myFix = {}, addDay = null, myAddr = {}, myTitle = {}, titles = load('titles', {}), onway = {}, plan = {}, done = {}, log = [], gone = [], fix = load('fix', {});
+function readLocal() { ticks = load(scope('ticks'), {}); plan = load(scope('plan'), {}); done = load(scope('done'), {}); log = load(scope('log'), []); gone = load(scope('gone'), []); planWeek = load(scope('week'), null); assignedAt = load(scope('assignedAt'), 0); myAddr = load(scope('myaddr'), {}); myTitle = load(scope('mytitle'), {}); myFix = load(scope('myfix'), {}); addDay = load(scope('addDay'), null); onway = load(scope('onway'), {}); upgrade() }
 readLocal();
 let logQ = '', logFrom = '', logTo = '';
 let view = 'today', day = null, region = 'الكل', query = '', draft = [], draftText = '';
@@ -1041,16 +1041,19 @@ function daySummary(d) {
   if (!L.length && !off?.s) return '';
   const vis = (plan[d] || []).map(id => done[d + '|' + id]).filter(v => v?.s && v.e), vm = vis.reduce((t, v) => t + (v.e - v.s) / 6e4, 0), rm = L.reduce((t, x) => t + Math.max(0, (x.end - x.at) / 6e4), 0);
   return `<div class="card"><h3>🧾 ملخصات ${dayName(d)}</h3>${off?.s ? `<div class="muted">${esc(officeLine(off))}</div>` : ''}<div class="muted">${ar(L.length)} تقرير · وقت التقارير ${durText(Math.round(rm))}${vis.length ? ` · وقت الزيارات ${durText(Math.round(vm))}` : ''}</div>
-    ${L.map(x => `<details><summary><b>${esc(x.name)}</b> — ${ar(x.rate)}٪ · ${ar(x.no)} ملاحظة</summary><div class="sumpre">${esc(x.sum)}</div></details>`).join('')}<button class="go" data-dsum="1">📋 مشاركة ملخصات اليوم</button></div>`;
+    ${L.map(x => `<details><summary><b>${esc(x.name)}</b> — ${ar(x.rate)}٪ · ${ar(x.no)} ملاحظة</summary><div class="sumpre">${esc(x.sum)}</div></details>`).join('')}<div class="row"><button class="go" id="dayPdf">📄 ملخص اليوم (PDF)</button><button class="go alt" data-dsum="1">📋 مشاركة كنص</button></div></div>`;
 }
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-dsum]')) { const text = dayReport(day); if (navigator.share) { try { return await navigator.share({ text }) } catch (x) { if (x.name === 'AbortError') return } } window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank') }
   const w = e.target.closest('#wkSum'); if (w) myWeekPdf(w);
+  const dp = e.target.closest('#dayPdf'); if (dp) myDayPdf(dp);
 });
-async function myWeekPdf(btn) {   // كل أيام الأسبوع في ملف واحد: الزيارات والتقارير والملخصات والدوام
+const myWeekPdf = btn => { const sun = sundayOf(atNoon(day || todayKey())); return mySumPdf(btn, Array.from({ length:7 }, (_, i) => addDays(sun, i)), 'ملخص الأسبوع — ', `${shortDate(sun)} إلى ${shortDate(addDays(sun, 6))}`, `ملخص-الأسبوع-${sun}.pdf`, 'لا توجد زيارات أو تقارير في هذا الأسبوع.') };
+const myDayPdf = btn => mySumPdf(btn, [day], 'ملخص اليوم — ', fullDay(day), `ملخص-اليوم-${day}.pdf`, 'لا توجد زيارات أو تقارير في هذا اليوم.');
+async function mySumPdf(btn, dys, ttl, subt, fname, emptyMsg) {   // الزيارات والتقارير والملخصات والدوام في ملف PDF واحد
   const txt = btn.textContent; btn.disabled = true; btn.textContent = '⏳ جارٍ التجهيز…';
   try {
-    const sun = sundayOf(atNoon(day || todayKey())), dys = Array.from({ length:7 }, (_, i) => addDays(sun, i)), A = asumsGet(), off = officeGet();
+    const A = asumsGet(), off = officeGet();
     let nv = 0, vm = 0, nr = 0, rm = 0, om = 0, rs = 0; const blocks = [];
     for (const d of dys) {
       const vs = (plan[d] || []).filter(id => id !== OFFICE).map(id => done[d + '|' + id]).filter(v => v?.a), L = A.filter(x => x.day === d).sort((a, b) => a.at - b.at), o = off[d], rows = [];
@@ -1060,10 +1063,10 @@ async function myWeekPdf(btn) {   // كل أيام الأسبوع في ملف و
       L.forEach(x => { nr++; rs += x.rate; rm += Math.max(0, (x.end - x.at) / 6e4); rows.push({ t:`📋 ${x.name} — ${ar(x.rate)}٪ مطابقة`, b:1, c:'#1e4a8c' }); rows.push({ t:x.sum }) });
       blocks.push({ h:fullDay(d), rows });
     }
-    if (!blocks.length) return alert('لا توجد زيارات أو تقارير في هذا الأسبوع.');
+    if (!blocks.length) return alert(emptyMsg);
     const head = { h:'الإجمالي', rows:[{ t:`الزيارات: ${ar(nv)} · وقت الزيارات: ${durText(Math.round(vm))}`, b:1 }, { t:`التقارير: ${ar(nr)}${nr ? ` · متوسط المطابقة ${ar(Math.round(rs / nr))}٪` : ''} · وقت التقارير: ${durText(Math.round(rm))}`, b:1 }, { t:`وقت الدوام المكتبي: ${durText(Math.round(om))}`, b:1 }] };
-    const blob = await textPdf('ملخص الأسبوع — ' + (session?.name || ''), `${shortDate(sun)} إلى ${shortDate(addDays(sun, 6))}`, [head, ...blocks]);
-    await sharePdf(blob, `ملخص-الأسبوع-${sun}.pdf`);
+    const blob = await textPdf(ttl + (session?.name || ''), subt, [head, ...blocks]);
+    await sharePdf(blob, fname);
   } catch { alert('تعذّر إنشاء الملخص.') } finally { btn.disabled = false; btn.textContent = txt }
 }
 const dayKey = ms => new Date(ms).toLocaleDateString('en-CA');   // YYYY-MM-DD بتوقيت التليفون
@@ -1154,10 +1157,12 @@ async function shareReport() {
   if (navigator.share) { try { return await navigator.share({ text }) } catch (e) { if (e.name === 'AbortError') return } }
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
+const dayDone = d => { const f = (plan[d] || []).map(id => byId[id]).filter(b => b && !b.office); return f.length > 0 && f.every(b => done[d + '|' + b.id]?.e || ticks[d + '|' + b.id]) };
 function card(b, inPlan) {
-  const key = inPlan ? day + '|' + b.id : null, v = key && done[key], isDone = !!v?.e, next = STEPS.find(x => !v?.[x[0]]);
+  const key = inPlan ? day + '|' + b.id : null, v = key && done[key], isDone = !!v?.e || !!ticks[key], next = STEPS.find(x => !v?.[x[0]]);
   if (b.office) return `<div class="card"><h3>${esc(b.name)}</h3><div class="muted">دوامك في المكتب (البصمة في المكتب)</div>${inPlan ? officeBtns(day) : ''}<a class="btn go" href="${nav(b)}" target="_blank" rel="noopener">📍 موقع المكتب</a>${inPlan ? `<div class="row"><button data-del="${b.id}">إزالة</button></div>` : ''}</div>`;
   return `<div class="card ${isDone ? 'done' : ''}">
+    ${inPlan ? `<button class="tick ${isDone ? 'on' : ''}" data-tick="${esc(key)}" aria-label="تم الفرع" aria-pressed="${isDone}">✓</button>` : ''}
     <h3>${esc(b.name)}${b.alt ? ` / ${esc(b.alt.replace(/[()]/g, '').trim())}` : ''}</h3>
     <div class="muted">${esc(b.address)}</div>
     ${myTitle[b.id] ? '<div class="muted">✏️ عدّلت اسم هذا الفرع لديك</div>' : titles[b.id] ? '<div class="muted">✏️ الاسم معدّل من المدير</div>' : ''}
@@ -1298,8 +1303,10 @@ setInterval(cfgFetch, 120000);
 let brInfo = {}, brBusy = {}, brRates = null, brRatesAt = 0;
 async function ratesFetch() {   // نسبة آخر فحص ومتوسط الفحوص لكل فرع (أرقام فقط)
   if (!aCanSync() || brRatesAt && Date.now() - brRatesAt < 60000) return; brRatesAt = Date.now();
-  try { const j = await api({ action:'audit.rates', token:session.token }); if (j.ok) { brRates = j.rates || {}; if (view === 'audit' && (!audit || auditList) && !document.activeElement?.matches?.('input,textarea')) { const y = scrollY; renderAudit(); scrollTo(0, y) } } } catch { brRatesAt = 0 }
+  try { const j = await api({ action:'audit.rates', token:session.token }); if (j.ok) { brRates = j.rates || {}; if (view === 'audit' && (!audit || auditList) && !document.activeElement?.matches?.('input,textarea')) { const y = scrollY; renderAudit(); scrollTo(0, y) } else if ((view === 'today' && !showMonth || view === 'all') && !document.activeElement?.matches?.('input,textarea,select')) { const y = scrollY; render(); scrollTo(0, y) } } } catch { brRatesAt = 0 }
 }
+const trimHours = h => h.replace(/(<div class="openst off">[^<]*?الآن)[^<]*<\/div>/, '$1</div>').replace(/(<div class="openst (?:on|off)">[^<]*<\/div>)\s*<div class="muted">[\s\S]*?<\/div>/, '$1');
+const schedCard = (b, inPlan) => b.office ? card(b, inPlan) : trimHours(rateHtml(card(b, inPlan), b));
 const pickCard = (b, page) => rateHtml(card(b), b).replace(/(<div class="openst off">[^<]*?الآن)[^<]*<\/div>/, '$1</div>').replace(/(<div class="openst (?:on|off)">[^<]*<\/div>)\s*<div class="muted">[\s\S]*?<\/div>/, '$1').replace(/<a class="btn go"[^>]*>📍 ابدأ الطريق<\/a>/, '').replace(/<div class="row">[\s\S]*?<\/div>/, '').replace(/^<div class="card ([^"]*)">/, page ? '<div class="card $1">' : `<div class="card $1" data-abr="${b.id}" style="cursor:pointer">`).replace(/<\/div>$/, `<div class="row"><button class="go" data-astart="${b.id}">📋 ابدأ الفحص${plan[todayKey()]?.includes(b.id) ? ' (جدول اليوم)' : ''}</button>${page ? '' : `<button class="go alt" data-abr="${b.id}">🕘 الفحوصات السابقة</button>`}</div></div>`);
 let auditBr = null, brHist = {};
 async function brHistLoad(bid) {
@@ -1546,39 +1553,86 @@ function pdfBlob(jpegs, W, H) {
   const xr = len; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let id = 1; id < total; id++) add(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
   add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts, { type:'application/pdf' });
 }
-// rep = {title, sub, counts, sum, qty, items:[{s,t,v:'y'|'n'|'x', note, tag, pics:[async()=>Blob|dataURL]}]}
-async function reportPdf(rep, onStep) {
+// ===== ملفات PDF بشكل التطبيق: ترويسة زرقاء بالشعار، بطاقات بيضاء على خلفية كريمية، أرقام صفحات =====
+const PF = `'IBM Plex Sans Arabic','Cairo',system-ui,'Geeza Pro',sans-serif`, PC = { navy:'#1e4a8c', dark:'#10304f', ok:'#14663a', okBg:'#e7f6ec', bad:'#b42318', badBg:'#fdecec', warn:'#7a5600', warnBg:'#fff3cd', mut:'#6b7686', line:'#e3e7ee', bg:'#f8f3e5' };
+function pdfKit(title, sub) {
   const W = 1240, H = 1754, M = 70, pages = []; let cv, x, y;
-  const np = () => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; y = M; pages.push(cv) };
-  const need = h => { if (y + h > H - M) np() };
-  const line = (txt, font, color, lh) => { need(lh); x.font = font; x.fillStyle = color; x.fillText(txt, W - M, y + lh * .78); y += lh };
-  const wrap = (txt, font, color, lh) => { for (const para of String(txt).split('\n')) { let l = ''; x.font = font; for (const w of para.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > W - 2 * M && l) { line(l, font, color, lh); x.font = font; l = w } else l = t } line(l, font, color, lh) } };
-  np(); line('خلية خالد — تقرير الفحص الميداني', 'bold 50px sans-serif', '#10304f', 70); line(rep.title, 'bold 44px sans-serif', '#1e4a8c', 62); line(rep.sub, '30px sans-serif', '#555', 46); line(rep.counts, 'bold 32px sans-serif', '#14663a', 52);
-  y += 10; line('الملخص', 'bold 36px sans-serif', '#10304f', 56); wrap(rep.sum, '30px sans-serif', '#222', 46);
-  y += 10; line('الجرد', 'bold 36px sans-serif', '#10304f', 56); wrap(rep.qty, '30px sans-serif', '#222', 46);
+  const rr = (l, t, w, h, r, fill, stroke, lw) => { x.beginPath(); x.roundRect(l, t, w, h, r); if (fill) { x.fillStyle = fill; x.fill() } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 2; x.stroke() } };
+  const logo = document.getElementById('logo');
+  const np = first => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = PC.bg; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; pages.push(cv);
+    if (first) { x.fillStyle = PC.navy; x.fillRect(0, 0, W, 250); x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.arc(150, 60, 190, 0, 7); x.fill();
+      try { x.drawImage(logo, W - M - 120, 38, 120, 120 * (logo.naturalHeight / logo.naturalWidth || 1)) } catch {}
+      x.fillStyle = '#fff'; x.font = `800 30px ${PF}`; x.textAlign = 'right'; x.fillText('خلية خالد · جولات الخلية', W - M - 146, 84);
+      x.font = `800 52px ${PF}`; x.fillText(title, W - M - 146, 150); x.font = `500 28px ${PF}`; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(sub, W - M - 146, 202); y = 290 }
+    else { x.fillStyle = PC.navy; x.fillRect(0, 0, W, 16); y = M + 10 } };
+  const need = h => { if (y + h > H - 110) np(false) };
+  const fit = (t, f, w) => { x.font = f; return x.measureText(t).width <= w };
+  const lines = (txt, f, w) => { const out = []; x.font = f; for (const para of String(txt || '').split('\n')) { let l = ''; for (const wd of para.split(' ')) { const t = l ? l + ' ' + wd : wd; if (x.measureText(t).width > w && l) { out.push(l); l = wd } else l = t } out.push(l) } return out };
+  const text = (t, f, c, l, ty) => { x.font = f; x.fillStyle = c; x.textAlign = 'right'; x.fillText(t, l, ty) };
+  const pill = (t, right, ty, fg, bg) => { x.font = `700 24px ${PF}`; const w = x.measureText(t).width + 36; rr(right - w, ty - 30, w, 42, 21, bg); x.fillStyle = fg; x.textAlign = 'center'; x.fillText(t, right - w / 2, ty); x.textAlign = 'right'; return w };
+  // بطاقة نص: عنوان + أسطر. rows: [{t,b,c}]
+  const card = (head, rows, o = {}) => { const IW = W - 2 * M - 60, F = r => `${r.b ? 700 : 500} 29px ${PF}`;
+    const L = []; for (const r of rows) for (const s of lines(r.t, F(r), IW)) L.push({ s, f:F(r), c:r.c || '#1e293b' });
+    let i = 0, first = true;
+    do { need(first ? 200 : 140); const room = Math.max(1, Math.floor((H - 110 - y - (first ? 100 : 50)) / 44)), part = L.slice(i, i + room), h = (first && head ? 70 : 26) + part.length * 44 + 22;
+      rr(M, y, W - 2 * M, h, 26, '#fff', PC.line, 2); if (o.stripe) { x.save(); x.beginPath(); x.roundRect(M, y, W - 2 * M, h, 26); x.clip(); x.fillStyle = o.stripe; x.fillRect(W - M - 12, y, 12, h); x.restore() }
+      let ty = y + 20; if (first && head) { text(head, `800 34px ${PF}`, PC.navy, W - M - 30, ty + 36); ty += 70 } else ty += 6;
+      for (const l of part) { text(l.s, l.f, l.c, W - M - 30, ty + 33); ty += 44 }
+      y += h + 22; i += part.length; first = false } while (i < L.length) };
+  const tiles = arr => { const g = 18, w = (W - 2 * M - g * (arr.length - 1)) / arr.length; need(170); arr.forEach((a, k) => { const l = W - M - w - k * (w + g); rr(l, y, w, 150, 26, a.bg, null); x.textAlign = 'center'; x.fillStyle = a.fg; x.font = `800 62px ${PF}`; x.fillText(a.v, l + w / 2, y + 78); x.font = `600 25px ${PF}`; x.fillText(a.l, l + w / 2, y + 122); x.textAlign = 'right' }); y += 150 + 24 };
+  const heading = (t, c) => { need(120); y += 8; text(t, `800 38px ${PF}`, c || PC.dark, W - M, y + 44); y += 70 };
+  const finish = async () => { const jp = [], n = pages.length; pages.forEach((c, k) => { const g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = PC.mut; g.font = `500 24px ${PF}`; g.fillRect(M, H - 86, W - 2 * M, 2); g.fillText(`خلية خالد · جولات الخلية — صفحة ${k + 1} من ${n}`, W / 2, H - 42) });
+    for (const c of pages) jp.push(new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82))).arrayBuffer())); return pdfBlob(jp, W, H) };
+  np(true);
+  return { W, H, M, get x() { return x }, get y() { return y }, set y(v) { y = v }, rr, np, need, lines, text, pill, card, tiles, heading, finish, fit };
+}
+// rep = {title, sub, st:{yes,no,miss}, sum, qty, items:[{s,t,v:'y'|'n'|'x', note, tag, pics:[async()=>Blob|dataURL]}]}
+async function reportPdf(rep, onStep) {
+  const k = pdfKit(rep.title, `${rep.sub} · تقرير الفحص الميداني`), st = rep.st, tot = st.yes + st.no + st.miss, pct = tot ? Math.round(st.yes / tot * 100) : 0;
+  const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  k.tiles([{ v:ar(pct) + '٪', l:'نسبة المطابقة', fg:PC.navy, bg:'#e3efff' }, { v:ar(st.yes), l:'نعم', fg:PC.ok, bg:PC.okBg }, { v:ar(st.no), l:'لا', fg:PC.bad, bg:PC.badBg }, { v:ar(st.miss), l:'غير موجود', fg:PC.warn, bg:PC.warnBg }]);
+  k.card('📝 الملخص', [{ t:rep.sum || '—' }]);
+  if (rep.qty) k.card('📦 الجرد', [{ t:rep.qty }]);
   const bad = rep.items.filter(i => i.v !== 'y'), ok = rep.items.filter(i => i.v === 'y'), th = 270, tw = 360;
-  for (const [ttl, list] of [['الملاحظات (' + bad.length + ')', bad], ['البنود المطابقة (' + ok.length + ')', ok]]) {
-    if (!list.length) continue; np(); line(ttl, 'bold 40px sans-serif', '#10304f', 62); y += 6;
+  for (const [ttl, list, col] of [[`الملاحظات (${ar(bad.length)})`, bad, PC.bad], [`البنود المطابقة (${ar(ok.length)})`, ok, PC.ok]]) {
+    if (!list.length) continue; k.heading(ttl, col);
     for (const i of list) {
-      onStep?.(i.t); need(150); line(i.s, '26px sans-serif', '#777', 38); wrap((i.v === 'x' ? '⛔ غير موجود — ' : i.v === 'n' ? '❌ لا — ' : '✅ نعم — ') + i.t, 'bold 31px sans-serif', i.v === 'y' ? '#14663a' : '#b42318', 46);
-      if (i.note) wrap(i.note, '29px sans-serif', '#222', 44); if (i.tag) line(i.tag, 'bold 27px sans-serif', '#b54708', 42);
+      onStep?.(i.t); const c = i.v === 'y' ? PC.ok : i.v === 'n' ? PC.bad : PC.warn, bg = i.v === 'y' ? PC.okBg : i.v === 'n' ? PC.badBg : PC.warnBg, lab = i.v === 'y' ? '✅ نعم' : i.v === 'n' ? '❌ لا' : '⛔ غير موجود';
+      const rows = [{ t:i.t, b:1, c:'#1e293b' }]; if (i.note) rows.push({ t:'📝 ' + i.note }); if (i.tag) rows.push({ t:i.tag, b:1, c:'#b54708' });
       const imgs = []; for (const g of i.pics || []) { try { const b = await g(); if (b) imgs.push(await createImageBitmap(typeof b === 'string' ? await (await fetch(b)).blob() : b)) } catch {} }
-      for (let r = 0; r < imgs.length; r += 3) { need(th + 20); imgs.slice(r, r + 3).forEach((im, c) => { const left = W - M - tw - c * (tw + 20), k = Math.max(tw / im.width, th / im.height); x.save(); x.beginPath(); x.rect(left, y, tw, th); x.clip(); x.drawImage(im, left + (tw - im.width * k) / 2, y + (th - im.height * k) / 2, im.width * k, im.height * k); x.restore() }); y += th + 16 }
-      y += 14; need(2); x.fillStyle = '#e3e7ee'; x.fillRect(M, y, W - 2 * M, 2); y += 16;
+      const IW = k.W - 2 * k.M - 150, L = []; rows.forEach(r => k.lines(r.t, `${r.b ? 700 : 500} 29px ${PF}`, IW).forEach(s => L.push({ s, r })));
+      const ph = imgs.length ? Math.ceil(imgs.length / 3) * (th + 16) + 6 : 0, h = 64 + L.length * 44 + ph + 18;
+      k.need(h + 22); const x = k.x, top = k.y;
+      k.rr(k.M, top, k.W - 2 * k.M, h, 26, '#fff', PC.line, 2); x.save(); x.beginPath(); x.roundRect(k.M, top, k.W - 2 * k.M, h, 26); x.clip(); x.fillStyle = c; x.fillRect(k.W - k.M - 12, top, 12, h); x.restore();
+      k.text(i.s, `500 24px ${PF}`, PC.mut, k.W - k.M - 34, top + 40); k.pill(lab, k.M + 190, top + 42, c, bg);
+      let ty = top + 62; L.forEach(l => { k.text(l.s, `${l.r.b ? 700 : 500} 29px ${PF}`, l.r.c || '#1e293b', k.W - k.M - 34, ty + 33); ty += 44 });
+      for (let r = 0; r < imgs.length; r += 3) { imgs.slice(r, r + 3).forEach((im, cc) => { const left = k.W - k.M - 34 - tw - cc * (tw + 20), kk = Math.max(tw / im.width, th / im.height); x.save(); x.beginPath(); x.roundRect(left, ty + 6, tw, th, 18); x.clip(); x.drawImage(im, left + (tw - im.width * kk) / 2, ty + 6 + (th - im.height * kk) / 2, im.width * kk, im.height * kk); x.restore() }); ty += th + 16 }
+      k.y = top + h + 22;
     }
   }
-  const jp = []; for (const c of pages) jp.push(new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))).arrayBuffer()));
-  return pdfBlob(jp, W, H);
+  return k.finish();
 }
 async function sharePdf(blob, name) {
   const file = new File([blob], name, { type:'application/pdf' });
   if (navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file] }); return } catch (e) { if (e.name === 'AbortError') return } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  pdfOverlay(blob, name);
+}
+function pdfOverlay(blob, name) {   // الهاتف يرفض المشاركة بعد انتظار طويل؛ زر ضغطة مباشرة يفتح الملف أو يشاركه
+  const url = URL.createObjectURL(blob), file = new File([blob], name, { type:'application/pdf' }), box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+  box.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h3>📄 الملف جاهز</h3><div class="muted">${esc(name)}</div><button class="go" data-pv="open">👁️ فتح الملف</button><button class="go alt" data-pv="share">📤 مشاركة</button><a class="btn go alt" data-pv="dl" href="${url}" download="${esc(name)}">⬇️ حفظ على الهاتف</a><button class="kill" data-pv="x">إغلاق</button></div>`;
+  box.addEventListener('click', async e => {
+    const k = e.target.closest('[data-pv]')?.dataset.pv;
+    if (k === 'open') { if (!window.open(url, '_blank')) location.href = url }
+    else if (k === 'share') { try { if (navigator.canShare?.({ files:[file] })) await navigator.share({ files:[file] }); else await navigator.share({ title:name, url }) } catch {} }
+    else if (k === 'x' || e.target === box) { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000) }
+  });
+  document.body.appendChild(box);
 }
 let apdfs = load('apdfs', []);   // تقارير PDF الجاهزة على هذا الهاتف
 async function auditPdfBuild(onStep) {
   const st = auditStats(), items = st.qs.filter(q => audit.ans[q.id]?.v).map(q => ({ s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', pics:phList(q.id).map(([sl]) => () => photoGet(phKey(q.id, sl))) })).sort((a, b) => (a.v === 'y') - (b.v === 'y'));
-  return reportPdf({ title:audit.name, sub:`${session?.name || ''} — ${dFull(audit.at)}`, counts:`${st.yes} نعم · ${st.no} لا · ${st.miss} غير موجود`, sum:audit.sumText || auditText(), qty:qtyText(), items }, onStep);
+  return reportPdf({ title:audit.name, sub:`${session?.name || ''} — ${dFull(audit.at)}`, st:{ yes:st.yes, no:st.no, miss:st.miss }, sum:audit.sumText || auditText(), qty:qtyText(), items }, onStep);
 }
 async function auditPdfSave() {   // يُنشأ تلقائيًا عند إنهاء الفحص ويبقى على الهاتف
   try {
@@ -1638,7 +1692,7 @@ document.addEventListener('click', async e => {
   try {
     const j = await api({ action:'admin.audit', token:session.token, k }), h = j.head, bks = ['b', 'b1', 'b2', 'b3', 'b4', 'b5'];
     const items = j.items.map(i => ({ s:i.s, t:i.t, v:i.v === 'نعم' ? 'y' : i.v === 'لا' ? 'n' : 'x', note:i.note, tag:i.fixedAt ? '✅ عُدّلت بتاريخ ' + dFull(i.fixedAt) : '', pics:[...bks, 'a'].filter(kd => j.pics.includes(i.qid + '|' + kd)).map(kd => async () => (await api({ action:'admin.apic', token:session.token, k, qid:i.qid, kind:kd })).pic) })).sort((a, b) => (a.v === 'y') - (b.v === 'y'));
-    const blob = await reportPdf({ title:h.n, sub:`${h.who} — ${dFull(h.at)}`, counts:`${h.yes} نعم · ${h.no} لا · ${h.miss} غير موجود`, sum:h.sum, qty:h.qty + (h.apps ? '\n\nتطبيقات التوصيل: ' + h.apps : ''), items }, t => { mb.textContent = '⏳ ' + t.slice(0, 24) });
+    const blob = await reportPdf({ title:h.n, sub:`${h.who} — ${dFull(h.at)}`, st:{ yes:h.yes, no:h.no, miss:h.miss }, sum:h.sum, qty:h.qty + (h.apps ? '\n\nتطبيقات التوصيل: ' + h.apps : ''), items }, t => { mb.textContent = '⏳ ' + t.slice(0, 24) });
     await sharePdf(blob, `تقرير-${h.n}-${new Date(h.at).toISOString().slice(0, 10)}.pdf`);
   } catch { alert('تعذّر إنشاء ملف PDF.') } finally { mb.disabled = false; mb.textContent = txt }
 });
@@ -2171,22 +2225,25 @@ function render() {
       <div class="loginnote">للحصول على حساب أو كلمة مرور جديدة، تواصل مع المدير.</div>`;
   } else if (view === 'today') {
     const today = todayKey(), used = Object.keys(plan).filter(d => plan[d].length).sort();
+    ratesFetch();
     if (!used.length) { m.innerHTML = '<div class="card">لا يوجد جدول بعد. انتقل إلى <b>إضافة الجدول</b> والصق جدولك.</div><button class="go" id="addOffice">🏢 إضافة دوام مكتبي لهذا اليوم</button>'; return }
-    const days = [...new Set([...used, today, ...Array.from({ length:7 }, (_, i) => addDays(sundayOf(atNoon(today)), i))])].sort();   // كل أيام الأسبوع الحالي
-    if (!days.includes(day)) day = today;   // يفتح دايمًا على النهارده
+    const ym = mBase || (day || today).slice(0, 7), [yy, mo] = ym.split('-').map(Number), dim = new Date(yy, mo, 0).getDate();
+    const days = Array.from({ length:dim }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);   // كل أيام الشهر
+    if (!days.includes(day)) day = ym === today.slice(0, 7) ? today : (used.find(d => d.startsWith(ym)) || days[0]);
+    const monthName = new Date(yy, mo - 1, 15).toLocaleDateString('ar', { month:'long', year:'numeric' });
     const banner = `${lateBanner()}${assignedAt ? `<div class="card">📅 جدولك من المدير: من ${shortDate(used[0])} إلى ${shortDate(used.at(-1))}</div>` : ''}<div class="row" style="margin-bottom:10px"><button id="monthBtn">${showMonth ? '↩️ رجوع لعرض اليوم' : '🗓️ عرض الجدول كله'}</button></div>`;
     if (showMonth) {
       const field = used.filter(d => plan[d].some(id => id !== OFFICE)).length;
-      m.innerHTML = banner + `<h2>${field} يوم نزول، ${used.length - field} يوم دوام مكتبي</h2>` + used.map(d => `<div class="card month"><h3>${fullDay(d)}${d === today ? ' (اليوم)' : ''}</h3><div class="muted">${plan[d].some(id => id !== OFFICE) ? `نزول: ${plan[d].filter(id => id !== OFFICE).length} فروع` : 'دوام مكتبي'}</div>${plan[d].map(id => byId[id]).filter(Boolean).map(b => `<div>${done[d + '|' + b.id]?.e ? '✅ ' : '• '}${esc(b.name)}</div>`).join('')}<button data-day="${d}">فتح هذا اليوم</button></div>`).join('');
+      m.innerHTML = banner + `<h2>${field} يوم نزول، ${used.length - field} يوم دوام مكتبي</h2>` + used.map(d => `<div class="card month"><h3>${fullDay(d)}${d === today ? ' (اليوم)' : ''}</h3><div class="muted">${plan[d].some(id => id !== OFFICE) ? `نزول: ${plan[d].filter(id => id !== OFFICE).length} فروع` : 'دوام مكتبي'}</div>${plan[d].map(id => byId[id]).filter(Boolean).map(b => `<div>${done[d + '|' + b.id]?.e || ticks[d + '|' + b.id] ? '✅ ' : '• '}${esc(b.name)}</div>`).join('')}<button data-day="${d}">فتح هذا اليوم</button></div>`).join('');
       return;
     }
-    const list = (plan[day] || []).map(id => byId[id]).filter(Boolean), branches = list.filter(b => !b.office), left = branches.filter(b => !done[day + '|' + b.id]?.e);
-    setTimeout(() => document.querySelector('.chips .on')?.scrollIntoView({ inline:'center', block:'nearest' }));
-    m.innerHTML = `${banner}<div class="chips">${days.map(d => `<button class="${d === day ? 'on' : ''}" data-day="${d}">${dayName(d)}${d === today ? ' (اليوم)' : ''}<small>${shortDate(d)}</small></button>`).join('')}</div>
+    const list = (plan[day] || []).map(id => byId[id]).filter(Boolean), branches = list.filter(b => !b.office), left = branches.filter(b => !done[day + '|' + b.id]?.e && !ticks[day + '|' + b.id]);
+    setTimeout(() => document.querySelector('.chips .on')?.scrollIntoView({ inline:'start', block:'nearest' }));
+    m.innerHTML = `${banner}<div class="row" style="margin-bottom:6px;align-items:center"><button class="sec" data-mon="-1">→ السابق</button><b style="flex:1;text-align:center">${monthName}</b><button class="sec" data-mon="1">التالي ←</button></div><div class="chips">${days.map(d => `<button class="${d === day ? 'on' : ''}${dayDone(d) ? ' dn' : ''}" data-day="${d}">${dayName(d)}${d === today ? ' (اليوم)' : ''}<small>${shortDate(d)}</small></button>`).join('')}</div>
       <h2>${fullDay(day)}: ${branches.length ? `${branches.length - left.length} من ${branches.length} تمت` : list.length ? 'دوام مكتبي' : 'لا توجد فروع'}</h2>
       ${list.length ? '' : '<div class="card">لا توجد فروع في جدولك لهذا اليوم. اختر يومًا آخر من الأعلى، أو أضف من <b>كل الفروع</b>.</div>'}
       ${day === today && left.length > 1 && waitFor(left[0], Date.now()) ? '<div class="warn">⏰ الفرع التالي في جدولك لم يفتح بعد. اضغط «ترتيب حسب القرب ومواعيد الفتح».</div>' : ''}
-      ${list.map(b => card(b, true)).join('')}
+      ${list.map(b => schedCard(b, true)).join('')}
       ${branches.length ? '<button class="go" id="report">📤 تقرير اليوم</button>' : ''}
       ${daySummary(day)}<button class="go alt" id="wkSum">📄 ملخص الأسبوع كامل (PDF)</button>
       ${left.length > 1 ? `<div class="row"><button id="sort">ترتيب حسب القرب ومواعيد الفتح</button>${left.length <= 4 ? `<a class="btn" target="_blank" rel="noopener" href="${route(left)}">مسار اليوم كاملًا</a>` : ''}</div>` : ''}
@@ -2246,10 +2303,11 @@ function renderLog() {
     (list.map(v => `<div class="card"><h3>${esc(byId[v.id]?.name || v.n || '')}</h3><div class="muted">${dateText(v.a)}</div><div class="times">${esc(times(v))}</div>${reviewForm(v)}<div class="row"><button class="kill" data-logdel="${v.a}">🗑️ حذف الزيارة</button></div></div>`).join('') || '<div class="card">لا توجد زيارات مطابقة للتصفية.</div>');
 }
 function renderList() {
+  ratesFetch();
   const q = norm(query);
   const list = B.filter(b => (region === 'الكل' || b.region === region) && (txt => txt.includes(q) || skel(txt).includes(skel(q)))(norm(b.name + ' ' + b.address + ' ' + (b.alt || '') + ' ' + (b.n0 || ''))));
   const office = region === 'الكل' && (!q || norm('مكتب الشركة').includes(q)) ? `<div class="card office"><h3>🏢 مكتب الشركة</h3><a class="btn go" href="${nav(officeItem)}" target="_blank" rel="noopener">📍 موقع المكتب</a></div>` : '';
-  $('#list').innerHTML = `<h2>${list.length} فرع</h2>` + office + list.map(b => session?.admin ? card(b) : card(b).replace(/<\/div>$/, `<div class="row"><button data-add="${b.id}">+ إضافة إلى جدول اليوم المحدد</button></div></div>`)).join('');
+  $('#list').innerHTML = `<h2>${list.length} فرع</h2>` + office + list.map(b => session?.admin ? schedCard(b) : schedCard(b).replace(/<\/div>$/, `<div class="row"><button data-add="${b.id}">+ إضافة إلى جدول اليوم المحدد</button></div></div>`)).join('');
 }
 
 const SRCH = { rQ:1, q:1, aQ:1, logQ:1, auQ:1 }, pendQ = {};
@@ -2306,7 +2364,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (d.sec !== undefined) { refOpen = d.sec === '' ? null : +d.sec; scrollTo(0, 0); return renderRef() }
-  if (d.v) { view = d.v; if (view === 'audit') { auditList = false; auditBr = null } if (view === 'admin') { render(); await adminCall({ action:'admin.users' }); return } if (session?.admin && (view === 'live' || view === 'log')) { render(); await refreshBoss(); return } }
+  if (d.v) { view = d.v; if (view === 'today') mBase = null; if (view === 'audit') { auditList = false; auditBr = null } if (view === 'admin') { render(); await adminCall({ action:'admin.users' }); return } if (session?.admin && (view === 'live' || view === 'log')) { render(); await refreshBoss(); return } }
   else if (d.pass) { const pass = prompt('كلمة المرور الجديدة (٦ أحرف على الأقل):'); if (!pass) return; if (await adminCall({ action:'admin.pass', user:d.pass, pass })) alert('تم التغيير'); return }
   else if (d.role) { const u = users.find(x => x.user === d.role); if (confirm(d.now ? `هل تريد إلغاء صلاحية المدير من «${u.name}»؟` : `سيصبح «${u.name}» مديرًا: يطّلع على جميع الزيارات ويضيف الحسابات ويحذفها. هل تريد المتابعة؟`)) await adminCall({ action:'admin.role', user:d.role, admin:!d.now }); return }
   else if (d.wipe) { const n = users.find(u => u.user === d.who)?.name || d.who; if (!confirm(d.wipe === 'plan' ? `هل تريد مسح جدول «${n}» كاملًا؟` : `هل تريد مسح علامات الزيارات عند «${n}»؟`)) return; if (await adminCall({ action:'admin.clear', user:d.who, what:d.wipe })) alert('✅ تم المسح'); return }
@@ -2344,12 +2402,14 @@ document.addEventListener('click', async e => {
   else if (t.id === 'aClear') aWho = aState = aQ = aFrom = aTo = '';
   else if (t.id === 'aRefresh') { await refreshBoss(); return }
   else if (t.id === 'monthBtn') showMonth = !showMonth;
-  else if (d.day) { day = addDay = d.day; showMonth = false; save(scope('addDay'), addDay) }
+  else if (d.mon) { const [y0, m0] = (mBase || day.slice(0, 7)).split('-').map(Number), nd = new Date(y0, m0 - 1 + +d.mon, 1); mBase = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; render() }
+  else if (d.day) { day = addDay = d.day; mBase = null; showMonth = false; save(scope('addDay'), addDay) }
   else if (d.region) region = d.region;
   else if (d.step) { if (await arrivalOk(d.step, +d.id, t)) stamp(d.step, +d.id) }
   else if (d.review) saveReview(+d.review);
   else if (d.logdel) { if (!confirm('هل تريد حذف هذه الزيارة من السجل؟ ستبقى في الجدول وبجانبها «ملغي».')) return; removeVisit(+d.logdel) }
   else if (t.id === 'logClear') logQ = logFrom = logTo = '';
+  else if (d.tick) { if (ticks[d.tick]) delete ticks[d.tick]; else ticks[d.tick] = Date.now(); save(scope('ticks'), ticks); const y = scrollY; render(); scrollTo(0, y); return }
   else if (d.undo) { if (!confirm('هل تريد مسح آخر وقت سجلته؟')) return; stamp(d.undo, +d.id, true) }
   else if (t.id === 'copy') { try { await navigator.clipboard.writeText(logText()); t.textContent = '✅ تم النسخ' } catch { alert('تعذر النسخ') } return }
   else if (t.id === 'useFound') return useFound();
@@ -2474,13 +2534,9 @@ function perfView() {
     ${never.length ? `<details class="card"><summary>🔍 فروع لم تُفحص بعد (${never.length})</summary>${never.map(b => `<div class="muted">${esc(b.name)}</div>`).join('')}</details>` : ''}`;
 }
 async function textPdf(title, sub, blocks) {
-  const W = 1240, H = 1754, M = 70, pages = []; let cv, x, y;
-  const np = () => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; y = M; pages.push(cv) };
-  const line = (t, f, c, lh) => { if (y + lh > H - M) np(); x.font = f; x.fillStyle = c; x.fillText(t, W - M, y + lh * .78); y += lh };
-  const wrap = (txt, f, c, lh) => { for (const para of String(txt).split('\n')) { let l = ''; x.font = f; for (const w of para.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > W - 2 * M && l) { line(l, f, c, lh); x.font = f; l = w } else l = t } line(l, f, c, lh) } };
-  np(); line(title, 'bold 50px sans-serif', '#10304f', 70); line(sub, '30px sans-serif', '#555', 48);
-  for (const b of blocks) { y += 16; line(b.h, 'bold 38px sans-serif', '#1e4a8c', 60); for (const r of b.rows) wrap(r.t, (r.b ? 'bold ' : '') + '29px sans-serif', r.c || '#222', 44); if (!b.rows.length) line('—', '29px sans-serif', '#777', 44) }
-  const jp = []; for (const c of pages) jp.push(new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))).arrayBuffer())); return pdfBlob(jp, W, H);
+  const k = pdfKit(title, sub);
+  for (const b of blocks) k.card(b.h, b.rows.length ? b.rows : [{ t:'—', c:PC.mut }]);
+  return k.finish();
 }
 async function weeklyPdf(btn) {
   const now = Date.now(), wk = audits.filter(a => a.at >= now - 7 * 864e5 && a.fin !== 0).sort((a, b) => a.at - b.at); if (!wk.length) return alert('لا توجد فحوص في آخر ٧ أيام.');
@@ -2549,7 +2605,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.getElementById('installBtn').addEventListener('click', install);
-{ const sp = load('lastSpot', null); if (sp && localStorage.getItem('session')) { view = sp.view || 'today'; if (sp.day) day = sp.day; if (sp.aTab) aTab = sp.aTab; if (sp.rTab) rTab = sp.rTab; window.spotQ = sp.q || ''; window.spotY = sp.y || 0 } }
+{ const sp = load('lastSpot', null); if (sp && localStorage.getItem('session')) { if (sp.aTab) aTab = sp.aTab; if (sp.rTab) rTab = sp.rTab; window.spotQ = sp.view === 'audit' ? sp.q || '' : ''; window.spotY = 0 } }   // التطبيق يفتح دايمًا على جدولي، وموضع السؤال يرجع لما تدخل الفحص
 reindex(); showInstall(); render(); sync();
 function spotGo() { if (window.spotQ) { const el = document.getElementById('q-' + window.spotQ); if (el) { el.scrollIntoView({ block:'center' }); window.spotQ = ''; window.spotY = 0 } } else if (window.spotY) { scrollTo(0, window.spotY); window.spotY = 0 } }
 setTimeout(spotGo, 500); setTimeout(spotGo, 1800); if (session?.admin) refreshBoss();
