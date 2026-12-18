@@ -1075,8 +1075,9 @@ function daySumBlock(d) {
 }
 function daySummary(d) {
   const L = asumsGet().filter(x => x.day === d).sort((a, b) => a.at - b.at), off = officeGet()[d];
-  if (!L.length && !off?.s) return '';
-  const vis = (plan[d] || []).map(id => done[d + '|' + id]).filter(v => v?.s && v.e), vm = vis.reduce((t, v) => t + (v.e - v.s) / 6e4, 0), rm = L.reduce((t, x) => t + Math.max(0, (x.end - x.at) / 6e4), 0);
+  const vis = (plan[d] || []).map(id => done[d + '|' + id]).filter(v => v?.s && v.e);
+  if (!L.length && !off?.s && !vis.length) return '';
+  const vm = vis.reduce((t, v) => t + (v.e - v.s) / 6e4, 0), rm = L.reduce((t, x) => t + Math.max(0, (x.end - x.at) / 6e4), 0);
   const tk = ticks[d + '|sum'];
   return `<div class="card ${tk ? 'done' : ''}"><button class="tick ${tk ? 'on' : ''}" data-tick="${d}|sum" aria-label="تم" aria-pressed="${!!tk}">✓</button><h3>🧾 ملخصات ${dayName(d)}</h3>${off?.s ? `<div class="muted">${esc(officeLine(off))}</div>` : ''}<div class="muted">${ar(L.length)} تقرير · وقت التقارير ${durText(Math.round(rm))}${vis.length ? ` · وقت الزيارات ${durText(Math.round(vm))}` : ''}</div>
     ${L.map(x => `<details><summary><b>${esc(x.name)}</b> — ${ar(x.rate)}٪ · ${ar(x.no)} ملاحظة</summary><div class="sumpre">${esc(x.sum)}</div></details>`).join('')}<div class="row"><button class="go" id="dayPdf">📄 ملخص اليوم (PDF)</button><button class="go alt" data-dsum="1">📋 مشاركة كنص</button></div></div>`;
