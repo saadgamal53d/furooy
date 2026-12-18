@@ -196,6 +196,12 @@ nav .on{color:#1e4a8c;box-shadow:inset 0 3px #1e4a8c}
 .astat{font-size:13.5px;color:#b42318;margin-top:6px}.astat.yes{color:#14663a}
 .apic{display:block;width:104px;height:104px;flex:none;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#e3e7ee}
 .nrow{display:flex;gap:10px;align-items:stretch;margin-top:8px}.nrow textarea{flex:1;margin-top:0;height:104px}.nrow>div{flex:1}
+.pgal{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.pth{position:relative}.pdel{position:absolute;top:-8px;inset-inline-end:-8px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:#b42318;color:#fff;font-size:15px;line-height:28px}
+.cq{display:flex;gap:8px;align-items:stretch;margin-top:8px}.cq textarea,.cq input{flex:1;margin-top:0}.cq textarea{height:64px;min-height:0}.cq button{flex:none;width:auto;margin:0}
+.gd{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;font-size:14px;line-height:1.6}.gw{color:#b42318;font-weight:600}.gr2{color:#14663a;font-weight:600}
+.tpls{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}.tpls button{flex:none;white-space:nowrap;font-size:13px;padding:6px 10px;min-height:0;background:#eef2f9;color:#1e4a8c;border-radius:16px}
+.pedt{position:absolute;bottom:-6px;inset-inline-end:-6px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:#1e4a8c;color:#fff;font-size:14px;line-height:28px}
+#pedit{position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column}#pedit canvas{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:none;background:#000}.pbar{display:flex;gap:8px;padding:8px}.pbar button{flex:1;margin:0}
 .aprog{position:sticky;top:0;z-index:6;background:#f8f3e5;padding-top:6px}.aprog .card{margin-bottom:6px}
 .bar{height:8px;background:#e3e7ee;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#14663a;transition:width .2s}
 label.go.alt{background:#e8eef7;color:#1e4a8c}
@@ -356,7 +362,7 @@ async function sync() {
   await push();
   try { const j = await api({ action:'load', token:session.token }); if (j.ok) { adopt(j); if (view === 'today' || view === 'log') render() } } catch {}
 }
-function signOut() { showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); localStorage.removeItem('refKey'); localStorage.removeItem('items'); items = []; localStorage.removeItem('problems'); problems = []; photosWipeAll(); fups = []; localStorage.removeItem('fups'); audit = null; auditPics = {}; localStorage.removeItem('audit'); editProb = null; localStorage.removeItem('asks'); askQueue = []; asked = null; preset = null; clearTimeout(askTimer); cmp = null; editItem = null; rQ = ''; self.caches?.delete('pics'); Object.keys(pics).forEach(k => delete pics[k]); refKey = ''; ref = guide = null; refOpen = null; logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); localStorage.removeItem('branches'); setBranches([]); myTitle = {}; plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; ideas = []; ideasN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
+function signOut() { localStorage.removeItem('apdfs'); showMonth = false; found = null; myName = null; importMsg = ''; localStorage.removeItem('myName'); localStorage.removeItem('refKey'); localStorage.removeItem('items'); items = []; localStorage.removeItem('problems'); problems = []; photosWipeAll(); fups = []; localStorage.removeItem('fups'); audit = null; auditPics = {}; localStorage.removeItem('audit'); editProb = null; localStorage.removeItem('asks'); askQueue = []; asked = null; preset = null; clearTimeout(askTimer); cmp = null; editItem = null; rQ = ''; self.caches?.delete('pics'); Object.keys(pics).forEach(k => delete pics[k]); refKey = ''; ref = guide = null; refOpen = null; logQ = logFrom = logTo = ''; users = []; visits = []; session = null; localStorage.removeItem('session'); localStorage.removeItem('branches'); setBranches([]); myTitle = {}; plan = {}; done = {}; log = []; gone = []; onway = {}; planWeek = null; assignedAt = 0; dist = []; distWeek = ''; reports = []; reportsN = 0; ideas = []; ideasN = 0; myAddr = {}; myFix = {}; addDay = null; pending = []; aWho = aState = aQ = aFrom = aTo = ''; aTab = 'visits'; draft = []; draftText = ''; day = null; view = 'today'; for (const k in drafts) delete drafts[k]; render() }
 async function signIn() {
   const user = $('#user').value.trim(), pass = $('#pass').value, msg = $('#msg');
   if (!user || !pass) return msg.textContent = 'اكتب اسم الدخول وكلمة المرور';
@@ -371,6 +377,9 @@ async function signIn() {
 
 /* ---------- لوحة الحساب الأساسي ---------- */
 let users = [], visits = [], pending = [], adminMsg = '';
+let mfups = [], mfTab = 'open', fupSeen = load('fupSeen', 0);
+const mfNew = () => mfups.filter(f => f.sentAt && f.sentAt > fupSeen).length;
+const updBadge = () => { const n = reportsN + ideasN + mfNew(); const el = $('[data-v=admin]'); if (el) el.textContent = n ? `الإدارة (${n})` : 'الإدارة' };
 let aTab = 'users', aWho = '', aState = '', aQ = '', aFrom = '', aTo = '';
 const STATES = { office:'🏢 دوام مكتبي', done:'تمت ✅', busy:'الزيارة جارية ⏳', here:'وصل ولم يبدأ 📌', way:'في الطريق 🚗', wait:'لم يتحرك بعد', off:'ملغي' };
 const ADMIN_ERR = { problem:'اكتب المشكلة والحل', pic:'الصورة كبيرة أو غير صالحة',  login:'يجب ألا يقل اسم الدخول عن ٣ أحرف، ودون مسافات', exists:'اسم الدخول مستخدم بالفعل', short:'يجب ألا تقل كلمة المرور عن ٦ أحرف', self:'لا يمكن تنفيذ ذلك على حسابك', forbidden:'هذا الحساب ليس حساب مدير', name:'اكتب اسم الفرع', loc:'الإحداثيات غير صحيحة', main:'هذا هو الحساب الأساسي، ولا يعدّله إلا صاحبه', taken:'لا يمكن استخدام كلمة المرور هذه، اختر غيرها' };
@@ -391,7 +400,10 @@ async function adminCall(body) {
   } catch { adminMsg = 'لا يوجد اتصال بالإنترنت'; if (view === 'admin') render(); return false }
 }
 function adminView() {
-  const tabs = `<div class="chips tabs">${[['users','👥 الحسابات'],['branches', `📍 الفروع${reportsN ? ` (${reportsN})` : ''}`],['ideas', `💡 الاقتراحات${ideasN ? ` (${ideasN})` : ''}`]].map(([k, s]) => `<button class="${k === aTab ? 'on' : ''}" data-atab="${k}">${s}</button>`).join('')}</div>${adminMsg ? `<div class="warn">${adminMsg}</div>` : ''}`;
+  const tabs = `<div class="chips tabs">${[['users','👥 الحسابات'],['branches', `📍 الفروع${reportsN ? ` (${reportsN})` : ''}`],['fup', `📌 المتابعة${mfNew() ? ` (${mfNew()})` : ''}`],['perf','📊 مؤشر الفروع'],['audit','📋 الفحص'],['ideas', `💡 الاقتراحات${ideasN ? ` (${ideasN})` : ''}`]].map(([k, s]) => `<button class="${k === aTab ? 'on' : ''}" data-atab="${k}">${s}</button>`).join('')}</div>${adminMsg ? `<div class="warn">${adminMsg}</div>` : ''}`;
+  if (aTab === 'audit') return tabs + acfgView();
+  if (aTab === 'perf') return tabs + perfView();
+  if (aTab === 'fup') return tabs + mfView();
   if (aTab === 'ideas') return tabs + `<h2>اقتراحات المراقبين (${ideas.length})</h2>
     ${ideas.map(x => `<div class="card"><div style="white-space:pre-wrap">${esc(x.text)}</div><div class="muted">من ${esc(x.by)} — ${x.at ? dateText(x.at) : ''}</div><button class="kill" data-idea="${x.rid}">حذف</button></div>`).join('') || '<div class="card">لا توجد اقتراحات.</div>'}`;
   if (aTab === 'branches') return tabs + `<h2>طلبات المراقبين (${reports.length})</h2>
@@ -447,7 +459,7 @@ function renderAdminList() {
       <div class="muted">${esc(v.who)}${v.a ? ' — ' + dateText(v.a) : ' — اليوم'}${v.go ? ' — انطلق ' + clock(v.go) : ''}</div>
       ${v.a ? `<div class="muted">${esc(times(v))}</div>` : ''}
       ${v.r || v.t ? `<div class="brief">${v.r ? `<span class="stars">${stars(v.r)}</span> ` : ''}${esc(v.t)}</div>` : ''}
-      ${audits.filter(a => a.who === v.who && a.n === v.n && dayKey(a.at) === v.day).map(a => `<button class="go" data-aud="${esc(a.k)}">📋 تقرير الفحص (${a.yes} نعم · ${a.no + a.miss} ملاحظة)</button>`).join('')}
+      ${audits.filter(a => a.who === v.who && a.n === v.n && dayKey(a.at) === v.day).map(a => `<button class="go" data-aud="${esc(a.k)}">📋 تقرير الفحص (${a.yes} نعم · ${a.no + a.miss} ملاحظة)</button><button data-mpdf="${esc(a.k)}">📄 تقرير PDF</button>`).join('')}
       ${v.key ? `<button class="kill" data-vdel="${esc(v.key)}">🗑️ حذف</button>` : ''}</div>`).join('') || '<div class="card">لا توجد زيارات تمت.</div>');
 }
 // التحركات: الوضع الآن لكل مراقب (يتحدث كل نصف دقيقة)
@@ -475,6 +487,7 @@ async function refreshBoss() {
     const j = await api({ action:'admin.visits', token:session.token });
     if (j.ok) { visits = j.visits; pending = j.pending; paintBoss() }
     const au = await api({ action:'admin.audits', token:session.token }); if (au.ok) { audits = au.audits; paintBoss() }
+    const mf = await api({ action:'admin.fups', token:session.token }); if (mf.ok) { mfups = mf.fups; if (view === 'admin' && aTab === 'fup') render(); else updBadge() }
   } catch { const el = $('#liveAt'); if (el) el.textContent = 'لا يوجد اتصال بالإنترنت' }
 }
 setInterval(() => { if (session?.admin && view === 'live' && !document.hidden) refreshBoss() }, 30000);
@@ -976,6 +989,15 @@ const clock = ms => new Date(ms).toLocaleTimeString('ar-EG', { hour:'numeric', m
 const dateText = ms => new Date(ms).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
 const mins = v => v.e && v.s ? Math.max(0, Math.round((v.e - v.s) / 60000)) : null;
 const times = v => STEPS.filter(x => v[x[0]]).map(x => x[1] + ': ' + clock(v[x[0]])).join('  |  ') + (mins(v) != null ? `  (المدة ${mins(v)} دقيقة)` : '');
+async function arrivalOk(key, id, btn) {   // قبل «وصلت»: قارن موقعك بموقع الفرع
+  if (done[key]?.a) return true; const p = point(byId[id]); if (!p) return true; const txt = btn?.textContent;
+  try {
+    if (btn) btn.textContent = '⏳ جارٍ التأكد من موقعك…';
+    const me = await Promise.race([here(false), new Promise((_, no) => setTimeout(no, 7000))]), d = km(me, p);
+    if (d > .5) return confirm(`موقعك الحالي يبعد حوالي ${d < 10 ? d.toFixed(1) : Math.round(d)} كم عن الفرع. هل تريد تسجيل «وصلت» من هنا؟`);
+  } catch {} finally { if (btn) btn.textContent = txt }
+  return true;
+}
 function stamp(key, id, undo) {
   const v = { ...(done[key] || { id }), n: byId[id]?.name };
   if (undo) { const last = STEPS.filter(x => v[x[0]]).at(-1); if (last) delete v[last[0]] }
@@ -1089,6 +1111,7 @@ function card(b, inPlan) {
     <a class="btn go" ${key && !v ? `data-go="${esc(key)}"` : ''} href="${nav(b)}" target="_blank" rel="noopener">📍 ابدأ الطريق</a>
     ${v ? `<div class="times">${esc(times(v))}</div>${reviewForm(v)}` : ''}
     ${inPlan && next ? `<button class="go step" data-step="${esc(key)}" data-id="${b.id}">${next[2]}</button>` : ''}
+    ${inPlan && v?.s && !session?.admin ? `<button class="go" data-arep="${b.id}">📋 ${audit && audit.bid === b.id ? 'تابع التقرير (الفحص)' : 'ابدأ التقرير (الفحص)'}</button>` : ''}
     <div class="row">
       ${b.phone ? `<a class="btn" href="tel:${b.phone}">اتصال</a>` : ''}
       ${b.map ? `<a class="btn" href="${esc(b.map)}" target="_blank" rel="noopener">صفحة الفرع</a>` : ''}
@@ -1123,20 +1146,26 @@ function loadRef(name) {
 function needRef(name, got) {
   if (got || !refKey) return;
   refError = '';
-  loadRef(name).then(x => { if (name === 'ref.bin') ref = x; else guide = x; if (view === 'ref') renderRef(); else if (view === 'audit') render() })
-    .catch(() => { refError = 'تعذّر فتح المرجع. تأكد من الإنترنت ثم أعد المحاولة.'; if (view === 'ref') paintRef(); else if (view === 'audit') render() });
+  loadRef(name).then(x => { if (name === 'ref.bin') ref = x; else guide = x; if (view === 'ref') renderRef(); else if (view === 'audit' || view === 'admin') render() })
+    .catch(() => { refError = 'تعذّر فتح المرجع. تأكد من الإنترنت ثم أعد المحاولة.'; if (view === 'ref') paintRef(); else if (view === 'audit' || view === 'admin') render() });
 }
 // فحص ميداني (تدريب على أوديست): نعم أو لا/غير موجود، والصورة والملاحظة مطلوبتان دائمًا. الصور تبقى على الهاتف
 let auditLive = false, audit = load('audit', null), auditPics = {}, auditQ = '';   // audit = {id, bid, name, at, ans:{q:{v:'y'|'n', note, p}}, sum}
 const TAX = [{ id:'t.0', s:'السجل الضريبي', t:'الفاتورة الضريبية موجودة (صوّرها)' }, { id:'t.1', s:'السجل الضريبي', t:'شهادة التسجيل الضريبي موجودة (صوّرها)' },
   { id:'v.0', s:'الهوية البصرية', t:'الشكل الخارجي للفرع سليم ونظيف (صوّره)' }, { id:'v.1', s:'الهوية البصرية', t:'يافطة الفرع سليمة ومضاءة (صوّرها)' },
   { id:'v.2', s:'الهوية البصرية', t:'المنيو موجود وحديث (صوّره)' }, { id:'v.3', s:'الهوية البصرية', t:'لوحة «إن لم تأخذ فاتورتك فطلبك مجاني» موجودة (صوّرها)' }];
-const auditQs = () => (ref?.checklist || []).flatMap((s, si) => (s.t.startsWith('المصنعات') ? [] : s.i.map((t, ii) => ({ id:si + '.' + ii, s:s.t, t }))).concat(si === 0 ? TAX : []));
-const auditOk = a => !!(a && a.v && a.p && (a.note || '').trim().length >= 2);
+const auditBase = () => (ref?.checklist || []).flatMap((s, si) => (s.t.startsWith('المصنعات') ? [] : s.i.map((t, ii) => ({ id:si + '.' + ii, s:s.t, t }))).concat(si === 0 ? TAX : []));
+let acfg = load('acfg', {}), acfgAt = 0, acfgDraft = null, acfgMsg = '';   // تعديلات المدير: {qty, ed:{id:نص}, del:[ids], add:[{id,s,t}], gd:{id:{w,r}}}
+const auditQs = () => {
+  const del = new Set(acfg.del || []), ed = acfg.ed || {}, gd = { ...(ref?.aguide || {}), ...(acfg.gd || {}) }, out = auditBase().filter(q => !del.has(q.id)).map(q => ed[q.id] ? { ...q, t:ed[q.id] } : q);
+  for (const x of acfg.add || []) { if (del.has(x.id)) continue; let at = -1; out.forEach((q, i) => { if (q.s === x.s) at = i }); out.splice(at < 0 ? out.length : at + 1, 0, { id:x.id, s:x.s, t:ed[x.id] || x.t }) }
+  return out.map(q => gd[q.id] ? { ...q, w:gd[q.id].w, r:gd[q.id].r } : q);
+};
+const auditOk = a => !!(a && a.v && (a.note || '').trim().length >= 2);   // الصور اختيارية
 const auditDb = () => new Promise((ok, no) => { const r = indexedDB.open('audit', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
 async function photoPut(k, blob) { const db = await auditDb(); return new Promise((ok, no) => { const tx = db.transaction('p', 'readwrite'); tx.objectStore('p').put(blob, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error) }) }
 async function photoGet(k) { const db = await auditDb(); return new Promise(ok => { const r = db.transaction('p').objectStore('p').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) }) }
-async function photosWipe(id, keep = []) { try { const db = await auditDb(), tx = db.transaction('p', 'readwrite'), st = tx.objectStore('p'); st.openKeyCursor().onsuccess = e => { const c = e.target.result; if (c) { if (String(c.key).startsWith(id + '|') && !keep.includes(String(c.key))) st.delete(c.key); c.continue() } } } catch {} }
+async function photosWipe(id, keep = []) { try { const db = await auditDb(), tx = db.transaction('p', 'readwrite'), st = tx.objectStore('p'); st.openKeyCursor().onsuccess = e => { const c = e.target.result; if (c) { if (String(c.key).startsWith(id + '|') && !keep.some(k => String(c.key) === k || String(c.key).startsWith(k + '|'))) st.delete(c.key); c.continue() } } } catch {} }
 async function photoShrink(file) {
   const img = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
   c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -1148,8 +1177,9 @@ function auditStats() {
   return { qs, done, yes:qs.filter(q => a[q.id]?.v === 'y').length, no:qs.filter(q => a[q.id]?.v === 'n').length, miss:qs.filter(q => a[q.id]?.v === 'x').length, total:qs.length };
 }
 const APPS = ['هنقرستيشن', 'نينجا', 'مرسول'], isApps = q => q.t.startsWith('تطبيقات التوصيل');
-const QTY = ['جبن', 'شيرة', 'كراميل', 'نسلة', 'خليط الخلية', 'الخبزة الكاملة', 'بسبوسة', 'الكيك', 'كرواسان'];
-const qtyText = () => 'الجرد:\n' + QTY.map((n, i) => `${n}: ${audit.qty?.[i] ?? '—'}`).join('\n') + '\n\nمعرّفات تطبيقات التوصيل:\n' + APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('\n');
+const DEF_QTY = ['جبن', 'شيرة', 'كراميل', 'نسلة', 'خليط الخلية', 'الخبزة الكاملة', 'بسبوسة', 'الكيك', 'كرواسان'], qtyList = () => acfg.qty?.length ? acfg.qty : DEF_QTY;
+if (audit?.qty && Object.keys(audit.qty).some(k => /^\d+$/.test(k))) { const o = {}; Object.entries(audit.qty).forEach(([k, v]) => { if (DEF_QTY[k]) o[DEF_QTY[k]] = v }); audit.qty = o; save('audit', audit) }
+const qtyText = () => 'الجرد:\n' + qtyList().map(n => `${n}: ${audit.qty?.[n] ?? '—'}`).join('\n') + '\n\nمعرّفات تطبيقات التوصيل:\n' + APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('\n');
 const RATE = { clean:['النظافة', ['بشكل عام ممتازة', 'بشكل عام جيدة', 'تحتاج اهتمامًا أكبر']], serv:['الخدمة', ['ممتازة', 'جيدة', 'تحتاج اهتمامًا أكبر']], prod:['جودة المنتج', ['ممتازة', 'جيدة', 'سيئة وتحتاج اهتمامًا أكبر']] };
 function sumBox() {
   return `${Object.entries(RATE).map(([k, [n, o]]) => `<div class="muted">${n}</div><div class="chips">${o.map((s, i) => `<button class="${audit.rate?.[k] === i ? 'on' : ''}" data-arate="${k}:${i}">${i === 0 ? 'ممتازة' : i === 1 ? 'جيدة' : 'تحتاج اهتمامًا'}</button>`).join('')}</div>`).join('')}
@@ -1162,22 +1192,44 @@ function auditText() {
   const lines = bad.filter(q => (audit.ans[q.id].note || '').trim()).map(q => { const n = (audit.ans[q.id].note || '').trim(); return /^يجب/.test(n) ? n : (audit.ans[q.id].v === 'x' ? 'يجب توفير: ' : 'يجب الالتزام بمعالجة: ') + n }).join('\n');
   return (head ? head + '\n\n' : '') + 'الملاحظات التشغيلية:\n' + (lines || (audit.sum ? 'لا توجد ملاحظات، والفرع ملتزم بالمعايير في جميع البنود المفحوصة.' : '(لم تُسجَّل ملاحظات بعد)'));
 }
+const phKey = (qid, slot) => audit.id + '|' + qid + (slot === 'b' ? '' : '|x' + slot.slice(1));
+const phList = qid => { const a = audit?.ans[qid]; return a ? [...(a.p ? [['b', a.pv]] : []), ...Object.entries(a.x || {}).map(([n, v]) => ['b' + n, v])] : [] };
+const auditPhotos = () => { const out = []; for (const q of auditQs()) for (const [slot, pv] of phList(q.id)) out.push({ qid:q.id, slot, pv, key:phKey(q.id, slot), uk:slot === 'b' ? q.id : q.id + '|' + slot }); return out };
+const clearPics = qid => Object.keys(auditPics).filter(k => k.startsWith(qid + '|')).forEach(k => delete auditPics[k]);
+const picsHtml = (qid, del) => { const ph = phList(qid); return ph.length ? `<div class="pgal">${ph.map(([s]) => `<div class="pth"><img class="apic" data-apic="${qid}|${s}" alt="صورة البند — اضغط للتكبير">${del ? `<button type="button" class="pdel" data-adelp="${qid}|${s}" aria-label="حذف الصورة">✕</button><button type="button" class="pedt" data-aedp="${qid}|${s}" aria-label="رسم على الصورة">✏️</button>` : ''}</div>`).join('')}</div>` : '' };
+const guideBox = q => q.w || q.r ? `<div class="gd">${q.w ? `<div class="gw">❌ المخالفة إن كانت الإجابة «لا»: ${esc(q.w)}</div>` : ''}${q.r ? `<div class="gr2">✅ الصحيح: ${esc(q.r)}</div>` : ''}</div>` : '';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const DEF_TPL = ['يجب الالتزام بوضع تاريخ الصلاحية على المنتج للالتزام بنظام FIFO', 'يجب الالتزام بوضع استيكر خليط البيض وهو ٤ ساعات', 'يجب الالتزام بوضع الفاتيلا في الثلاجة لاتباع طريقة الحفظ الصحيحة', 'يجب الالتزام بتوفير المنتجات من براندات معتمدة', 'يجب الالتزام بنظافة الفرع', 'يجب الالتزام بارتداء الزي الكامل'];
+const tplList = q => [...(q.r ? ['يجب الالتزام بـ: ' + q.r] : []), ...(audit?.ans[q.id]?.v === 'x' ? ['يجب توفير: ' + q.t] : []), ...(acfg.tpl?.length ? acfg.tpl : DEF_TPL)];
+const tplChips = (q, a) => a.v === 'n' || a.v === 'x' ? `<div class="tpls">${tplList(q).map((t, i) => `<button type="button" data-atpl="${q.id}:${i}">${esc(t.length > 30 ? t.slice(0, 30) + '…' : t)}</button>`).join('')}</div>` : '';
 function auditCard(q) {
-  const a = audit.ans[q.id] || {}, ok = auditOk(a), miss = [!a.v && 'الإجابة', a.v && !a.p && 'الصورة', a.v && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
-  return `<div class="card ref aq ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${esc(q.s)}</div><b>${esc(q.t)}</b>
+  const a = audit.ans[q.id] || {}, ok = auditOk(a), miss = [!a.v && 'الإجابة', a.v && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
+  return `<div class="card ref aq ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${esc(q.s)}</div>${guideBox(q)}<b>${esc(q.t)}</b>
     <div class="yn"><button class="y ${a.v === 'y' ? 'on' : ''}" data-aans="${q.id}:y">✅ نعم</button><button class="n ${a.v === 'n' ? 'on' : ''}" data-aans="${q.id}:n">❌ لا</button><button class="x ${a.v === 'x' ? 'on' : ''}" data-aans="${q.id}:x">⛔ غير موجود</button></div>
     ${isApps(q) && a.v === 'y' ? `<div class="qgrid">${APPS.map((n, i) => `<label>${n} — المعرّف<input type="text" inputmode="numeric" data-aapp="${i}" value="${esc(audit.apps?.[i] ?? '')}"></label>`).join('')}</div>` : ''}
-    ${a.v ? `<div class="row"><label class="go">📷 ${a.p ? 'صوّر من جديد' : 'صوّر'}<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ ${a.p ? 'استبدلها من الهاتف' : 'من الهاتف'}<input type="file" accept="image/*" data-aphoto="${q.id}" hidden></label></div>
-      <div class="nrow">${a.p ? `<img class="apic" data-apic="${q.id}" alt="صورة البند — اضغط للتكبير">` : ''}<textarea rows="2" data-anote="${q.id}" placeholder="الملاحظة (مطلوبة)، اكتبها كتوجيه: يجب الالتزام بـ…">${esc(a.note || '')}</textarea></div>` : ''}
+    ${a.v ? `<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
+      <div class="muted">الصور اختيارية: أضف أكثر من صورة، احذف بزر ✕ أو ارسم على الصورة بزر ✏️.</div>${picsHtml(q.id, true)}
+      ${tplChips(q, a)}${SR ? `<button type="button" class="go alt" data-avoice="${q.id}">🎤 إملاء الملاحظة بالصوت</button>` : ''}
+      <textarea rows="2" data-anote="${q.id}" placeholder="الملاحظة (مطلوبة)، اكتبها كتوجيه: يجب الالتزام بـ…">${esc(a.note || '')}</textarea>` : ''}
     <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
 }
+async function cfgFetch(force) {
+  if (!API || !session || (!force && Date.now() - acfgAt < 20000)) return; acfgAt = Date.now();
+  try { const j = await api({ action:'audit.cfg', token:session.token }); if (j.ok) { const c = j.cfg || {}; if (JSON.stringify(c) !== JSON.stringify(acfg)) { acfg = c; save('acfg', acfg); if (view === 'audit' && !document.activeElement?.matches?.('textarea,input')) render() } } } catch {}
+}
+setInterval(cfgFetch, 120000);
+const prevCard = () => {   // ملاحظات الفحص السابق لنفس الفرع اللي لسه ما اتعدلتش
+  const l = fups.filter(f => !f.fixedAt && f.aid !== audit.id && (f.bid ? f.bid === audit.bid : f.name === audit.name)).sort((a, b) => a.at - b.at);
+  return l.length ? `<details class="card" open><summary><b>📌 ملاحظات سابقة لم تُعدَّل (${l.length})</b></summary>${l.map(f => `<div class="gd"><div class="muted">${dFull(f.at)}${Date.now() > f.at + 72 * 36e5 ? ' ⚠️ تأخرت عن ٧٢ ساعة' : ''}</div><b>${esc(f.t)}</b><div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div></div>`).join('')}<div class="muted">راجعها في هذه الزيارة وتأكد هل عُدّلت.</div></details>` : '';
+};
 function renderAudit() {
-  const m = $('#main');
+  cfgFetch(); const m = $('#main');
   if (!ref) { needRef('ref.bin', ref); return m.innerHTML = `<div class="card">${esc(refError || (refKey ? 'جارٍ فتح قائمة الفحص…' : 'تظهر قائمة الفحص بعد أول اتصال بالإنترنت.'))}</div>` }
   if (!audit) {
     const q = norm(auditQ), list = B.filter(b => !q || norm(b.name + ' ' + b.address).includes(q) || skel(norm(b.name)).includes(skel(q))).slice(0, 40);
-    return m.innerHTML = `<div class="card"><h3>🔎 فحص ميداني</h3><div class="muted">اختر الفرع ثم أجب عن كل بند: <b>نعم</b> أو <b>لا</b> أو <b>غير موجود</b>، مع صورة وملاحظة لكل بند. الصور تبقى على هاتفك ولا تُرفع. هذه نسخة تدريبية على قائمة الشركة، وتُستبدل بأسئلة أوديست عند توفرها.</div></div>
-      <input id="auQ" placeholder="ابحث باسم الفرع" value="${esc(auditQ)}"><div id="auList">${list.map(b => `<button class="card sec" data-astart="${b.id}">${esc(b.name)}<span class="muted">${esc(b.region)}</span></button>`).join('')}</div>`;
+    return m.innerHTML = `<div class="card"><h3>🔎 فحص ميداني</h3><div class="muted">اختر الفرع ثم أجب عن كل بند: <b>نعم</b> أو <b>لا</b> أو <b>غير موجود</b>، مع ملاحظة لكل بند وصور عند الحاجة. الصور اختيارية وتُحفظ على هاتفك وتُرفع تلقائيًا للسيرفر ليراها المدير. هذه نسخة تدريبية على قائمة الشركة، وتُستبدل بأسئلة أوديست عند توفرها.</div></div>
+      <input id="auQ" placeholder="ابحث باسم الفرع" value="${esc(auditQ)}"><div id="auList">${list.map(b => `<button class="card sec" data-astart="${b.id}">${esc(b.name)}<span class="muted">${esc(b.region)}</span></button>`).join('')}</div>
+      ${apdfs.length ? `<h2>📄 تقاريري الجاهزة (PDF)</h2>${apdfs.map(x => `<div class="card"><b>${esc(x.name)}</b><div class="muted">${dFull(x.at)}</div><div class="row"><button class="go" data-apdfo="${x.aid}">📤 فتح / مشاركة</button><button class="kill" data-apdfdel="${x.aid}">🗑️</button></div></div>`).join('')}` : ''}`;
   }
   const st = auditStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0;
   if (audit.sum) {
@@ -1186,13 +1238,13 @@ function renderAudit() {
       <div class="chips"><button class="on">✅ ${st.yes} نعم</button><button>❌ ${st.no} لا</button><button>⛔ ${st.miss} غير موجود</button></div>
       ${sumBox()}
       </div>
-      ${bad.length ? '<h2>الملاحظات بصورها</h2>' + bad.map(q => `<div class="card ref"><div class="muted">${esc(q.s)}</div><b>${esc(q.t)}</b><div class="nrow"><img class="apic" data-apic="${q.id}" alt="اضغط للتكبير"><div>${esc(audit.ans[q.id].note || '')}</div></div></div>`).join('') : ''}
+      ${bad.length ? '<h2>الملاحظات بصورها</h2>' + bad.map(q => `<div class="card ref"><div class="muted">${esc(q.s)}</div>${guideBox(q)}<b>${esc(q.t)}</b>${picsHtml(q.id)}<div>${esc(audit.ans[q.id].note || '')}</div></div>`).join('') : ''}
       <div class="card"><h3>📦 الجرد</h3><textarea id="aQtyText" rows="10" readonly>${esc(qtyText())}</textarea><button class="go" data-acopy="q">نسخ الجرد</button></div>
       ${fups.some(f => f.aid === audit.id) ? `<div class="card"><b>📌 اتضاف ${fups.filter(f => f.aid === audit.id).length} بند للمتابعة</b><div class="muted">تتابعها مع مشرف الفرع لحد ما يعدّل ويبعتلك صورة «بعد».</div><button class="go" data-agofup="1">فتح المتابعة</button></div>` : ''}
-      <button class="kill" data-anew="1">✔️ إغلاق الفحص (تبقى المتابعة)</button>`;
+      <button class="go" data-apdf="1">📄 تقرير PDF بالصور</button><button class="kill" data-anew="1">✔️ إغلاق الفحص (تبقى المتابعة)</button>`;
   } else {
     m.innerHTML = `<div class="aprog"><div class="card" data-anext="1" role="button" style="cursor:pointer"><b>${esc(audit.name)}</b> <span class="muted">↓ اضغط للانتقال للسؤال التالي</span><div class="muted" id="aCount">تم ${st.done} من ${st.total}</div><div class="muted" id="aCloud">${aCloudText()}</div><div class="bar"><i id="aBar" style="width:${pct}%"></i></div></div></div>
-      <div class="card"><h3>📦 الجرد</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${QTY.map((n, i) => `<label>${n}<input type="number" inputmode="numeric" min="0" data-aqty="${i}" value="${audit.qty?.[i] ?? ''}"></label>`).join('')}</div></div>
+      ${prevCard()}<div class="card"><h3>📦 الجرد</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${qtyList().map(n => `<label>${esc(n)}<input type="number" inputmode="numeric" min="0" data-aqty="${esc(n)}" value="${audit.qty?.[n] ?? ''}"></label>`).join('')}</div></div>
       <details class="card" id="aLive" ${auditLive ? 'open' : ''}><summary><b>📝 الملخص</b> <span class="muted" id="aLiveN">${auditLiveN()}</span></summary><div class="muted">يتحدّث فورًا مع كل ملاحظة تكتبها.</div>${sumBox()}</details>
       ${(() => { let last = ''; return st.qs.map(q => (q.s !== last ? (last = q.s, `<h2>${esc(q.s)}</h2>`) : '') + auditCard(q)).join('') })()}
       <div id="aMiss"></div><button class="go" data-afin="1">إنهاء وعرض الملخص</button><button class="kill" data-anew="1">🗑️ إلغاء هذا الفحص</button>`;
@@ -1201,15 +1253,15 @@ function renderAudit() {
 }
 async function auditPaintPics() {
   for (const el of document.querySelectorAll('img[data-apic]')) {
-    const id = el.dataset.apic;
-    try { if (!auditPics[id]) { const b = await photoGet(audit.id + '|' + id); if (b) auditPics[id] = URL.createObjectURL(b) } if (auditPics[id]) { el.src = auditPics[id]; el.dataset.zoom = auditPics[id] } } catch {}
+    const k = el.dataset.apic, [qid, slot] = k.split('|');
+    try { if (!auditPics[k]) { const b = await photoGet(phKey(qid, slot)); if (b) auditPics[k] = URL.createObjectURL(b) } if (auditPics[k]) { el.src = auditPics[k]; el.dataset.zoom = auditPics[k] } } catch {}
   }
 }
 function auditProgress() { const st = auditStats(); $('#aCount').textContent = `تم ${st.done} من ${st.total}`; $('#aBar').style.width = (st.total ? st.done / st.total * 100 : 0) + '%' }
 function auditRedraw(id) { const y = scrollY; renderAudit(); scrollTo(0, y) }
 document.addEventListener('toggle', e => { if (e.target.id === 'aLive') auditLive = e.target.open }, true);
 document.addEventListener('input', e => {
-  const id = e.target.dataset?.anote; if (id !== undefined && audit) { (audit.ans[id] ||= {}).note = e.target.value; auditSave(); auditProgress(); { const s = $('#aSumText'); if (s && !audit.edited) s.value = auditText(); const n = $('#aLiveN'); if (n) n.textContent = auditLiveN() } const c = e.target.closest('.aq'); if (c) { const ok = auditOk(audit.ans[id]); c.classList.toggle('ok', ok); c.querySelector('.astat').className = 'astat ' + (ok ? 'yes' : ''); c.querySelector('.astat').textContent = ok ? '✓ مكتمل' : 'ناقص: ' + [!audit.ans[id].p && 'الصورة', (audit.ans[id].note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean).join(' + ') } }
+  const id = e.target.dataset?.anote; if (id !== undefined && audit) { (audit.ans[id] ||= {}).note = e.target.value; auditSave(); auditProgress(); { const s = $('#aSumText'); if (s && !audit.edited) s.value = auditText(); const n = $('#aLiveN'); if (n) n.textContent = auditLiveN() } const c = e.target.closest('.aq'); if (c) { const ok = auditOk(audit.ans[id]); c.classList.toggle('ok', ok); c.querySelector('.astat').className = 'astat ' + (ok ? 'yes' : ''); c.querySelector('.astat').textContent = ok ? '✓ مكتمل' : 'ناقص: الملاحظة' } }
   if (e.target.dataset?.aapp !== undefined && audit) { (audit.apps ||= {})[e.target.dataset.aapp] = e.target.value; auditSave() }
   if (e.target.dataset?.aqty !== undefined && audit) { (audit.qty ||= {})[e.target.dataset.aqty] = e.target.value; auditSave() }
   if (e.target.id === 'aSumText') { audit.sumText = e.target.value; audit.edited = true; auditSave() }
@@ -1217,11 +1269,79 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const id = e.target.dataset?.aphoto; if (id === undefined || !audit || !e.target.files[0]) return;
-  try { await photoPut(audit.id + '|' + id, await photoShrink(e.target.files[0])); delete auditPics[id]; (audit.ans[id] ||= {}).p = true; audit.ans[id].pv = Date.now(); { const ff = fups.find(f => f.id === audit.id + '|' + id); if (ff) { ff.upB = false; fupSave() } } auditSave(); auditRedraw(); cloudSoon(300) } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
+  const files = [...e.target.files]; e.target.value = ''; let bad = 0;
+  for (const file of files) {
+    const a = (audit.ans[id] ||= {}), slot = !a.p ? 'b' : [1, 2, 3, 4, 5].map(n => 'b' + n).find(s => !a.x?.[s.slice(1)]);
+    if (!slot) { alert('وصلت للحد الأقصى: ٦ صور للبند الواحد.'); break }
+    try {
+      await photoPut(phKey(id, slot), await photoShrink(file)); const pv = Date.now() + Math.floor(Math.random() * 1000);
+      if (slot === 'b') { a.p = true; a.pv = pv; const ff = fups.find(f => f.id === audit.id + '|' + id); if (ff) { ff.upB = false; ff.noB = false; fupSave() } } else (a.x ||= {})[slot.slice(1)] = pv;
+      audit.rm = (audit.rm || []).filter(r => !(r[0] === id && r[1] === slot)); if (audit.up) delete audit.up[slot === 'b' ? id : id + '|' + slot];
+    } catch { bad++ }
+  }
+  clearPics(id); auditSave(); auditRedraw(); cloudSoon(300); if (bad) alert('تعذّر حفظ بعض الصور، جرّب صورًا أخرى.');
+});
+async function photoRemove(qid, slot) {
+  const a = audit.ans[qid]; if (!a) return; const rm = (audit.rm ||= []), up = (audit.up ||= {}), queue = s => { if (!rm.some(r => r[0] === qid && r[1] === s)) rm.push([qid, s]); delete up[s === 'b' ? qid : qid + '|' + s] };
+  if (slot === 'b') {
+    const ex = Object.keys(a.x || {})[0];
+    if (ex) { const blob = await photoGet(phKey(qid, 'b' + ex)); if (blob) { await photoPut(phKey(qid, 'b'), blob); a.pv = Date.now(); delete a.x[ex]; await photoDel(phKey(qid, 'b' + ex)); queue('b' + ex); delete up[qid] } }
+    else { a.p = false; delete a.pv; await photoDel(phKey(qid, 'b')); queue('b') }
+    const ff = fups.find(f => f.id === audit.id + '|' + qid); if (ff) { ff.noB = !a.p; ff.upB = !a.p; fupSave() }
+  } else { if (a.x) delete a.x[slot.slice(1)]; await photoDel(phKey(qid, slot)); queue(slot) }
+}
+// إملاء بالصوت، جمل جاهزة، ورسم على الصورة
+let rec = null;
+function setNote(qid, text, append) { const ta = document.querySelector(`[data-anote="${qid}"]`); if (!ta) return; ta.value = append && ta.value.trim() ? ta.value.trim() + '\n' + text : text; ta.dispatchEvent(new Event('input', { bubbles:true })) }
+let ped = null;
+async function openPed(qid, slot) {
+  const blob = await photoGet(phKey(qid, slot)); if (!blob) return; const im = await createImageBitmap(blob);
+  const ov = document.createElement('div'); ov.id = 'pedit'; ov.innerHTML = '<div class="pbar"><button data-pec="undo">↩️ تراجع</button><button data-pec="clear">🗑️ مسح</button><button class="go" data-pec="save">✔️ حفظ</button><button data-pec="x">✕</button></div><canvas></canvas>'; document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), k = Math.min(1, 1280 / Math.max(im.width, im.height)), x = cv.getContext('2d'), strokes = []; let cur = null; cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+  const draw = () => { x.drawImage(im, 0, 0, cv.width, cv.height); x.strokeStyle = '#ff1f1f'; x.lineWidth = Math.max(8, cv.width / 70); x.lineCap = x.lineJoin = 'round'; for (const st of cur ? [...strokes, cur] : strokes) { x.beginPath(); st.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); if (st.length === 1) x.lineTo(st[0][0] + .1, st[0][1]); x.stroke() } };
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height] };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); cur = [pt(e)]; draw() }; cv.onpointermove = e => { if (cur) { cur.push(pt(e)); draw() } }; cv.onpointerup = () => { if (cur) { strokes.push(cur); cur = null; draw() } };
+  draw(); ped = { qid, slot, strokes, cv, ov, draw };
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-avoice],[data-atpl],[data-aedp],[data-pec]'); if (!b) return; const d = b.dataset;
+  if (d.avoice) {
+    if (rec) { rec.stop(); return }
+    rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = false; b.textContent = '⏹️ إيقاف الإملاء (اتكلم الآن)';
+    rec.onresult = ev => setNote(d.avoice, [...ev.results].map(r => r[0].transcript).join(' '), true);
+    rec.onend = () => { rec = null; b.textContent = '🎤 إملاء الملاحظة بالصوت' }; rec.onerror = () => { rec = null; b.textContent = '🎤 إملاء الملاحظة بالصوت'; alert('تعذّر الإملاء. تأكد من إذن الميكروفون ومن الإنترنت.') };
+    try { rec.start() } catch { rec = null } return;
+  }
+  if (d.atpl) { const [qid, i] = d.atpl.split(':'), q = auditQs().find(q => q.id === qid); if (q) setNote(qid, tplList(q)[+i], true); return }
+  if (d.aedp) { const [qid, slot] = d.aedp.split('|'); return openPed(qid, slot) }
+  if (d.pec && ped) {
+    if (d.pec === 'undo') { ped.strokes.pop(); ped.draw() } else if (d.pec === 'clear') { ped.strokes.length = 0; ped.draw() }
+    else if (d.pec === 'x') { ped.ov.remove(); ped = null }
+    else if (d.pec === 'save') {
+      const { qid, slot, strokes, cv, ov } = ped; ped = null;
+      if (strokes.length) {
+        const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .85)); await photoPut(phKey(qid, slot), blob); const a = audit.ans[qid], pv = Date.now();
+        if (slot === 'b') { a.pv = pv; const ff = fups.find(f => f.id === audit.id + '|' + qid); if (ff) { ff.upB = false; fupSave() } } else a.x[slot.slice(1)] = pv;
+        if (audit.up) delete audit.up[slot === 'b' ? qid : qid + '|' + slot]; clearPics(qid); auditSave(); auditRedraw(); cloudSoon(300);
+      }
+      ov.remove();
+    }
+  }
+});
+const startAudit = b => { audit = { id:'a' + Date.now(), bid:b.id, name:b.name, at:Date.now(), ans:{}, sum:false }; auditSave(); auditPics = {}; cfgFetch(true) };
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-adelp],[data-arep]')?.dataset; if (!d) return;
+  if (d.adelp) { if (!audit || !confirm('حذف هذه الصورة؟ يمكنك إضافة غيرها بعد ذلك.')) return; const [qid, slot] = d.adelp.split('|'); await photoRemove(qid, slot); clearPics(qid); auditSave(); auditRedraw(); cloudSoon(300); return }
+  if (d.arep) {
+    const b = byId[d.arep]; if (!b) return;
+    if (audit && audit.bid !== b.id && !confirm(`عندك فحص مفتوح لفرع «${audit.name}». هل تريد الانتقال إليه بدل بدء تقرير جديد؟`)) return;
+    if (!audit) startAudit(b);
+    view = 'audit'; render(); return scrollTo(0, 0);
+  }
 });
 document.addEventListener('click', async e => {
   const d = e.target.closest('[data-aans],[data-astart],[data-aedit],[data-afin],[data-anew],[data-acopy],[data-jump],[data-arate],[data-anext]')?.dataset; if (!d) return;
-  if (d.astart) { const b = byId[d.astart]; if (!b) return; audit = { id:'a' + Date.now(), bid:b.id, name:b.name, at:Date.now(), ans:{}, sum:false }; auditSave(); auditPics = {}; renderAudit(); return scrollTo(0, 0) }
+  if (d.astart) { const b = byId[d.astart]; if (!b) return; startAudit(b); renderAudit(); return scrollTo(0, 0) }
   if (d.aans) { const [id, v] = d.aans.split(':'); (audit.ans[id] ||= {}).v = v; auditSave(); return auditRedraw() }
   if (d.arate) { const [k, i] = d.arate.split(':'); (audit.rate ||= {})[k] = +i; if (!audit.edited) audit.sumText = null; auditSave(); const y = scrollY; renderAudit(); return scrollTo(0, y) }
   if (d.aedit) { audit.sum = false; auditSave(); renderAudit(); return scrollTo(0, 0) }
@@ -1230,35 +1350,39 @@ document.addEventListener('click', async e => {
   if (d.afin) {
     const miss = auditStats().qs.filter(q => !auditOk(audit.ans[q.id]));
     if (miss.length) { $('#aMiss').innerHTML = `<div class="card answer no"><b>لا يمكن الإنهاء. ينقص ${miss.length} بند:</b>${miss.slice(0, 12).map(q => `<button class="sec" data-jump="${q.id}">${esc(q.t)}</button>`).join('')}${miss.length > 12 ? '<div class="muted">…وبنود أخرى</div>' : ''}</div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
-    audit.sum = true; auditSave(); fupSync(); renderAudit(); cloudSoon(300); return scrollTo(0, 0);
+    audit.sum = true; auditSave(); fupSync(); renderAudit(); cloudSoon(300); auditPdfSave(); return scrollTo(0, 0);
   }
   if (d.acopy) { const t = $(d.acopy === 'q' ? '#aQtyText' : '#aSumText'); try { await navigator.clipboard.writeText(t.value); e.target.textContent = '✓ تم النسخ' } catch { t.select(); document.execCommand('copy'); e.target.textContent = '✓ تم النسخ' } return }
-  if (d.anew) { if (unsent()) { await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditStats().qs.filter(q => audit.ans[q.id]?.p && audit.up?.[q.id] !== audit.ans[q.id].pv && !keep.includes(audit.id + '|' + q.id)).length; if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; if (lost && !confirm(`⚠️ في ${lost} صورة لسه ما اترفعتش للسيرفر. لو قفلت دلوقتي ممكن تضيع. تقفل برضه؟`)) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
+  if (d.anew) { if (unsent()) { await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv && !(p.slot === 'b' && keep.includes(audit.id + '|' + p.qid))).length; if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; if (lost && !confirm(`⚠️ في ${lost} صورة لسه ما اترفعتش للسيرفر. لو قفلت دلوقتي ممكن تضيع. تقفل برضه؟`)) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
 });
 
 // رفع الفحص والصور للسيرفر عشان تفضل محفوظة ويشوفها المدير
 let aSyncing = false, aTimer = 0, audits = [];
 const aCanSync = () => !!(API && session && !session.admin);
-const aUpText = qid => { const a = audit?.ans[qid]; return !aCanSync() || !a?.p ? '' : audit.up?.[qid] === a.pv ? '☁️ الصورة محفوظة على السيرفر' : '⚠️ الصورة لم تُرفع بعد' };
-const fupCloudText = f => !aCanSync() ? '' : [f.upB ? '☁️ قبل محفوظة' : '⚠️ «قبل» لم تُرفع', f.after ? (f.upA === f.apv ? '☁️ بعد محفوظة' : '⚠️ «بعد» لم تُرفع') : '', f.fixedAt ? (f.pushed === f.fixedAt ? '☁️ التعديل مسجّل' : '⚠️ التعديل لم يُسجَّل') : ''].filter(Boolean).join(' · ');
-function aCloudText() { if (!audit || !aCanSync()) return ''; const ps = auditStats().qs.filter(q => audit.ans[q.id]?.p); return ps.length ? `☁️ حُفظت ${ps.filter(q => audit.up?.[q.id] === audit.ans[q.id].pv).length} من ${ps.length} صورة على السيرفر` : '' }
+const aUpText = qid => { const ps = audit ? auditPhotos().filter(p => p.qid === qid) : []; return !aCanSync() || !ps.length ? '' : ps.every(p => audit.up?.[p.uk] === p.pv) ? (ps.length > 1 ? '☁️ الصور محفوظة على السيرفر' : '☁️ الصورة محفوظة على السيرفر') : '⚠️ بعض الصور لم تُرفع بعد' };
+const fupCloudText = f => !aCanSync() ? '' : [f.noB ? '' : f.upB ? '☁️ قبل محفوظة' : '⚠️ «قبل» لم تُرفع', f.after ? (f.upA === f.apv ? '☁️ بعد محفوظة' : '⚠️ «بعد» لم تُرفع') : '', f.fixedAt ? (f.pushed === f.fixedAt ? '☁️ التعديل مسجّل' : '⚠️ التعديل لم يُسجَّل') : '', f.sent ? (f.pushedSent === f.sent ? '📤 وصل المدير' : '⏳ لم يصل المدير بعد') : ''].filter(Boolean).join(' · ');
+function aCloudText() { if (!audit || !aCanSync()) return ''; const ps = auditPhotos(); return ps.length ? `☁️ حُفظت ${ps.filter(p => audit.up?.[p.uk] === p.pv).length} من ${ps.length} صورة على السيرفر` : '' }
 function auditUpMark(qid) { const e = document.getElementById('up-' + qid); if (e) e.textContent = aUpText(qid); const c = $('#aCloud'); if (c) c.textContent = aCloudText() }
-const unsent = () => !aCanSync() ? 0 : (audit ? auditStats().qs.filter(q => audit.ans[q.id]?.p && audit.up?.[q.id] !== audit.ans[q.id].pv).length : 0) + fups.filter(f => !f.upB || (f.after && f.upA !== f.apv) || (f.fixedAt && f.pushed !== f.fixedAt)).length;
+const unsent = () => !aCanSync() ? 0 : (audit ? auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv).length + (audit.rm?.length || 0) : 0) + fups.filter(f => !f.upB || (f.after && f.upA !== f.apv) || (f.fixedAt && f.pushed !== f.fixedAt) || (f.sent && f.pushedSent !== f.sent)).length;
 function cloudSoon(ms) { clearTimeout(aTimer); aTimer = setTimeout(cloudSync, ms) }
 async function cloudSync() {
   if (aSyncing || !aCanSync()) return; aSyncing = true;
   const put = async (aid, qid, kind, blob) => { const pic = await shrink(blob); if (!pic) return true; return !!(await api({ action:'audit.pic', token:session.token, aid, qid, kind, pic })).ok };
   try {
     if (audit?.dirty) {
-      const items = auditStats().qs.filter(q => audit.ans[q.id]?.v).map(q => ({ qid:q.id, s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', at:audit.at })), st = auditStats();
+      const items = auditStats().qs.filter(q => audit.ans[q.id]?.v).map(q => ({ qid:q.id, s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', at:audit.at, fixedAt:fups.find(f => f.id === audit.id + '|' + q.id)?.fixedAt, sentAt:fups.find(f => f.id === audit.id + '|' + q.id)?.sent })), st = auditStats();
       const j = await api({ action:'audit.save', token:session.token, aid:audit.id, name:audit.name, head:{ bid:audit.bid, name:audit.name, at:audit.at, sum:audit.sumText || auditText(), qty:qtyText(), apps:APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('، '), yes:st.yes, no:st.no, miss:st.miss }, items });
       if (j.ok) audit.dirty = false; save('audit', audit);
     }
-    if (audit) { const up = (audit.up ||= {}); for (const q of auditStats().qs) { const a = audit.ans[q.id]; if (!a?.p || up[q.id] === a.pv) continue; const b = await photoGet(audit.id + '|' + q.id); if (!b) continue; if (await put(audit.id, q.id, 'b', b)) { up[q.id] = a.pv; const f = fups.find(f => f.id === audit.id + '|' + q.id); if (f) f.upB = true; save('audit', audit); fupSave(); auditUpMark(q.id) } } }
+    if (audit) {
+      const up = (audit.up ||= {});
+      for (const [qid, slot] of (audit.rm || []).slice()) { if ((await api({ action:'audit.pic', token:session.token, aid:audit.id, qid, kind:slot, pic:'' })).ok) { audit.rm = audit.rm.filter(r => !(r[0] === qid && r[1] === slot)); save('audit', audit) } }
+      for (const p of auditPhotos()) { if (up[p.uk] === p.pv) continue; const b = await photoGet(p.key); if (!b) continue; if (await put(audit.id, p.qid, p.slot, b)) { up[p.uk] = p.pv; if (p.slot === 'b') { const f = fups.find(f => f.id === audit.id + '|' + p.qid); if (f) f.upB = true; fupSave() } save('audit', audit); auditUpMark(p.qid) } }
+    }
     for (const f of fups) {
       if (!f.upB && f.aid !== audit?.id) { const b = await photoGet(f.id); if (b && await put(f.aid, f.qid, 'b', b)) { f.upB = true; fupSave() } }
       if (f.after && f.upA !== f.apv) { const b = await photoGet(f.id + '|after'); if (b && await put(f.aid, f.qid, 'a', b)) { f.upA = f.apv; fupSave() } }
-      if (f.fixedAt && f.pushed !== f.fixedAt && (await api({ action:'audit.save', token:session.token, aid:f.aid, name:f.name, items:[{ qid:f.qid, s:f.s, t:f.t, v:f.v, note:f.note, at:f.at, fixedAt:f.fixedAt }] })).ok) { f.pushed = f.fixedAt; fupSave() }
+      if (f.fixedAt && (f.pushed !== f.fixedAt || (f.sent && f.pushedSent !== f.sent)) && (await api({ action:'audit.save', token:session.token, aid:f.aid, name:f.name, items:[{ qid:f.qid, s:f.s, t:f.t, v:f.v, note:f.note, at:f.at, fixedAt:f.fixedAt, sentAt:f.sent }] })).ok) { f.pushed = f.fixedAt; f.pushedSent = f.sent; fupSave() }
     }
   } catch {} finally {
     aSyncing = false; const c = $('#aCloud'); if (c) c.textContent = aCloudText();
@@ -1268,6 +1392,75 @@ async function cloudSync() {
 }
 setInterval(cloudSync, 30000); addEventListener('online', cloudSync);
 
+// تقرير PDF: صفحات تُرسم على canvas (العربية سليمة) وتُجمَّع في ملف PDF
+function pdfBlob(jpegs, W, H) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const add = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length };
+  const n = jpegs.length, total = 3 + 3 * n; add('%PDF-1.4\n');
+  const obj = (id, fn) => { offs[id] = len; add(`${id} 0 obj\n`); fn(); add('\nendobj\n') };
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add(`<< /Type /Pages /Kids [${jpegs.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] /Count ${n} >>`));
+  jpegs.forEach((j, i) => { const q = 3 + 3 * i, c = `q 595 0 0 842 0 0 cm /Im${i} Do Q`;
+    obj(q, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${q + 1} 0 R >> >> /Contents ${q + 2} 0 R >>`));
+    obj(q + 1, () => { add(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); add(j); add('\nendstream') });
+    obj(q + 2, () => add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)) });
+  const xr = len; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let id = 1; id < total; id++) add(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
+  add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts, { type:'application/pdf' });
+}
+// rep = {title, sub, counts, sum, qty, items:[{s,t,v:'y'|'n'|'x', note, tag, pics:[async()=>Blob|dataURL]}]}
+async function reportPdf(rep, onStep) {
+  const W = 1240, H = 1754, M = 70, pages = []; let cv, x, y;
+  const np = () => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; y = M; pages.push(cv) };
+  const need = h => { if (y + h > H - M) np() };
+  const line = (txt, font, color, lh) => { need(lh); x.font = font; x.fillStyle = color; x.fillText(txt, W - M, y + lh * .78); y += lh };
+  const wrap = (txt, font, color, lh) => { for (const para of String(txt).split('\n')) { let l = ''; x.font = font; for (const w of para.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > W - 2 * M && l) { line(l, font, color, lh); x.font = font; l = w } else l = t } line(l, font, color, lh) } };
+  np(); line('خلية خالد — تقرير الفحص الميداني', 'bold 50px sans-serif', '#10304f', 70); line(rep.title, 'bold 44px sans-serif', '#1e4a8c', 62); line(rep.sub, '30px sans-serif', '#555', 46); line(rep.counts, 'bold 32px sans-serif', '#14663a', 52);
+  y += 10; line('الملخص', 'bold 36px sans-serif', '#10304f', 56); wrap(rep.sum, '30px sans-serif', '#222', 46);
+  y += 10; line('الجرد', 'bold 36px sans-serif', '#10304f', 56); wrap(rep.qty, '30px sans-serif', '#222', 46);
+  const bad = rep.items.filter(i => i.v !== 'y'), ok = rep.items.filter(i => i.v === 'y'), th = 270, tw = 360;
+  for (const [ttl, list] of [['الملاحظات (' + bad.length + ')', bad], ['البنود المطابقة (' + ok.length + ')', ok]]) {
+    if (!list.length) continue; np(); line(ttl, 'bold 40px sans-serif', '#10304f', 62); y += 6;
+    for (const i of list) {
+      onStep?.(i.t); need(150); line(i.s, '26px sans-serif', '#777', 38); wrap((i.v === 'x' ? '⛔ غير موجود — ' : i.v === 'n' ? '❌ لا — ' : '✅ نعم — ') + i.t, 'bold 31px sans-serif', i.v === 'y' ? '#14663a' : '#b42318', 46);
+      if (i.note) wrap(i.note, '29px sans-serif', '#222', 44); if (i.tag) line(i.tag, 'bold 27px sans-serif', '#b54708', 42);
+      const imgs = []; for (const g of i.pics || []) { try { const b = await g(); if (b) imgs.push(await createImageBitmap(typeof b === 'string' ? await (await fetch(b)).blob() : b)) } catch {} }
+      for (let r = 0; r < imgs.length; r += 3) { need(th + 20); imgs.slice(r, r + 3).forEach((im, c) => { const left = W - M - tw - c * (tw + 20), k = Math.max(tw / im.width, th / im.height); x.save(); x.beginPath(); x.rect(left, y, tw, th); x.clip(); x.drawImage(im, left + (tw - im.width * k) / 2, y + (th - im.height * k) / 2, im.width * k, im.height * k); x.restore() }); y += th + 16 }
+      y += 14; need(2); x.fillStyle = '#e3e7ee'; x.fillRect(M, y, W - 2 * M, 2); y += 16;
+    }
+  }
+  const jp = []; for (const c of pages) jp.push(new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))).arrayBuffer()));
+  return pdfBlob(jp, W, H);
+}
+async function sharePdf(blob, name) {
+  const file = new File([blob], name, { type:'application/pdf' });
+  if (navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file] }); return } catch (e) { if (e.name === 'AbortError') return } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+let apdfs = load('apdfs', []);   // تقارير PDF الجاهزة على هذا الهاتف
+async function auditPdfBuild(onStep) {
+  const st = auditStats(), items = st.qs.filter(q => audit.ans[q.id]?.v).map(q => ({ s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', pics:phList(q.id).map(([sl]) => () => photoGet(phKey(q.id, sl))) })).sort((a, b) => (a.v === 'y') - (b.v === 'y'));
+  return reportPdf({ title:audit.name, sub:`${session?.name || ''} — ${dFull(audit.at)}`, counts:`${st.yes} نعم · ${st.no} لا · ${st.miss} غير موجود`, sum:audit.sumText || auditText(), qty:qtyText(), items }, onStep);
+}
+async function auditPdfSave() {   // يُنشأ تلقائيًا عند إنهاء الفحص ويبقى على الهاتف
+  try {
+    const blob = await auditPdfBuild(); await photoPut('pdf|' + audit.id, blob);
+    apdfs = [{ aid:audit.id, name:audit.name, at:audit.at }, ...apdfs.filter(x => x.aid !== audit.id)]; apdfs.slice(30).forEach(x => photoDel('pdf|' + x.aid)); apdfs = apdfs.slice(0, 30); save('apdfs', apdfs);
+    const b = document.querySelector('[data-apdf]'); if (b && !b.disabled) b.textContent = '📄 تقرير PDF (جاهز)'; return blob
+  } catch { return null }
+}
+async function auditPdfLocal(btn) {
+  const txt = btn.textContent; btn.disabled = true;
+  try {
+    let blob = await photoGet('pdf|' + audit.id); if (!blob) { btn.textContent = '⏳ جارٍ إنشاء الملف…'; blob = await auditPdfSave() }
+    if (!blob) throw 0; await sharePdf(blob, `تقرير-${audit.name}-${new Date(audit.at).toISOString().slice(0, 10)}.pdf`);
+  } catch { alert('تعذّر إنشاء ملف PDF.') } finally { btn.disabled = false; btn.textContent = txt }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-apdfo],[data-apdfdel]'); if (!b) return;
+  if (b.dataset.apdfdel) { if (!confirm('حذف ملف PDF هذا من الهاتف؟')) return; photoDel('pdf|' + b.dataset.apdfdel); apdfs = apdfs.filter(x => x.aid !== b.dataset.apdfdel); save('apdfs', apdfs); return renderAudit() }
+  const x = apdfs.find(x => x.aid === b.dataset.apdfo), blob = await photoGet('pdf|' + b.dataset.apdfo); if (!blob) return alert('الملف غير موجود على هذا الهاتف.');
+  sharePdf(blob, `تقرير-${x?.name || ''}-${x ? new Date(x.at).toISOString().slice(0, 10) : ''}.pdf`);
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-apdf]')) auditPdfLocal(e.target.closest('[data-apdf]')) });
 // تقرير الفحص عند المدير: الملخص وكل بند بصورته، وصور قبل وبعد التعديل
 let audOpen = '';
 async function audPics(k, list, box) {
@@ -1282,18 +1475,33 @@ async function openAudit(k) {
   v.innerHTML = '<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card">جارٍ فتح التقرير…</div></div>';
   let j; try { j = await api({ action:'admin.audit', token:session.token, k }) } catch { return v.querySelector('.card').textContent = 'لا يوجد اتصال بالإنترنت' }
   if (!j.ok) return v.querySelector('.card').textContent = 'تعذّر فتح التقرير';
-  const h = j.head, has = (q, kind) => j.pics.includes(q + '|' + kind), bad = j.items.filter(i => i.v !== 'نعم'), ok = j.items.filter(i => i.v === 'نعم');
+  let prev = null, pj = null; { const cur = audits.find(a => a.k === k); if (cur) prev = audits.filter(a => a.bid === cur.bid && a.at < cur.at).sort((a, b) => b.at - a.at)[0] }
+  if (prev) { try { const r = await api({ action:'admin.audit', token:session.token, k:prev.k }); if (r.ok) pj = r } catch {} }
+  const pbad = new Set((pj?.items || []).filter(i => i.v !== 'نعم').map(i => i.qid)), pok = new Set((pj?.items || []).filter(i => i.v === 'نعم').map(i => i.qid));
+  const h = j.head, has = (q, kind) => j.pics.includes(q + '|' + kind), bk = q => ['b', 'b1', 'b2', 'b3', 'b4', 'b5'].filter(k => has(q, k)), bad = j.items.filter(i => i.v !== 'نعم'), ok = j.items.filter(i => i.v === 'نعم');
   const pic = (q, kind, lab) => has(q, kind) ? `<figure><img class="apic" data-aq="${q}|${kind}" alt="${lab}"><figcaption>${lab}</figcaption></figure>` : '';
-  const item = i => `<div class="card ref aq ${i.fixedAt ? 'ok' : ''}"><div class="muted">${esc(i.s)}</div><b>${esc(i.t)}</b><div>${i.v === 'غير موجود' ? '⛔ غير موجود: ' : i.v === 'لا' ? '❌ ' : ''}${esc(i.note)}</div><div class="fpair">${pic(i.qid, 'b', i.v === 'نعم' ? 'الصورة' : 'قبل')}${pic(i.qid, 'a', 'بعد')}</div>${i.fixedAt ? `<div class="astat yes">✅ عُدّلت بتاريخ ${dFull(i.fixedAt)}</div>` : i.v !== 'نعم' ? '<div class="astat">⏳ لم تُعدَّل بعد</div>' : ''}</div>`;
-  v.innerHTML = `<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📋 ${esc(h.n)}</h3><div class="muted">${esc(h.who)} · ${dFull(h.at)}</div><div class="chips"><button class="on">✅ ${h.yes} نعم</button><button>❌ ${h.no} لا</button><button>⛔ ${h.miss} غير موجود</button></div></div>
+  const late = i => i.v !== 'نعم' && !i.fixedAt && Date.now() > h.at + 72 * 36e5, rpt = i => i.v !== 'نعم' && pbad.has(i.qid);
+  const item = i => `<div class="card ref aq ${i.fixedAt ? 'ok' : ''}"><div class="muted">${esc(i.s)}</div><b>${esc(i.t)}</b>${rpt(i) ? `<div class="astat" style="color:#b54708">🔁 تكررت من الفحص السابق (${dFull(prev.at)})</div>` : ''}<div>${i.v === 'غير موجود' ? '⛔ غير موجود: ' : i.v === 'لا' ? '❌ ' : ''}${esc(i.note)}</div><div class="fpair">${bk(i.qid).map((k, n) => pic(i.qid, k, (i.v === 'نعم' ? 'الصورة' : 'قبل') + (n ? ' ' + (n + 1) : ''))).join('')}${pic(i.qid, 'a', 'بعد')}</div>${i.fixedAt ? `<div class="astat yes">✅ عُدّلت بتاريخ ${dFull(i.fixedAt)}</div>` : late(i) ? '<div class="astat" style="color:#b42318">⚠️ تأخر عن مهلة ٧٢ ساعة ولم يُعدَّل</div>' : i.v !== 'نعم' ? '<div class="astat">⏳ لم تُعدَّل بعد</div>' : ''}</div>`;
+  const rate = x => { const t = x.yes + x.no + x.miss; return t ? Math.round(x.yes / t * 100) : 0 }, cmp = !pj ? '' : (() => { const rp = bad.filter(rpt).length, fixedNow = [...pbad].filter(q => ok.some(i => i.qid === q)).length, fresh = bad.filter(i => !pbad.has(i.qid) && !pok.has(i.qid) ? false : !pbad.has(i.qid)).length, d = rate(h) - rate(pj.head);
+    return `<div class="card"><h3>🔁 مقارنة بالفحص السابق (${dFull(prev.at)})</h3><div>نسبة المطابقة: ${rate(pj.head)}٪ ← ${rate(h)}٪ ${d > 0 ? '📈 تحسّن +' + d : d < 0 ? '📉 تراجع ' + d : '➖ ثابتة'}</div><div class="muted">تكررت ${rp} ملاحظة · صُحّحت ${fixedNow} · ملاحظات جديدة ${fresh}</div></div>` })();
+  v.innerHTML = `<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📋 ${esc(h.n)}</h3><div class="muted">${esc(h.who)} · ${dFull(h.at)}</div><div class="chips"><button class="on">✅ ${h.yes} نعم</button><button>❌ ${h.no} لا</button><button>⛔ ${h.miss} غير موجود</button></div><button class="go" data-mpdf="${esc(k)}">📄 تقرير PDF بالصور</button></div>${cmp}
     <div class="card"><h3>📝 الملخص</h3><div style="white-space:pre-wrap">${esc(h.sum)}</div></div>
     <div class="card"><h3>📦 الجرد</h3><div style="white-space:pre-wrap">${esc(h.qty)}${h.apps ? '\n\nتطبيقات التوصيل: ' + esc(h.apps) : ''}</div></div>
     <h2>الملاحظات (${bad.length})</h2>${bad.map(item).join('') || '<div class="card">لا توجد ملاحظات.</div>'}
     <details id="audOk"><summary><b>البنود المطابقة (${ok.length})</b></summary>${ok.map(item).join('')}</details></div>`;
   const box = v.querySelector('.aud');
-  await audPics(k, bad.flatMap(i => [[i.qid, 'b'], [i.qid, 'a']]), box);
-  document.getElementById('audOk').addEventListener('toggle', e => { if (e.target.open) audPics(k, ok.map(i => [i.qid, 'b']), box) }, { once:true });
+  await audPics(k, bad.flatMap(i => [...bk(i.qid), 'a'].map(k => [i.qid, k])), box);
+  document.getElementById('audOk').addEventListener('toggle', e => { if (e.target.open) audPics(k, ok.flatMap(i => bk(i.qid).map(k2 => [i.qid, k2])), box) }, { once:true });
 }
+document.addEventListener('click', async e => {
+  const mb = e.target.closest('[data-mpdf]'); if (!mb) return; const k = mb.dataset.mpdf, txt = mb.textContent; mb.disabled = true;
+  try {
+    const j = await api({ action:'admin.audit', token:session.token, k }), h = j.head, bks = ['b', 'b1', 'b2', 'b3', 'b4', 'b5'];
+    const items = j.items.map(i => ({ s:i.s, t:i.t, v:i.v === 'نعم' ? 'y' : i.v === 'لا' ? 'n' : 'x', note:i.note, tag:i.fixedAt ? '✅ عُدّلت بتاريخ ' + dFull(i.fixedAt) : '', pics:[...bks, 'a'].filter(kd => j.pics.includes(i.qid + '|' + kd)).map(kd => async () => (await api({ action:'admin.apic', token:session.token, k, qid:i.qid, kind:kd })).pic) })).sort((a, b) => (a.v === 'y') - (b.v === 'y'));
+    const blob = await reportPdf({ title:h.n, sub:`${h.who} — ${dFull(h.at)}`, counts:`${h.yes} نعم · ${h.no} لا · ${h.miss} غير موجود`, sum:h.sum, qty:h.qty + (h.apps ? '\n\nتطبيقات التوصيل: ' + h.apps : ''), items }, t => { mb.textContent = '⏳ ' + t.slice(0, 24) });
+    await sharePdf(blob, `تقرير-${h.n}-${new Date(h.at).toISOString().slice(0, 10)}.pdf`);
+  } catch { alert('تعذّر إنشاء ملف PDF.') } finally { mb.disabled = false; mb.textContent = txt }
+});
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-aud],[data-audclose]')?.dataset; if (!d) return;
   if (d.audclose) { document.getElementById('audView')?.remove(); return }
@@ -1305,12 +1513,14 @@ const fupSave = () => save('fups', fups);
 const dFull = ms => new Date(ms).toLocaleDateString('ar-EG', { day:'numeric', month:'long', year:'numeric' });
 async function photoDel(k) { try { const db = await auditDb(); db.transaction('p', 'readwrite').objectStore('p').delete(k) } catch {} }
 async function photosWipeAll() { try { const db = await auditDb(); db.transaction('p', 'readwrite').objectStore('p').clear() } catch {} }
+const lateN = () => fups.filter(f => !f.fixedAt && Date.now() > f.at + 72 * 36e5).length;
+const lateBanner = () => { const n = lateN(); return n ? `<div class="warn" data-v="fup" role="button" style="cursor:pointer">⚠️ ${n} بند تأخر عن مهلة ٧٢ ساعة ولم يُعدَّل. اضغط لفتح المتابعة.</div>` : '' };
 function fupSync() {
   const bad = auditStats().qs.filter(q => ['n', 'x'].includes(audit.ans[q.id]?.v));
   fups = fups.filter(f => f.aid !== audit.id || f.fixedAt || bad.some(q => q.id === f.qid));
   bad.forEach(q => {
     const a = audit.ans[q.id], f = fups.find(f => f.aid === audit.id && f.qid === q.id);
-    if (f) { if (!f.fixedAt) { f.v = a.v; f.note = a.note } } else fups.push({ id:audit.id + '|' + q.id, aid:audit.id, qid:q.id, name:audit.name, s:q.s, t:q.t, v:a.v, note:a.note, at:audit.at, fixedAt:null, after:false, upB:audit.up?.[q.id] === a.pv });
+    if (f) { if (!f.fixedAt) { f.v = a.v; f.note = a.note } } else fups.push({ id:audit.id + '|' + q.id, aid:audit.id, bid:audit.bid, qid:q.id, name:audit.name, s:q.s, t:q.t, v:a.v, note:a.note, at:audit.at, fixedAt:null, after:false, upB:!a.p || audit.up?.[q.id] === a.pv, noB:!a.p });
   });
   fupSave();
 }
@@ -1319,18 +1529,27 @@ function fupCard(f) {
   const clock = f.fixedAt ? `✅ عُدّلت الملاحظة بتاريخ ${dFull(f.fixedAt)}` : left > 0 ? `⏳ متبقي ${h} ساعة من مهلة ٧٢ ساعة` : `⚠️ تأخر ${h} ساعة عن المهلة`;
   const after = f.after ? `<img class="apic" data-fpic="${f.id}|after" alt="بعد">` : '<div class="apic empty">لا توجد صورة بعد</div>';
   const acts = f.fixedAt
-    ? `<div class="row"><button class="go" data-fexport="${f.id}">📤 صورة قبل وبعد</button><button class="kill" data-fdel="${f.id}">🗑️ حذف</button></div>`
+    ? `${f.sent ? `<div class="astat yes">📤 أُرسل للمدير بتاريخ ${dFull(f.sent)}</div>` : `<button class="go" data-fsend="${f.id}">📨 إرسال للمدير: تم التعديل</button><div class="muted">يصل المدير إشعار بأن الملاحظة عُدّلت مع صورتي قبل وبعد.</div>`}<div class="row"><button class="go alt" data-fexport="${f.id}">📤 صورة قبل وبعد</button><button class="kill" data-fdel="${f.id}">🗑️ حذف</button></div>`
     : `<div class="row"><label class="go">📷 ${f.after ? 'صوّر من جديد' : 'صورة بعد التعديل'}<input type="file" accept="image/*" capture="environment" data-fphoto="${f.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" data-fphoto="${f.id}" hidden></label></div>` +
       (f.after ? `<button class="go" data-ffix="${f.id}">✅ تم التعديل</button>` : '<div class="muted">أضف صورة «بعد» ليظهر زر «تم التعديل».</div>');
   return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · فُحص ${dFull(f.at)}</div><b>${esc(f.t)}</b><div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div>
-    <div class="fpair"><figure><img class="apic" data-fpic="${f.id}" alt="قبل"><figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
+    <div class="fpair"><figure>${f.noB ? '<div class="apic empty">لا توجد صورة قبل</div>' : `<img class="apic" data-fpic="${f.id}" alt="قبل">`}<figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
     <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div><div class="muted" data-fcloud="${f.id}">${fupCloudText(f)}</div>${acts}</div>`;
 }
+async function fupWa(name) {
+  const l = fups.filter(f => !f.fixedAt && f.name === name).sort((a, b) => a.at - b.at); if (!l.length) return;
+  const dl = new Date(l[0].at + 72 * 36e5).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+  const txt = `السلام عليكم ورحمة الله\nملاحظات فحص فرع ${name} (${dFull(l[0].at)}):\n` + l.map((f, i) => `${i + 1}) ${f.t}${f.v === 'x' ? ' — غير موجود' : ''}${f.note ? ': ' + f.note : ''}`).join('\n') + `\n\nنرجو المعالجة خلال ٧٢ ساعة (حتى ${dl}) وإرسال صورة بعد التعديل لكل ملاحظة.`;
+  const files = []; for (const f of l.slice(0, 5)) { const b = !f.noB && await photoGet(f.id); if (b) files.push(new File([b], `ملاحظة-${files.length + 1}.jpg`, { type:'image/jpeg' })) }
+  if (files.length && navigator.canShare?.({ files })) { try { await navigator.share({ text:txt, files }); return } catch (e) { if (e.name === 'AbortError') return } }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-fwa]'); if (b) fupWa(b.dataset.fwa) });
 function renderFup() {
   const open = fups.filter(f => !f.fixedAt), done = fups.filter(f => f.fixedAt), list = fupTab === 'open' ? open : done, by = {};
   list.sort((a, b) => a.at - b.at).forEach(f => (by[f.name] ||= []).push(f));
   $('#main').innerHTML = `<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
-    (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
+    (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>${fupTab === 'open' ? `<button class="go" data-fwa="${esc(n)}">📲 إرسال الملاحظات لمشرف الفرع (واتساب)</button>` : ''}` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
   fupPaint();
 }
 async function fupPaint() {
@@ -1341,8 +1560,8 @@ async function fupPaint() {
 }
 async function fupExport(f) {
   const [b1, b2] = await Promise.all([photoGet(f.id), photoGet(f.id + '|after')]);
-  if (!b1 || !b2) return alert('إحدى الصورتين غير موجودة على هذا الهاتف.');
-  const [i1, i2] = await Promise.all([createImageBitmap(b1), createImageBitmap(b2)]);
+  if (!b2) return alert('صورة «بعد» غير موجودة على هذا الهاتف.');
+  const [i1, i2] = await Promise.all([b1 ? createImageBitmap(b1) : null, createImageBitmap(b2)]);
   const W = 1600, pad = 40, pw = (W - pad * 3) / 2, ph = 620, c = document.createElement('canvas'), x = c.getContext('2d');
   c.width = W; c.height = 1800; x.fillStyle = '#fff'; x.fillRect(0, 0, W, 1800); x.direction = 'rtl'; x.textAlign = 'right';
   const wrap = (txt, y, lh, font, color) => { x.font = font; x.fillStyle = color; let line = ''; for (const w of String(txt).split(' ')) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > W - 2 * pad && line) { x.fillText(line, W - pad, y); y += lh; line = w } else line = t } x.fillText(line, W - pad, y); return y + lh };
@@ -1350,8 +1569,9 @@ async function fupExport(f) {
   y = wrap(f.s + ' — ' + f.t, y, 46, '600 34px sans-serif', '#222');
   y = wrap((f.v === 'x' ? 'غير موجود: ' : '') + (f.note || ''), y + 4, 44, '32px sans-serif', '#b42318');
   const top = y + 16, draw = (img, left, label, date, col) => {
-    const k = Math.max(pw / img.width, ph / img.height); x.save(); x.beginPath(); x.rect(left, top, pw, ph); x.clip();
-    x.drawImage(img, left + (pw - img.width * k) / 2, top + (ph - img.height * k) / 2, img.width * k, img.height * k); x.restore();
+    if (!img) { x.fillStyle = '#e3e7ee'; x.fillRect(left, top, pw, ph); x.fillStyle = '#667'; x.font = '30px sans-serif'; x.textAlign = 'center'; x.fillText('لا توجد صورة', left + pw / 2, top + ph / 2); x.textAlign = 'right' }
+    else { const k = Math.max(pw / img.width, ph / img.height); x.save(); x.beginPath(); x.rect(left, top, pw, ph); x.clip();
+    x.drawImage(img, left + (pw - img.width * k) / 2, top + (ph - img.height * k) / 2, img.width * k, img.height * k); x.restore() }
     x.fillStyle = col; x.fillRect(left, top + ph, pw, 60); x.fillStyle = '#fff'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText(label + ' — ' + date, left + pw / 2, top + ph + 41); x.textAlign = 'right';
   };
   draw(i1, W - pad - pw, 'قبل', dFull(f.at), '#b42318'); draw(i2, pad, 'بعد', dFull(f.fixedAt), '#14663a');
@@ -1366,11 +1586,12 @@ document.addEventListener('change', async e => {
   try { await photoPut(id + '|after', await photoShrink(e.target.files[0])); delete fupPics[id + '|after']; f.after = true; f.apv = Date.now(); fupSave(); renderFup(); cloudSoon(300) } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
 });
 document.addEventListener('click', async e => {
-  const d = e.target.closest('[data-ftab],[data-ffix],[data-fdel],[data-fexport],[data-agofup]')?.dataset; if (!d) return;
-  const y = scrollY, f = fups.find(f => f.id === (d.ffix || d.fdel || d.fexport));
+  const d = e.target.closest('[data-ftab],[data-ffix],[data-fdel],[data-fexport],[data-agofup],[data-fsend]')?.dataset; if (!d) return;
+  const y = scrollY, f = fups.find(f => f.id === (d.ffix || d.fdel || d.fexport || d.fsend));
   if (d.agofup) { view = 'fup'; render(); return scrollTo(0, 0) }
   if (d.ftab) { fupTab = d.ftab; renderFup(); return scrollTo(0, 0) }
   if (!f) return;
+  if (d.fsend) { f.sent = Date.now(); fupSave(); render(); scrollTo(0, y); cloudSoon(300); return }
   if (d.ffix) { f.fixedAt = Date.now(); fupSave(); render(); scrollTo(0, y); cloudSoon(300) }
   else if (d.fexport) { e.target.disabled = true; try { await fupExport(f) } finally { e.target.disabled = false } }
   else if (d.fdel) { if (!confirm('سيُحذف هذا البند وصورتاه من هاتفك نهائيًا. متابعة؟')) return; photoDel(f.id); photoDel(f.id + '|after'); fups = fups.filter(x => x !== f); fupSave(); render(); scrollTo(0, y) }
@@ -1767,12 +1988,12 @@ function render() {
   const m = $('#main'), locked = API && !session, boss = !!session?.admin;
   if (boss && view === 'today') view = 'live';
   if (!boss && view === 'live') view = 'today';
-  $('[data-v=today]').hidden = boss; $('[data-v=audit]').hidden = boss; $('[data-v=fup]').hidden = boss; { const n = fups.filter(f => !f.fixedAt).length; $('[data-v=fup]').textContent = n ? `المتابعة (${n})` : 'المتابعة' } $('[data-v=live]').hidden = !boss;
+  $('[data-v=today]').hidden = boss; $('[data-v=audit]').hidden = boss; $('[data-v=fup]').hidden = boss; { const n = fups.filter(f => !f.fixedAt).length, late = lateN(); $('[data-v=fup]').textContent = n ? `المتابعة (${n})${late ? ' ⚠️' : ''}` : 'المتابعة'; $('[data-v=fup]').style.color = late ? '#b42318' : '' } $('[data-v=live]').hidden = !boss;
   $('[data-v=add]').textContent = boss ? 'توزيع الجدول' : 'إضافة الجدول';
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === view));
   $('nav').style.display = locked ? 'none' : '';
   $('[data-v=admin]').hidden = !session?.admin;
-  $('[data-v=admin]').textContent = reportsN + ideasN ? `الإدارة (${reportsN + ideasN})` : 'الإدارة';
+  updBadge();
   $('#who').innerHTML = API && session ? `<span>أهلًا ${esc(session.name)}</span><span class="row2"><button id="out">خروج</button>${session.admin ? '<button id="myPass">تغيير كلمة المرور</button>' : ''}</span>` : '';
   document.body.classList.toggle('out', !!locked);
   if (locked) {
@@ -1786,7 +2007,7 @@ function render() {
     if (!used.length) { m.innerHTML = '<div class="card">لا يوجد جدول بعد. انتقل إلى <b>إضافة الجدول</b> والصق جدولك.</div><button class="go" id="addOffice">🏢 إضافة دوام مكتبي لهذا اليوم</button>'; return }
     const days = [...new Set([...used, today])].sort();
     if (!days.includes(day)) day = today;   // يفتح دايمًا على النهارده
-    const banner = `${assignedAt ? `<div class="card">📅 جدولك من المدير: من ${shortDate(used[0])} إلى ${shortDate(used.at(-1))}</div>` : ''}<div class="row" style="margin-bottom:10px"><button id="monthBtn">${showMonth ? '↩️ رجوع لعرض اليوم' : '🗓️ عرض الجدول كله'}</button></div>`;
+    const banner = `${lateBanner()}${assignedAt ? `<div class="card">📅 جدولك من المدير: من ${shortDate(used[0])} إلى ${shortDate(used.at(-1))}</div>` : ''}<div class="row" style="margin-bottom:10px"><button id="monthBtn">${showMonth ? '↩️ رجوع لعرض اليوم' : '🗓️ عرض الجدول كله'}</button></div>`;
     if (showMonth) {
       const field = used.filter(d => plan[d].some(id => id !== OFFICE)).length;
       m.innerHTML = banner + `<h2>${field} يوم نزول، ${used.length - field} يوم دوام مكتبي</h2>` + used.map(d => `<div class="card month"><h3>${fullDay(d)}${d === today ? ' (اليوم)' : ''}</h3><div class="muted">${plan[d].some(id => id !== OFFICE) ? `نزول: ${plan[d].filter(id => id !== OFFICE).length} فروع` : 'دوام مكتبي'}</div>${plan[d].map(id => byId[id]).filter(Boolean).map(b => `<div>${done[d + '|' + b.id]?.e ? '✅ ' : '• '}${esc(b.name)}</div>`).join('')}<button data-day="${d}">فتح هذا اليوم</button></div>`).join('');
@@ -1949,7 +2170,7 @@ document.addEventListener('click', async e => {
   else if (t.id === 'monthBtn') showMonth = !showMonth;
   else if (d.day) { day = addDay = d.day; showMonth = false; save(scope('addDay'), addDay) }
   else if (d.region) region = d.region;
-  else if (d.step) stamp(d.step, +d.id);
+  else if (d.step) { if (await arrivalOk(d.step, +d.id, t)) stamp(d.step, +d.id) }
   else if (d.review) saveReview(+d.review);
   else if (d.logdel) { if (!confirm('هل تريد حذف هذه الزيارة من السجل؟ ستبقى في الجدول وبجانبها «ملغي».')) return; removeVisit(+d.logdel) }
   else if (t.id === 'logClear') logQ = logFrom = logTo = '';
@@ -2020,6 +2241,119 @@ document.addEventListener('visibilitychange', () => {
   // رجعت للتطبيق بعد نص ساعة أو في يوم جديد: ارجع لجدول النهارده
   if (hiddenAt && (Date.now() - hiddenAt > 30 * 60000 || new Date(hiddenAt).toDateString() !== new Date().toDateString())) { day = null; if (view === 'today') render() }
   sync();
+});
+// متابعة الملاحظات عند المدير: المفتوحة، والمعدّلة التي أرسلها المراقب، وصور قبل وبعد
+function mfView() {
+  if (mfNew()) { fupSeen = Date.now(); save('fupSeen', fupSeen); setTimeout(() => { if (view === 'admin') render() }) }
+  const open = mfups.filter(f => !f.fixedAt), sent = mfups.filter(f => f.fixedAt && f.sentAt), fixed = mfups.filter(f => f.fixedAt && !f.sentAt), now = Date.now();
+  const list = mfTab === 'sent' ? sent : mfTab === 'fixed' ? fixed : open, late = open.filter(f => now > f.at + 72 * 36e5).length;
+  return `<div class="chips"><button class="${mfTab === 'open' ? 'on' : ''}" data-mftab="open">بانتظار التعديل (${open.length})</button><button class="${mfTab === 'sent' ? 'on' : ''}" data-mftab="sent">أُرسلت لك (${sent.length})</button><button class="${mfTab === 'fixed' ? 'on' : ''}" data-mftab="fixed">عُدّلت ولم تُرسل (${fixed.length})</button></div>
+    ${late ? `<div class="warn">⚠️ ${late} ملاحظة تأخرت عن مهلة ٧٢ ساعة.</div>` : ''}<button class="go" id="aRefresh">🔄 تحديث</button>
+    ${list.map(f => { const i = mfups.indexOf(f), lt = !f.fixedAt && now > f.at + 72 * 36e5;
+      return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · ${esc(f.who)} · فُحص ${dFull(f.at)}</div><b>${esc(f.n)}</b><div>${esc(f.t)}</div><div>${f.v === 'غير موجود' ? '⛔ ' : '❌ '}${esc(f.note)}</div>
+      <div class="astat ${f.fixedAt ? 'yes' : ''}" ${lt ? 'style="color:#b42318"' : ''}>${f.fixedAt ? `✅ عُدّلت بتاريخ ${dFull(f.fixedAt)}${f.sentAt ? ` · 📤 أُرسلت للمدير ${dFull(f.sentAt)}` : ''}` : lt ? '⚠️ تأخرت عن مهلة ٧٢ ساعة' : '⏳ بانتظار تعديل مشرف الفرع'}</div>
+      ${f.pk.length ? `<button class="go alt" data-mfpic="${i}">🖼️ عرض الصور (قبل وبعد)</button><div class="fpair" id="mfp-${i}"></div>` : ''}</div>` }).join('') || '<div class="card muted">لا توجد ملاحظات هنا.</div>'}`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-mftab],[data-mfpic]'); if (!t) return;
+  if (t.dataset.mftab) { mfTab = t.dataset.mftab; return render() }
+  const f = mfups[+t.dataset.mfpic], box = document.getElementById('mfp-' + t.dataset.mfpic); if (!f || !box || box.dataset.done) return; box.dataset.done = 1; t.disabled = true;
+  for (const kd of ['b', 'b1', 'b2', 'b3', 'b4', 'b5', 'a'].filter(k => f.pk.includes(k))) {
+    const fg = document.createElement('figure'); fg.innerHTML = `<img class="apic" alt=""><figcaption>${kd === 'a' ? 'بعد' : 'قبل'}</figcaption>`; box.appendChild(fg);
+    try { const j = await api({ action:'admin.apic', token:session.token, k:f.k, qid:f.qid, kind:kd }); if (j.pic) { const im = fg.querySelector('img'); im.src = j.pic; im.dataset.zoom = j.pic } } catch {}
+  }
+  t.remove();
+});
+// مؤشر الفروع للمدير: آخر فحص ونسبة المطابقة والاتجاه
+let perfAt = 0;
+function perfView() {
+  if (Date.now() - perfAt > 20000) { perfAt = Date.now(); refreshBoss().then(() => { if (view === 'admin' && aTab === 'perf') render() }) }
+  const rate = a => { const t = a.yes + a.no + a.miss; return t ? Math.round(a.yes / t * 100) : 0 }, by = {};
+  audits.slice().sort((a, b) => a.at - b.at).forEach(a => (by[a.bid] ||= []).push(a));
+  const rows = Object.values(by).map(l => { const last = l.at(-1), pv = l.at(-2); return { last, n:l.length, r:rate(last), d:pv ? rate(last) - rate(pv) : null, open:last.no + last.miss } }).sort((a, b) => a.r - b.r);
+  const seen = new Set(Object.keys(by).map(Number)), never = B.filter(b => !b.office && !seen.has(b.id));
+  const avg = rows.length ? Math.round(rows.reduce((t, r) => t + r.r, 0) / rows.length) : 0;
+  return `<div class="card"><h3>📊 مؤشر الفروع</h3><div class="muted">من آخر ${audits.length} تقرير فحص. الترتيب من الأضعف مطابقة للأقوى.</div><div class="chips"><button class="on">${rows.length} فرع مفحوص</button><button>متوسط المطابقة ${avg}٪</button><button>${never.length} لم يُفحص</button></div><button class="go" data-wk="1">📄 ملخص الأسبوع (PDF)</button></div>
+    ${rows.map(r => `<div class="card ${r.r >= 90 ? 'done' : ''}"><div class="top"><b>${esc(r.last.n)}</b><span class="state ${r.r >= 90 ? 'ok' : ''}">${r.r}٪</span></div>
+      <div class="muted">آخر فحص ${dFull(r.last.at)} · ${esc(r.last.who)} · ${r.n} فحص</div>
+      <div>${r.d === null ? 'فحص أول' : r.d > 0 ? '📈 تحسّن +' + r.d : r.d < 0 ? '📉 تراجع ' + r.d : '➖ ثابت'} · ${r.open} ملاحظة في آخر فحص</div>
+      <button class="go" data-aud="${esc(r.last.k)}">📋 فتح آخر تقرير</button></div>`).join('') || '<div class="card muted">لا توجد تقارير فحص بعد.</div>'}
+    ${never.length ? `<details class="card"><summary>🔍 فروع لم تُفحص بعد (${never.length})</summary>${never.map(b => `<div class="muted">${esc(b.name)}</div>`).join('')}</details>` : ''}`;
+}
+async function textPdf(title, sub, blocks) {
+  const W = 1240, H = 1754, M = 70, pages = []; let cv, x, y;
+  const np = () => { cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; y = M; pages.push(cv) };
+  const line = (t, f, c, lh) => { if (y + lh > H - M) np(); x.font = f; x.fillStyle = c; x.fillText(t, W - M, y + lh * .78); y += lh };
+  const wrap = (txt, f, c, lh) => { for (const para of String(txt).split('\n')) { let l = ''; x.font = f; for (const w of para.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > W - 2 * M && l) { line(l, f, c, lh); x.font = f; l = w } else l = t } line(l, f, c, lh) } };
+  np(); line(title, 'bold 50px sans-serif', '#10304f', 70); line(sub, '30px sans-serif', '#555', 48);
+  for (const b of blocks) { y += 16; line(b.h, 'bold 38px sans-serif', '#1e4a8c', 60); for (const r of b.rows) wrap(r.t, (r.b ? 'bold ' : '') + '29px sans-serif', r.c || '#222', 44); if (!b.rows.length) line('—', '29px sans-serif', '#777', 44) }
+  const jp = []; for (const c of pages) jp.push(new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8))).arrayBuffer())); return pdfBlob(jp, W, H);
+}
+async function weeklyPdf(btn) {
+  const now = Date.now(), wk = audits.filter(a => a.at >= now - 7 * 864e5).sort((a, b) => a.at - b.at); if (!wk.length) return alert('لا توجد فحوص في آخر ٧ أيام.');
+  const txt = btn.textContent; btn.disabled = true;
+  try {
+    const rate = a => { const t = a.yes + a.no + a.miss; return t ? Math.round(a.yes / t * 100) : 0 }, det = [];
+    for (const a of wk.slice(-40)) { btn.textContent = '⏳ ' + a.n.slice(0, 20); try { const j = await api({ action:'admin.audit', token:session.token, k:a.k }); if (j.ok) det.push({ a, j }) } catch {} }
+    const avg = Math.round(wk.reduce((t, a) => t + rate(a), 0) / wk.length), weak = wk.slice().sort((a, b) => rate(a) - rate(b)).slice(0, 5), cnt = {}, late = [];
+    det.forEach(({ a, j }) => j.items.filter(i => i.v !== 'نعم').forEach(i => { const c = (cnt[i.qid] ||= { t:i.t, n:0, br:new Set() }); c.n++; c.br.add(a.n); if (!i.fixedAt && now > a.at + 72 * 36e5) late.push(`${a.n}: ${i.t}${i.note ? ' — ' + i.note : ''}`) }));
+    const top = Object.values(cnt).sort((a, b) => b.n - a.n).slice(0, 10);
+    const blob = await textPdf('خلية خالد — الملخص الأسبوعي', `${dFull(now - 7 * 864e5)} إلى ${dFull(now)} · ${wk.length} فحص`, [
+      { h:'نظرة عامة', rows:[{ t:`عدد الفحوص: ${wk.length} · متوسط المطابقة: ${avg}٪`, b:1 }, { t:`ملاحظات متأخرة عن ٧٢ ساعة: ${late.length}`, c:late.length ? '#b42318' : '#14663a' }] },
+      { h:'أضعف ٥ فحوص مطابقة', rows:weak.map(a => ({ t:`${a.n} — ${rate(a)}٪ (${a.no + a.miss} ملاحظة) — ${a.who} — ${dFull(a.at)}` })) },
+      { h:'أكثر الملاحظات تكرارًا', rows:top.map(c => ({ t:`${c.t} — ${c.n} مرة في ${c.br.size} فرع` })) },
+      { h:'ملاحظات متأخرة لم تُعدَّل', rows:late.slice(0, 40).map(t => ({ t, c:'#b42318' })) },
+      { h:'كل الفحوص', rows:wk.map(a => ({ t:`${dFull(a.at)} — ${a.n} — ${rate(a)}٪ — ${a.who}` })) }]);
+    await sharePdf(blob, `الملخص-الأسبوعي-${new Date(now).toISOString().slice(0, 10)}.pdf`);
+  } catch { alert('تعذّر إنشاء الملخص.') } finally { btn.disabled = false; btn.textContent = txt }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-wk]'); if (b) weeklyPdf(b) });
+// إدارة الجرد وأسئلة الفحص (المدير)
+const cqDraft = () => { const c = acfgDraft; c.ed ||= {}; c.del ||= []; c.add ||= []; c.gd ||= {}; return c };
+function acfgView() {
+  if (!ref) { needRef('ref.bin', ref); return '<div class="card">جارٍ فتح قائمة الفحص…</div>' }
+  if (!acfgDraft) acfgDraft = JSON.parse(JSON.stringify(acfg || {}));
+  const c = cqDraft(), qty = c.qty?.length ? c.qty : DEF_QTY, del = new Set(c.del), all = [...auditBase(), ...c.add.map(x => ({ id:x.id, s:x.s, t:x.t }))], secs = [...new Set(all.map(q => q.s))];
+  const row = q => `<div class="card ref"><div class="cq"><textarea rows="2" data-cqt="${q.id}" placeholder="نص السؤال">${esc(c.ed[q.id] || q.t)}</textarea><button type="button" class="kill" data-cqdel="${q.id}">🗑️</button></div>
+    <input data-cqw="${q.id}" placeholder="المخالفة إن كانت الإجابة «لا»" maxlength="250" value="${esc((c.gd[q.id] ?? ref.aguide?.[q.id])?.w || '')}"><input data-cqr="${q.id}" placeholder="الصحيح" maxlength="250" value="${esc((c.gd[q.id] ?? ref.aguide?.[q.id])?.r || '')}"></div>`;
+  const gone = all.filter(q => del.has(q.id));
+  return `<h2>📦 الجرد (الأصناف)</h2><div class="card">${qty.map((n, i) => `<div class="cq"><input data-cqty="${i}" value="${esc(n)}" maxlength="40"><button type="button" class="kill" data-cqtydel="${i}">🗑️</button></div>`).join('')}
+    <div class="cq"><input id="cqtyNew" placeholder="صنف جديد" maxlength="40"><button type="button" class="go" data-cqtyadd="1">➕ إضافة</button></div></div>
+    <h2>📋 أسئلة الفحص</h2><div class="muted">تحت كل سؤال خانتان: «المخالفة» و«الصحيح»، وتظهران للمراقب فوق السؤال. النصوص المكتوبة مسبقًا مقترحة منّي من بنود القائمة، فراجعها وعدّلها.</div>
+    ${secs.map(s => { const qs = all.filter(q => q.s === s && !del.has(q.id)); return qs.length ? `<h2>${esc(s)}</h2>${qs.map(row).join('')}` : '' }).join('')}
+    <form class="card login" id="cqNew"><h3>➕ سؤال جديد</h3><select id="cqSec">${secs.map(s => `<option>${esc(s)}</option>`).join('')}<option value="">قسم جديد…</option></select>
+      <input id="cqSecNew" placeholder="اسم القسم الجديد (إن اخترت «قسم جديد»)" maxlength="100"><textarea id="cqText" rows="2" placeholder="نص السؤال" maxlength="200"></textarea>
+      <input id="cqW" placeholder="المخالفة إن كانت الإجابة «لا» (اختياري)" maxlength="250"><input id="cqR" placeholder="الصحيح (اختياري)" maxlength="250"><button class="go">إضافة السؤال</button></form>
+    ${gone.length ? `<details class="card"><summary>🗑️ أسئلة محذوفة (${gone.length})</summary>${gone.map(q => `<div class="cq"><div style="flex:1">${esc(c.ed[q.id] || q.t)}</div><button type="button" class="go" data-cqback="${q.id}">↩️ استرجاع</button></div>`).join('')}</details>` : ''}
+    <h2>💬 جمل الملاحظات الجاهزة</h2><div class="card"><div class="muted">جملة في كل سطر، تظهر للمراقب أسفل كل سؤال «لا» أو «غير موجود» ليضغط عليها.</div><textarea rows="7" id="cqTpl">${esc((c.tpl?.length ? c.tpl : DEF_TPL).join('\n'))}</textarea></div>
+    ${acfgMsg ? `<div class="warn">${acfgMsg}</div>` : ''}<button class="go" data-cqsave="1">💾 حفظ التغييرات للجميع</button><div class="muted">تظهر للمراقبين في الفحوص التي تبدأ بعد الحفظ، ولا تغيّر تقارير سابقة.</div>`;
+}
+const cqRender = () => { const y = scrollY; render(); scrollTo(0, y) };
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset || {}; if (!acfgDraft) return; const c = cqDraft();
+  if (d.cqt !== undefined) c.ed[d.cqt] = t.value;
+  if (d.cqw !== undefined) (c.gd[d.cqw] ||= { ...(ref.aguide?.[d.cqw] || {}) }).w = t.value;
+  if (d.cqr !== undefined) (c.gd[d.cqr] ||= { ...(ref.aguide?.[d.cqr] || {}) }).r = t.value;
+  if (d.cqty !== undefined) { c.qty = c.qty?.length ? c.qty : [...DEF_QTY]; c.qty[+d.cqty] = t.value }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'cqNew' || !acfgDraft) return; const c = cqDraft(), s = ($('#cqSec').value || $('#cqSecNew').value).trim(), t = $('#cqText').value.trim();
+  if (!s || t.length < 3) { acfgMsg = 'اكتب نص السؤال واسم القسم.'; return cqRender() }
+  const id = 'n.' + Date.now().toString(36); c.add.push({ id, s, t }); const w = $('#cqW').value.trim(), r = $('#cqR').value.trim(); if (w || r) c.gd[id] = { w, r }; acfgMsg = '✓ أُضيف السؤال، اضغط «حفظ التغييرات» لتطبيقه.'; cqRender();
+});
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-cqtydel],[data-cqtyadd],[data-cqdel],[data-cqback],[data-cqsave]')?.dataset; if (!d || !acfgDraft) return; const c = cqDraft();
+  if (d.cqtydel !== undefined) { c.qty = c.qty?.length ? c.qty : [...DEF_QTY]; c.qty.splice(+d.cqtydel, 1); return cqRender() }
+  if (d.cqtyadd) { const n = $('#cqtyNew').value.trim(); if (!n) return; c.qty = c.qty?.length ? c.qty : [...DEF_QTY]; if (!c.qty.includes(n)) c.qty.push(n); return cqRender() }
+  if (d.cqdel) { if (!confirm('حذف هذا السؤال من الفحص؟ يمكنك استرجاعه من «أسئلة محذوفة».')) return; if (c.add.some(x => x.id === d.cqdel)) c.add = c.add.filter(x => x.id !== d.cqdel); else c.del.push(d.cqdel); return cqRender() }
+  if (d.cqback) { c.del = c.del.filter(x => x !== d.cqback); return cqRender() }
+  if (d.cqsave) {
+    c.tpl = $('#cqTpl').value.split('\n').map(x => x.trim()).filter(Boolean); if (JSON.stringify(c.tpl) === JSON.stringify(DEF_TPL)) delete c.tpl;
+    c.qty = (c.qty || []).map(x => String(x).trim()).filter(Boolean); if (JSON.stringify(c.qty) === JSON.stringify(DEF_QTY)) delete c.qty;
+    for (const k of Object.keys(c.ed)) if (!String(c.ed[k]).trim()) delete c.ed[k];
+    try { const j = await api({ action:'admin.acfg', token:session.token, cfg:c }); if (j.ok) { acfg = j.cfg; save('acfg', acfg); acfgDraft = null; acfgMsg = '✓ تم الحفظ، وسيراه المراقبون في الفحوص الجديدة.' } else acfgMsg = 'تعذّر الحفظ، حاول مرة أخرى.' } catch { acfgMsg = 'لا يوجد اتصال بالإنترنت.' }
+    cqRender();
+  }
 });
 document.getElementById('installBtn').addEventListener('click', install);
 reindex(); showInstall(); render(); sync(); if (session?.admin) refreshBoss();
