@@ -1429,7 +1429,7 @@ function aCountText(st) { return `✅ تم ${ar(st.done)} من ${ar(st.total)} �
 function auditProgress() { const st = auditStats(); $('#aCount').textContent = aCountText(st); $('#aBar').style.width = (st.total ? st.done / st.total * 100 : 0) + '%' }
 function auditRedraw(id) { const y = scrollY; renderAudit(); scrollTo(0, y) }
 { let sg = null; const pos = (e, c) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height] };
-  document.addEventListener('pointerdown', e => { const c = e.target.closest?.('canvas.sigpad'); if (!c) return; e.preventDefault(); c.setPointerCapture?.(e.pointerId); const x = c.getContext('2d'); x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#102a5c'; const [px, py] = pos(e, c); x.beginPath(); x.moveTo(px, py); x.lineTo(px + .1, py + .1); x.stroke(); sg = c });
+  document.addEventListener('pointerdown', e => { const c = e.target.closest?.('canvas.sigpad'); if (!c) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId) } catch {} const x = c.getContext('2d'); x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#102a5c'; const [px, py] = pos(e, c); x.beginPath(); x.moveTo(px, py); x.lineTo(px + .1, py + .1); x.stroke(); sg = c });
   document.addEventListener('pointermove', e => { if (!sg) return; const x = sg.getContext('2d'), [px, py] = pos(e, sg); x.lineTo(px, py); x.stroke() });
   const end = () => { if (!sg || !audit) { sg = null; return } (audit.sig ||= {})[sg.dataset.sig] = sg.toDataURL('image/png'); sg = null; auditSave() };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
@@ -1815,6 +1815,7 @@ document.addEventListener('click', e => {
 let fups = load('fups', []), fupTab = 'open', fupPics = {};
 const fupSave = () => save('fups', fups);
 const dFull = ms => new Date(ms).toLocaleDateString('ar-EG', { day:'numeric', month:'long', year:'numeric' });
+const tmFull = ms => dFull(ms) + ' · ' + clock(ms);
 async function photoDel(k) { try { const db = await auditDb(); db.transaction('p', 'readwrite').objectStore('p').delete(k) } catch {} }
 async function photosWipeAll() { try { const db = await auditDb(); db.transaction('p', 'readwrite').objectStore('p').clear() } catch {} }
 const dueAt = f => { const h = f.dl !== undefined ? f.dl : (f.pr === undefined ? 72 : 0); return h ? f.at + h * 36e5 : Infinity };   // القديمة ٧٢ ساعة، وبدون أولوية لا مهلة
@@ -1836,12 +1837,11 @@ function fupSync() {
 }
 function fupCard(f) {
   const left = dueAt(f) - Date.now(), h = Math.round(Math.abs(left) / 36e5);
-  const clock = f.fixedAt ? `✅ عُدّلت الملاحظة بتاريخ ${dFull(f.fixedAt)}` : left === Infinity ? '⏳ بدون مهلة محددة' : left > 0 ? `⏳ متبقي ${ar(h)} ساعة من المهلة` : `⚠️ تأخر ${ar(h)} ساعة عن المهلة`;
+  const clock = f.fixedAt ? `✅ عُدّلت الملاحظة بتاريخ ${tmFull(f.fixedAt)}` : left === Infinity ? '⏳ بدون مهلة محددة' : left > 0 ? `⏳ متبقي ${ar(h)} ساعة من المهلة` : `⚠️ تأخر ${ar(h)} ساعة عن المهلة`;
   const after = f.after ? `<img class="apic" data-fpic="${f.id}|after" alt="بعد">` : '<div class="apic empty">لا توجد صورة بعد</div>';
   const acts = f.fixedAt
-    ? `${f.sent ? `<div class="astat yes">📤 أُرسل للمدير بتاريخ ${dFull(f.sent)}</div>` : `<button class="go" data-fsend="${f.id}">📨 إرسال للمدير: تم التعديل</button><div class="muted">يصل المدير إشعار بأن الملاحظة عُدّلت مع صورتي قبل وبعد.</div>`}<div class="row"><button class="go alt" data-fexport="${f.id}">📤 صورة قبل وبعد</button><button class="kill" data-fdel="${f.id}">🗑️ حذف</button></div>`
-    : `<div class="row"><label class="go">📷 ${f.after ? 'صوّر من جديد' : 'صورة بعد التعديل'}<input type="file" accept="image/*" capture="environment" data-fphoto="${f.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" data-fphoto="${f.id}" hidden></label></div>` +
-      (f.after ? `<button class="go" data-ffix="${f.id}">✅ تم التعديل</button>` : '<div class="muted">أضف صورة «بعد» ليظهر زر «تم التعديل».</div>');
+    ? `${f.sent ? `<div class="astat yes">📤 أُرسل للمدير بتاريخ ${tmFull(f.sent)}</div>` : `<button class="go" data-fsend="${f.id}">📨 إرسال للمدير: تم التعديل</button><div class="muted">يصل المدير إشعار بأن الملاحظة عُدّلت${f.after ? ' مع صورتي قبل وبعد' : ''}.</div>`}<div class="row">${f.after ? `<button class="go alt" data-fexport="${f.id}">📤 صورة قبل وبعد</button>` : ""}<button class="kill" data-fdel="${f.id}">🗑️ حذف</button></div>`
+    : `<button class="go" data-ffix="${f.id}">✅ تم التعديل</button><div class="muted">يُسجَّل وقت التعديل عند الضغط. الصورة بعد التعديل اختيارية:</div><div class="row"><label class="go alt">📷 ${f.after ? 'صوّر من جديد' : 'صورة بعد التعديل'}<input type="file" accept="image/*" capture="environment" data-fphoto="${f.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" data-fphoto="${f.id}" hidden></label></div>`;
   return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · فُحص ${dFull(f.at)}</div><b>${esc(f.t)}</b>${f.pr ? ` <b>${PRI[f.pr]}</b>` : ''}<div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div>
     <div class="fpair"><figure>${f.noB ? '<div class="apic empty">لا توجد صورة قبل</div>' : `<img class="apic" data-fpic="${f.id}" alt="قبل">`}<figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
     <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div><div class="muted" data-fcloud="${f.id}">${fupCloudText(f)}</div>${acts}</div>`;
@@ -2636,7 +2636,7 @@ function mfView() {
     ${late ? `<div class="warn">⚠️ ${late} ملاحظة تأخرت عن مهلتها.</div>` : ''}<button class="go" id="aRefresh">🔄 تحديث</button>
     ${list.map(f => { const i = mfups.indexOf(f), lt = !f.fixedAt && now > dueAt(f);
       return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · ${esc(f.who)} · فُحص ${dFull(f.at)}</div><b>${esc(f.n)}</b><div>${esc(f.t)}${f.pr ? ` <b>${PRI[f.pr]}</b>` : ''}</div><div>${f.v === 'غير موجود' ? '⛔ ' : '❌ '}${esc(f.note)}</div>
-      <div class="astat ${f.fixedAt ? 'yes' : ''}" ${lt ? 'style="color:#b42318"' : ''}>${f.fixedAt ? `✅ عُدّلت بتاريخ ${dFull(f.fixedAt)}${f.sentAt ? ` · 📤 أُرسلت للمدير ${dFull(f.sentAt)}` : ''}` : lt ? '⚠️ تأخرت عن المهلة' : '⏳ بانتظار تعديل مشرف الفرع'}</div>
+      <div class="astat ${f.fixedAt ? 'yes' : ''}" ${lt ? 'style="color:#b42318"' : ''}>${f.fixedAt ? `✅ عُدّلت بتاريخ ${tmFull(f.fixedAt)}${f.sentAt ? ` · 📤 أُرسلت للمدير ${tmFull(f.sentAt)}` : ''}` : lt ? '⚠️ تأخرت عن المهلة' : '⏳ بانتظار تعديل مشرف الفرع'}</div>
       ${f.pk.length ? `<button class="go alt" data-mfpic="${i}">🖼️ عرض الصور (قبل وبعد)</button><div class="fpair" id="mfp-${i}"></div>` : ''}</div>` }).join('') || '<div class="card muted">لا توجد ملاحظات هنا.</div>'}`;
 }
 document.addEventListener('click', async e => {
