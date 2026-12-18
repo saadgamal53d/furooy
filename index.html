@@ -1320,7 +1320,7 @@ const tplChips = (q, a) => a.v === 'n' || a.v === 'x' ? `<div class="tpls">${tpl
 const DLP = { c:4, h:24, m:72, l:168 }, PRI = { c:'🔴 حرجة', h:'🟠 عالية', m:'🟡 متوسطة', l:'🟢 بسيطة' };
 const dlOf = a => a.pr ? (a.dl !== undefined && a.dl !== '' ? +a.dl : DLP[a.pr]) : 0;   // بدون أولوية = بدون مهلة ولا تأخير
 document.addEventListener('change', e => { const t = e.target; if (!audit) return;
-  if (t.dataset?.apr !== undefined) { const a = (audit.ans[t.dataset.apr] ||= {}); a.pr = t.value; a.autoPr = false; if (!t.value) delete a.dl; auditSave(); auditRedraw() }
+  if (t.dataset?.apr !== undefined) { const a = (audit.ans[t.dataset.apr] ||= {}); a.pr = t.value; a.autoPr = false; delete a.dl; auditSave(); auditRedraw() }
   if (t.dataset?.adl !== undefined) { const a = (audit.ans[t.dataset.adl] ||= {}); if (t.value === '') delete a.dl; else a.dl = +t.value; auditSave() } });
 const suggestPr = q => { const t = norm(q.s + ' ' + q.t); if (/حشر|تسمم|ملوث|منتهي|تالف|عفن|عفونه|قوارض|فئران|سم /.test(t)) return 'c'; if (/مجمد|ثلاج|فريزر|صلاحيه|تاريخ|حراره|شهاده|كرت صحي|سجل ضريبي|ترخيص|عينه|مبرد/.test(t)) return 'h'; return '' };
 const aOpen = new Set();   // الأسئلة اللي فتح المراقب فيها الصورة والملاحظة
@@ -1333,7 +1333,7 @@ function auditCard(q) {
       <div class="muted">الصور اختيارية: أضف أكثر من صورة، احذف بزر ✕ أو ارسم على الصورة بزر ✏️.</div>${picsHtml(q.id, true)}
       ${tplChips(q, a)}${SR ? `<button type="button" class="go alt" data-avoice="${q.id}">🎤 إملاء الملاحظة بالصوت</button>` : ''}
       <div class="nrow"><textarea rows="2" data-anote="${q.id}" placeholder="${a.v === 'y' ? 'ملاحظة (اختيارية)' : 'الملاحظة (مطلوبة)، اكتبها كتوجيه: يجب الالتزام بـ…'}">${esc(a.note || '')}</textarea><button type="button" class="go ndone" data-andone="${q.id}">تم</button></div>
-      ${a.v !== 'y' ? `<div class="row"><label>الأولوية${a.autoPr && a.pr ? ' <small class="muted">(مقترحة تلقائيًا، يمكنك تغييرها)</small>' : ''}<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${a.pr ? `<label>المهلة<select data-adl="${q.id}">${[['', `حسب الأولوية (${ar(DLP[a.pr])} ${DLP[a.pr] < 11 ? 'ساعات' : 'ساعة'})`], ['0', 'بدون مهلة'], ['4', '٤ ساعات'], ['24', '٢٤ ساعة'], ['72', '٧٢ ساعة'], ['120', '٥ أيام'], ['168', '٧ أيام']].map(([k, t]) => `<option value="${k}" ${String(a.dl ?? '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>` : ''}` : ''}
+      ${a.v !== 'y' ? `<div class="row"><label>الأولوية والمهلة${a.autoPr && a.pr ? ' <small class="muted">(مقترحة تلقائيًا، يمكنك تغييرها)</small>' : ''}<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>` : ''}` : ''}
     <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
 }
 async function cfgFetch(force) {
