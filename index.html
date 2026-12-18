@@ -183,6 +183,7 @@ nav .on{color:#1e4a8c;box-shadow:inset 0 3px #1e4a8c}
 @media (min-width:1400px){ main:has(#list,#adminList,#logList){max-width:1360px} #list,#adminList,#logList{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:1500px){ main,#install{max-width:1240px} #refBody{grid-template-columns:1fr 1fr 1fr} }
 /* الفحص الميداني */
+.aud{position:fixed;inset:0;z-index:60;background:#f8f3e5;overflow:auto;padding:12px 12px 90px}#audView .go{margin-bottom:10px}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}.qgrid input{height:44px;font-size:18px;text-align:center}
 .aq b{display:block;margin:2px 0 8px;font-size:16px}
@@ -446,6 +447,7 @@ function renderAdminList() {
       <div class="muted">${esc(v.who)}${v.a ? ' — ' + dateText(v.a) : ' — اليوم'}${v.go ? ' — انطلق ' + clock(v.go) : ''}</div>
       ${v.a ? `<div class="muted">${esc(times(v))}</div>` : ''}
       ${v.r || v.t ? `<div class="brief">${v.r ? `<span class="stars">${stars(v.r)}</span> ` : ''}${esc(v.t)}</div>` : ''}
+      ${audits.filter(a => a.who === v.who && a.n === v.n && dayKey(a.at) === v.day).map(a => `<button class="go" data-aud="${esc(a.k)}">📋 تقرير الفحص (${a.yes} نعم · ${a.no + a.miss} ملاحظة)</button>`).join('')}
       ${v.key ? `<button class="kill" data-vdel="${esc(v.key)}">🗑️ حذف</button>` : ''}</div>`).join('') || '<div class="card">لا توجد زيارات تمت.</div>');
 }
 // التحركات: الوضع الآن لكل مراقب (يتحدث كل نصف دقيقة)
@@ -472,6 +474,7 @@ async function refreshBoss() {
     if (!users.length) { const u = await api({ action:'admin.users', token:session.token }); if (u.ok) { users = u.users; reports = u.reports || []; reportsN = reports.length; ideas = u.ideas || []; ideasN = ideas.length } }
     const j = await api({ action:'admin.visits', token:session.token });
     if (j.ok) { visits = j.visits; pending = j.pending; paintBoss() }
+    const au = await api({ action:'admin.audits', token:session.token }); if (au.ok) { audits = au.audits; paintBoss() }
   } catch { const el = $('#liveAt'); if (el) el.textContent = 'لا يوجد اتصال بالإنترنت' }
 }
 setInterval(() => { if (session?.admin && view === 'live' && !document.hidden) refreshBoss() }, 30000);
@@ -1139,7 +1142,7 @@ async function photoShrink(file) {
   c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return new Promise(ok => c.toBlob(ok, 'image/jpeg', .8));
 }
-function auditSave() { save('audit', audit); paintSave?.() }
+function auditSave() { audit.dirty = true; save('audit', audit); paintSave?.(); cloudSoon(4000) }
 function auditStats() {
   const qs = auditQs(), a = audit.ans, done = qs.filter(q => auditOk(a[q.id])).length;
   return { qs, done, yes:qs.filter(q => a[q.id]?.v === 'y').length, no:qs.filter(q => a[q.id]?.v === 'n').length, miss:qs.filter(q => a[q.id]?.v === 'x').length, total:qs.length };
@@ -1166,7 +1169,7 @@ function auditCard(q) {
     ${isApps(q) && a.v === 'y' ? `<div class="qgrid">${APPS.map((n, i) => `<label>${n} — المعرّف<input type="text" inputmode="numeric" data-aapp="${i}" value="${esc(audit.apps?.[i] ?? '')}"></label>`).join('')}</div>` : ''}
     ${a.v ? `<div class="row"><label class="go">📷 ${a.p ? 'صوّر من جديد' : 'صوّر'}<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ ${a.p ? 'استبدلها من الهاتف' : 'من الهاتف'}<input type="file" accept="image/*" data-aphoto="${q.id}" hidden></label></div>
       <div class="nrow">${a.p ? `<img class="apic" data-apic="${q.id}" alt="صورة البند — اضغط للتكبير">` : ''}<textarea rows="2" data-anote="${q.id}" placeholder="الملاحظة (مطلوبة)، اكتبها كتوجيه: يجب الالتزام بـ…">${esc(a.note || '')}</textarea></div>` : ''}
-    <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div></div>`;
+    <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
 }
 function renderAudit() {
   const m = $('#main');
@@ -1188,7 +1191,7 @@ function renderAudit() {
       ${fups.some(f => f.aid === audit.id) ? `<div class="card"><b>📌 اتضاف ${fups.filter(f => f.aid === audit.id).length} بند للمتابعة</b><div class="muted">تتابعها مع مشرف الفرع لحد ما يعدّل ويبعتلك صورة «بعد».</div><button class="go" data-agofup="1">فتح المتابعة</button></div>` : ''}
       <button class="kill" data-anew="1">✔️ إغلاق الفحص (تبقى المتابعة)</button>`;
   } else {
-    m.innerHTML = `<div class="aprog"><div class="card" data-anext="1" role="button" style="cursor:pointer"><b>${esc(audit.name)}</b> <span class="muted">↓ اضغط للانتقال للسؤال التالي</span><div class="muted" id="aCount">تم ${st.done} من ${st.total}</div><div class="bar"><i id="aBar" style="width:${pct}%"></i></div></div></div>
+    m.innerHTML = `<div class="aprog"><div class="card" data-anext="1" role="button" style="cursor:pointer"><b>${esc(audit.name)}</b> <span class="muted">↓ اضغط للانتقال للسؤال التالي</span><div class="muted" id="aCount">تم ${st.done} من ${st.total}</div><div class="muted" id="aCloud">${aCloudText()}</div><div class="bar"><i id="aBar" style="width:${pct}%"></i></div></div></div>
       <div class="card"><h3>📦 الجرد</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${QTY.map((n, i) => `<label>${n}<input type="number" inputmode="numeric" min="0" data-aqty="${i}" value="${audit.qty?.[i] ?? ''}"></label>`).join('')}</div></div>
       <details class="card" id="aLive" ${auditLive ? 'open' : ''}><summary><b>📝 الملخص</b> <span class="muted" id="aLiveN">${auditLiveN()}</span></summary><div class="muted">يتحدّث فورًا مع كل ملاحظة تكتبها.</div>${sumBox()}</details>
       ${(() => { let last = ''; return st.qs.map(q => (q.s !== last ? (last = q.s, `<h2>${esc(q.s)}</h2>`) : '') + auditCard(q)).join('') })()}
@@ -1214,7 +1217,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const id = e.target.dataset?.aphoto; if (id === undefined || !audit || !e.target.files[0]) return;
-  try { await photoPut(audit.id + '|' + id, await photoShrink(e.target.files[0])); delete auditPics[id]; (audit.ans[id] ||= {}).p = true; auditSave(); auditRedraw() } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
+  try { await photoPut(audit.id + '|' + id, await photoShrink(e.target.files[0])); delete auditPics[id]; (audit.ans[id] ||= {}).p = true; audit.ans[id].pv = Date.now(); { const ff = fups.find(f => f.id === audit.id + '|' + id); if (ff) { ff.upB = false; fupSave() } } auditSave(); auditRedraw(); cloudSoon(300) } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
 });
 document.addEventListener('click', async e => {
   const d = e.target.closest('[data-aans],[data-astart],[data-aedit],[data-afin],[data-anew],[data-acopy],[data-jump],[data-arate],[data-anext]')?.dataset; if (!d) return;
@@ -1227,10 +1230,74 @@ document.addEventListener('click', async e => {
   if (d.afin) {
     const miss = auditStats().qs.filter(q => !auditOk(audit.ans[q.id]));
     if (miss.length) { $('#aMiss').innerHTML = `<div class="card answer no"><b>لا يمكن الإنهاء. ينقص ${miss.length} بند:</b>${miss.slice(0, 12).map(q => `<button class="sec" data-jump="${q.id}">${esc(q.t)}</button>`).join('')}${miss.length > 12 ? '<div class="muted">…وبنود أخرى</div>' : ''}</div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
-    audit.sum = true; auditSave(); fupSync(); renderAudit(); return scrollTo(0, 0);
+    audit.sum = true; auditSave(); fupSync(); renderAudit(); cloudSoon(300); return scrollTo(0, 0);
   }
   if (d.acopy) { const t = $(d.acopy === 'q' ? '#aQtyText' : '#aSumText'); try { await navigator.clipboard.writeText(t.value); e.target.textContent = '✓ تم النسخ' } catch { t.select(); document.execCommand('copy'); e.target.textContent = '✓ تم النسخ' } return }
-  if (d.anew) { const keep = fups.filter(f => f.aid === audit.id).map(f => f.id); if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
+  if (d.anew) { if (unsent()) { await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditStats().qs.filter(q => audit.ans[q.id]?.p && audit.up?.[q.id] !== audit.ans[q.id].pv && !keep.includes(audit.id + '|' + q.id)).length; if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; if (lost && !confirm(`⚠️ في ${lost} صورة لسه ما اترفعتش للسيرفر. لو قفلت دلوقتي ممكن تضيع. تقفل برضه؟`)) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
+});
+
+// رفع الفحص والصور للسيرفر عشان تفضل محفوظة ويشوفها المدير
+let aSyncing = false, aTimer = 0, audits = [];
+const aCanSync = () => !!(API && session && !session.admin);
+const aUpText = qid => { const a = audit?.ans[qid]; return !aCanSync() || !a?.p ? '' : audit.up?.[qid] === a.pv ? '☁️ الصورة محفوظة على السيرفر' : '⚠️ الصورة لم تُرفع بعد' };
+const fupCloudText = f => !aCanSync() ? '' : [f.upB ? '☁️ قبل محفوظة' : '⚠️ «قبل» لم تُرفع', f.after ? (f.upA === f.apv ? '☁️ بعد محفوظة' : '⚠️ «بعد» لم تُرفع') : '', f.fixedAt ? (f.pushed === f.fixedAt ? '☁️ التعديل مسجّل' : '⚠️ التعديل لم يُسجَّل') : ''].filter(Boolean).join(' · ');
+function aCloudText() { if (!audit || !aCanSync()) return ''; const ps = auditStats().qs.filter(q => audit.ans[q.id]?.p); return ps.length ? `☁️ حُفظت ${ps.filter(q => audit.up?.[q.id] === audit.ans[q.id].pv).length} من ${ps.length} صورة على السيرفر` : '' }
+function auditUpMark(qid) { const e = document.getElementById('up-' + qid); if (e) e.textContent = aUpText(qid); const c = $('#aCloud'); if (c) c.textContent = aCloudText() }
+const unsent = () => !aCanSync() ? 0 : (audit ? auditStats().qs.filter(q => audit.ans[q.id]?.p && audit.up?.[q.id] !== audit.ans[q.id].pv).length : 0) + fups.filter(f => !f.upB || (f.after && f.upA !== f.apv) || (f.fixedAt && f.pushed !== f.fixedAt)).length;
+function cloudSoon(ms) { clearTimeout(aTimer); aTimer = setTimeout(cloudSync, ms) }
+async function cloudSync() {
+  if (aSyncing || !aCanSync()) return; aSyncing = true;
+  const put = async (aid, qid, kind, blob) => { const pic = await shrink(blob); if (!pic) return true; return !!(await api({ action:'audit.pic', token:session.token, aid, qid, kind, pic })).ok };
+  try {
+    if (audit?.dirty) {
+      const items = auditStats().qs.filter(q => audit.ans[q.id]?.v).map(q => ({ qid:q.id, s:q.s, t:q.t, v:audit.ans[q.id].v, note:audit.ans[q.id].note || '', at:audit.at })), st = auditStats();
+      const j = await api({ action:'audit.save', token:session.token, aid:audit.id, name:audit.name, head:{ bid:audit.bid, name:audit.name, at:audit.at, sum:audit.sumText || auditText(), qty:qtyText(), apps:APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('، '), yes:st.yes, no:st.no, miss:st.miss }, items });
+      if (j.ok) audit.dirty = false; save('audit', audit);
+    }
+    if (audit) { const up = (audit.up ||= {}); for (const q of auditStats().qs) { const a = audit.ans[q.id]; if (!a?.p || up[q.id] === a.pv) continue; const b = await photoGet(audit.id + '|' + q.id); if (!b) continue; if (await put(audit.id, q.id, 'b', b)) { up[q.id] = a.pv; const f = fups.find(f => f.id === audit.id + '|' + q.id); if (f) f.upB = true; save('audit', audit); fupSave(); auditUpMark(q.id) } } }
+    for (const f of fups) {
+      if (!f.upB && f.aid !== audit?.id) { const b = await photoGet(f.id); if (b && await put(f.aid, f.qid, 'b', b)) { f.upB = true; fupSave() } }
+      if (f.after && f.upA !== f.apv) { const b = await photoGet(f.id + '|after'); if (b && await put(f.aid, f.qid, 'a', b)) { f.upA = f.apv; fupSave() } }
+      if (f.fixedAt && f.pushed !== f.fixedAt && (await api({ action:'audit.save', token:session.token, aid:f.aid, name:f.name, items:[{ qid:f.qid, s:f.s, t:f.t, v:f.v, note:f.note, at:f.at, fixedAt:f.fixedAt }] })).ok) { f.pushed = f.fixedAt; fupSave() }
+    }
+  } catch {} finally {
+    aSyncing = false; const c = $('#aCloud'); if (c) c.textContent = aCloudText();
+    document.querySelectorAll('[data-fcloud]').forEach(e => { const f = fups.find(f => f.id === e.dataset.fcloud); if (f) e.textContent = fupCloudText(f) });
+    if (audit?.dirty) cloudSoon(15000);
+  }
+}
+setInterval(cloudSync, 30000); addEventListener('online', cloudSync);
+
+// تقرير الفحص عند المدير: الملخص وكل بند بصورته، وصور قبل وبعد التعديل
+let audOpen = '';
+async function audPics(k, list, box) {
+  for (const [qid, kind] of list) {
+    const el = box.querySelector(`img[data-aq="${qid}|${kind}"]`); if (!el || el.src) continue;
+    try { const j = await api({ action:'admin.apic', token:session.token, k, qid, kind }); if (j.pic) { el.src = j.pic; el.dataset.zoom = j.pic } else el.replaceWith(Object.assign(document.createElement('div'), { className:'apic empty', textContent:'بدون صورة' })) } catch {}
+  }
+}
+async function openAudit(k) {
+  audOpen = k; let v = document.getElementById('audView');
+  if (!v) { v = document.createElement('div'); v.id = 'audView'; document.body.appendChild(v) }
+  v.innerHTML = '<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card">جارٍ فتح التقرير…</div></div>';
+  let j; try { j = await api({ action:'admin.audit', token:session.token, k }) } catch { return v.querySelector('.card').textContent = 'لا يوجد اتصال بالإنترنت' }
+  if (!j.ok) return v.querySelector('.card').textContent = 'تعذّر فتح التقرير';
+  const h = j.head, has = (q, kind) => j.pics.includes(q + '|' + kind), bad = j.items.filter(i => i.v !== 'نعم'), ok = j.items.filter(i => i.v === 'نعم');
+  const pic = (q, kind, lab) => has(q, kind) ? `<figure><img class="apic" data-aq="${q}|${kind}" alt="${lab}"><figcaption>${lab}</figcaption></figure>` : '';
+  const item = i => `<div class="card ref aq ${i.fixedAt ? 'ok' : ''}"><div class="muted">${esc(i.s)}</div><b>${esc(i.t)}</b><div>${i.v === 'غير موجود' ? '⛔ غير موجود: ' : i.v === 'لا' ? '❌ ' : ''}${esc(i.note)}</div><div class="fpair">${pic(i.qid, 'b', i.v === 'نعم' ? 'الصورة' : 'قبل')}${pic(i.qid, 'a', 'بعد')}</div>${i.fixedAt ? `<div class="astat yes">✅ عُدّلت بتاريخ ${dFull(i.fixedAt)}</div>` : i.v !== 'نعم' ? '<div class="astat">⏳ لم تُعدَّل بعد</div>' : ''}</div>`;
+  v.innerHTML = `<div class="aud"><button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📋 ${esc(h.n)}</h3><div class="muted">${esc(h.who)} · ${dFull(h.at)}</div><div class="chips"><button class="on">✅ ${h.yes} نعم</button><button>❌ ${h.no} لا</button><button>⛔ ${h.miss} غير موجود</button></div></div>
+    <div class="card"><h3>📝 الملخص</h3><div style="white-space:pre-wrap">${esc(h.sum)}</div></div>
+    <div class="card"><h3>📦 الجرد</h3><div style="white-space:pre-wrap">${esc(h.qty)}${h.apps ? '\n\nتطبيقات التوصيل: ' + esc(h.apps) : ''}</div></div>
+    <h2>الملاحظات (${bad.length})</h2>${bad.map(item).join('') || '<div class="card">لا توجد ملاحظات.</div>'}
+    <details id="audOk"><summary><b>البنود المطابقة (${ok.length})</b></summary>${ok.map(item).join('')}</details></div>`;
+  const box = v.querySelector('.aud');
+  await audPics(k, bad.flatMap(i => [[i.qid, 'b'], [i.qid, 'a']]), box);
+  document.getElementById('audOk').addEventListener('toggle', e => { if (e.target.open) audPics(k, ok.map(i => [i.qid, 'b']), box) }, { once:true });
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-aud],[data-audclose]')?.dataset; if (!d) return;
+  if (d.audclose) { document.getElementById('audView')?.remove(); return }
+  if (d.aud) openAudit(d.aud);
 });
 // متابعة التعديلات بعد الفحص: صورة قبل (من الفحص) وصورة بعد (من مشرف الفرع) وتاريخ التعديل، وتصدير صورة لكل بند
 let fups = load('fups', []), fupTab = 'open', fupPics = {};
@@ -1243,7 +1310,7 @@ function fupSync() {
   fups = fups.filter(f => f.aid !== audit.id || f.fixedAt || bad.some(q => q.id === f.qid));
   bad.forEach(q => {
     const a = audit.ans[q.id], f = fups.find(f => f.aid === audit.id && f.qid === q.id);
-    if (f) { if (!f.fixedAt) { f.v = a.v; f.note = a.note } } else fups.push({ id:audit.id + '|' + q.id, aid:audit.id, qid:q.id, name:audit.name, s:q.s, t:q.t, v:a.v, note:a.note, at:audit.at, fixedAt:null, after:false });
+    if (f) { if (!f.fixedAt) { f.v = a.v; f.note = a.note } } else fups.push({ id:audit.id + '|' + q.id, aid:audit.id, qid:q.id, name:audit.name, s:q.s, t:q.t, v:a.v, note:a.note, at:audit.at, fixedAt:null, after:false, upB:audit.up?.[q.id] === a.pv });
   });
   fupSave();
 }
@@ -1257,7 +1324,7 @@ function fupCard(f) {
       (f.after ? `<button class="go" data-ffix="${f.id}">✅ تم التعديل</button>` : '<div class="muted">أضف صورة «بعد» ليظهر زر «تم التعديل».</div>');
   return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · فُحص ${dFull(f.at)}</div><b>${esc(f.t)}</b><div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div>
     <div class="fpair"><figure><img class="apic" data-fpic="${f.id}" alt="قبل"><figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
-    <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div>${acts}</div>`;
+    <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div><div class="muted" data-fcloud="${f.id}">${fupCloudText(f)}</div>${acts}</div>`;
 }
 function renderFup() {
   const open = fups.filter(f => !f.fixedAt), done = fups.filter(f => f.fixedAt), list = fupTab === 'open' ? open : done, by = {};
@@ -1296,7 +1363,7 @@ async function fupExport(f) {
 }
 document.addEventListener('change', async e => {
   const id = e.target.dataset?.fphoto, f = fups.find(f => f.id === id); if (!f || !e.target.files[0]) return;
-  try { await photoPut(id + '|after', await photoShrink(e.target.files[0])); delete fupPics[id + '|after']; f.after = true; fupSave(); renderFup() } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
+  try { await photoPut(id + '|after', await photoShrink(e.target.files[0])); delete fupPics[id + '|after']; f.after = true; f.apv = Date.now(); fupSave(); renderFup(); cloudSoon(300) } catch { alert('تعذّر حفظ الصورة، جرّب صورة أخرى.') }
 });
 document.addEventListener('click', async e => {
   const d = e.target.closest('[data-ftab],[data-ffix],[data-fdel],[data-fexport],[data-agofup]')?.dataset; if (!d) return;
@@ -1304,7 +1371,7 @@ document.addEventListener('click', async e => {
   if (d.agofup) { view = 'fup'; render(); return scrollTo(0, 0) }
   if (d.ftab) { fupTab = d.ftab; renderFup(); return scrollTo(0, 0) }
   if (!f) return;
-  if (d.ffix) { f.fixedAt = Date.now(); fupSave(); render(); scrollTo(0, y) }
+  if (d.ffix) { f.fixedAt = Date.now(); fupSave(); render(); scrollTo(0, y); cloudSoon(300) }
   else if (d.fexport) { e.target.disabled = true; try { await fupExport(f) } finally { e.target.disabled = false } }
   else if (d.fdel) { if (!confirm('سيُحذف هذا البند وصورتاه من هاتفك نهائيًا. متابعة؟')) return; photoDel(f.id); photoDel(f.id + '|after'); fups = fups.filter(x => x !== f); fupSave(); render(); scrollTo(0, y) }
 });
