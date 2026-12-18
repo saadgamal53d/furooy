@@ -14,8 +14,8 @@
 <title>جولات الخلية</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
-html{-webkit-text-size-adjust:100%;overflow-x:hidden}
-body{overflow-x:hidden;max-width:100vw;font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,'Geeza Pro',sans-serif;font-size:17px;background:#f8f3e5;color:#1e293b;padding-bottom:80px;line-height:1.55}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip;max-width:100vw;font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,'Geeza Pro',sans-serif;font-size:17px;background:#f8f3e5;color:#1e293b;padding-bottom:80px;line-height:1.55}
 header{position:relative;background:linear-gradient(160deg,#2a5aa8 0%,#1e4a8c 55%,#163a70 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 34px;font-weight:700;font-size:23px;text-align:center}
 header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cpath fill='%23f8f3e5' d='M0 22V20H90C130 20 140 0 200 0S270 20 310 20H400V22Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 main{padding:12px;max-width:560px;margin:auto}
@@ -199,16 +199,18 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
 .nrow{display:flex;gap:10px;align-items:stretch;margin-top:8px}.nrow textarea{flex:1;margin-top:0;height:104px}.nrow>div{flex:1}
 .pgal{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.pth{position:relative}.pdel{position:absolute;top:-8px;inset-inline-end:-8px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:#b42318;color:#fff;font-size:15px;line-height:28px}
 .cq{display:flex;gap:8px;align-items:stretch;margin-top:8px}.cq textarea,.cq input{flex:1;margin-top:0}.cq textarea{height:64px;min-height:0}.cq button{flex:none;width:auto;margin:0}
-.gd{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;font-size:14px;line-height:1.6}.gw{color:#b42318;font-weight:600}.gr2{color:#14663a;font-weight:600}
+.gd{margin:4px 0 8px;padding:5px 9px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;font-size:12.5px;line-height:1.5}.gw{color:#b42318;font-weight:500}.gr2{color:#14663a;font-weight:500}
 .tpls{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}.tpls button{flex:none;white-space:nowrap;font-size:13px;padding:6px 10px;min-height:0;background:#eef2f9;color:#1e4a8c;border-radius:16px}
 .pedt{position:absolute;bottom:-6px;inset-inline-end:-6px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:#1e4a8c;color:#fff;font-size:14px;line-height:28px}
 #pedit{position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column}#pedit canvas{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:none;background:#000}.pbar{display:flex;gap:8px;padding:8px}.pbar button{flex:1;margin:0}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.mitem{position:relative;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px #0002}.mitem img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eef}.mtag{position:absolute;top:8px;right:8px;background:#ff4229;color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:3px 8px;max-width:85%}.mbody{padding:8px 10px 12px}.mdesc{font-size:12px;color:#555;margin:4px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mprice{font-weight:800;color:#1e4a8c;margin-top:4px}@media(min-width:700px){.mgrid{grid-template-columns:repeat(3,1fr)}}
 .orate{color:#2a4a89;font-weight:600}.atop{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.atop button{margin:0;padding:6px 14px;font-size:14px;border-radius:12px;width:auto!important;flex:0 0 auto}.srow[hidden]{display:none}.srow{display:flex;gap:8px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0}.sbtn{flex:0 0 auto;width:auto!important;min-width:0;padding:0 16px;margin:0;border-radius:12px;font-size:15px;background:var(--navy,#1e4a8c);color:#fff;border:0;font-weight:700}
-.cmp{padding:12px}.cmp h3{font-size:16px;margin:0 0 8px}.mrow{display:flex;gap:8px;margin-top:8px}.mrow input,.mrow select{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:15px}.mrow input[type=date]{flex:0 0 140px}.mrow button{margin:0;padding:9px 12px;font-size:15px;flex:0 0 auto}.mrow .go{flex:1}.cmp textarea{min-height:0;margin:6px 0}.cmp summary{cursor:pointer}
+.cmp{padding:12px}.cmp h3{font-size:16px;margin:0 0 8px}.secbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 4px;scrollbar-width:none}.secbar::-webkit-scrollbar{display:none}.secbar button{flex:0 0 auto;white-space:nowrap;padding:7px 12px;font-size:13px;min-height:0;border-radius:999px;background:#fff;color:#1e4a8c;border:1.5px solid #cfd9ea;box-shadow:none}.secbar button.ok{background:#e8f6ee;border-color:#9fd5b4;color:#14663a}h2[id^=sec-]{scroll-margin-top:100px}.prevq{margin:2px 0 6px;font-size:12.5px;color:#9a5b00;font-weight:600}.selq{margin:0 0 6px;padding:8px 10px;font-size:14px}.spark{display:block;width:160px;height:38px;margin:4px 0}.rem .row{margin:6px 0}.rem label.tick{display:inline-flex;margin-inline-start:8px}.brlist{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:260px;overflow:auto}.brlist button{text-align:start;padding:10px 12px;font-size:15px;border-radius:12px;background:#f3f6fb;color:#1e293b;box-shadow:none;min-height:0}.brlist small{color:#667085;margin-inline-start:6px}.mrow{display:flex;gap:8px;margin-top:8px}.mrow input,.mrow select{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:15px}.mrow input[type=date]{flex:0 0 140px}.mrow button{margin:0;padding:9px 12px;font-size:15px;flex:0 0 auto}.mrow .go{flex:1}.cmp textarea{min-height:0;margin:6px 0}.cmp summary{cursor:pointer}
 .sumpre{white-space:pre-wrap;line-height:1.7;padding:6px 0}
 .row label{display:block;flex:1}.row select{width:100%}
-.aprog{position:sticky;top:0;z-index:6;background:#f8f3e5;padding-top:6px}.aprog .card{margin-bottom:6px}
+.card .alink{background:none;border:0;box-shadow:none;color:#1e4a8c;font-size:13px;font-weight:700;padding:6px 0;margin:2px 0;width:auto;min-height:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#aLive{scroll-margin-top:100px}#aLive .chips,.card .chips:has([data-arate]){flex-wrap:wrap;overflow:visible}#aLive .chips button{flex:1 1 calc(50% - 6px);padding:8px 6px;font-size:14px;min-width:0}#aCount{font-size:14px;line-height:1.5}
+.aprog{position:sticky;top:0;z-index:6;background:#f8f3e5;padding-top:max(6px,env(safe-area-inset-top))}.aprog .card{margin-bottom:6px;padding:8px 14px;border-radius:18px;line-height:1.45}.aprog .card b{font-size:15px}.aprog .card .muted{font-size:12.5px}
 .bar{height:8px;background:#e3e7ee;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#14663a;transition:width .2s}
 label.go.alt{background:#e8eef7;color:#1e4a8c}
 label.go{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:12px;margin-top:8px;text-align:center;cursor:pointer}
@@ -229,6 +231,11 @@ button,.btn{border-radius:16px;background:#e8eef7;color:#1e4a8c}
 .chips .dn{background:#e7f6ec;color:#14663a;border:2px solid #1f9d55}.chips .dn.on{background:#1f9d55;color:#fff}
 input,select,textarea{border-radius:16px;background:#fff;border:1.5px solid #dde4ef}
 .tick{box-shadow:0 3px 10px #1e4a8c18}
+button.tick{width:auto;height:26px;min-height:0;min-width:48px;padding:0 9px;border-radius:999px;border:1.5px solid #c9d3e3;background:#fff;box-shadow:none;font-size:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;top:10px;left:10px}
+button.tick::before{content:"تم؟";font-size:12px;font-weight:700;color:#7b8aa3}
+button.tick.on{background:#1f9d55;border-color:#1f9d55}
+button.tick.on::before{content:"✓ تم";color:#fff}
+.card:has(button.tick) h3{padding-left:62px}
 #addDay,#aWho{font-size:16px;min-height:52px;padding:12px 16px;font-weight:700;color:#1e4a8c;border-radius:18px;box-shadow:0 3px 10px #1e4a8c10}
 .srow input{min-height:52px}.srow button{border-radius:18px}
 nav .on{background:#1e4a8c;color:#fff}
@@ -638,7 +645,7 @@ async function addUser() {
 }
 
 /* ---------- مطابقة أسماء الفروع ---------- */
-const norm = s => String(s).replace(/[\u064B-\u0652\u0640\u200B-\u200F]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+const norm = s => String(s).replace(/[\u064B-\u0652\u0640\u200B-\u200F]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ڤ/g,'ف').replace(/گ|ک/g,'ك').replace(/[٠-٩]/g,d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   .replace(/[()\[\]\-–—_.:]/g,' ').replace(/(^|\s)(خليه خالد|فرع|حي|طريق|مخطط|محافظه)(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();
 const bare = s => norm(s).split(' ').map(w => w.length > 3 ? w.replace(/^ال/,'') : w).join(' ');
 let KEYS = [];
@@ -937,7 +944,7 @@ function distView() {
   html += dist.map((g, i) => { const bad = !g.user || g.items.some(x => !x.pick), name = list.find(u => u.user === g.user)?.name || g.who || 'بدون اسم'; return `<details class="card" ${bad ? 'open' : ''}><summary>${bad ? '⚠️' : '✅'} ${esc(name)} — ${g.items.length} فرع</summary>
     <select data-who="${i}"><option value="">— لا ترسل —</option>${list.map(u => `<option value="${esc(u.user)}" ${u.user === g.user ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>
     ${g.user ? '' : '<div class="warn">اختر المراقب صاحب هذا الجدول</div>'}
-    ${((keys) => g.items.map((it, k) => `<div class="pick"><span><small>${fullDay(keys[k])}</small><br>${it.ids.length === 1 ? esc(byId[it.ids[0]].name) : `<select data-item="${i}:${k}"><option value="">— ${esc(it.seg)}: اختر الفرع —</option>${(it.ids.length ? it.ids.map(id => byId[id]) : B).map(b => `<option value="${b.id}" ${b.id === it.pick ? 'selected' : ''}>${esc(b.name)} — ${esc(b.address.slice(-25))}</option>`).join('')}</select>`}</span></div>`).join(''))(dateRows(g.items, distWeek))}</details>` }).join('');
+    ${((keys) => g.items.map((it, k) => `<div class="pick"><span><small>${fullDay(keys[k])}</small><br>${it.ids.length === 1 ? esc(byId[it.ids[0]].name) : `${(it.ids.length || B.length) > 8 ? '<input type="search" class="selq" data-selq placeholder="🔎 ابحث باسم الفرع" autocomplete="off">' : ''}<select data-item="${i}:${k}"><option value="">— ${esc(it.seg)}: اختر الفرع —</option>${(it.ids.length ? it.ids.map(id => byId[id]) : B).map(b => `<option value="${b.id}" ${b.id === it.pick ? 'selected' : ''}>${esc(b.name)} — ${esc(b.address.slice(-25))}</option>`).join('')}</select>`}</span></div>`).join(''))(dateRows(g.items, distWeek))}</details>` }).join('');
   const n = new Set(dist.filter(g => g.user).map(g => g.user)).size;
   return html + `<button class="go" id="sendDist">📤 إرسال للجميع (${n} مراقب)</button>`;
 }
@@ -1287,10 +1294,10 @@ const APPS = ['هنقرستيشن', 'نينجا', 'مرسول'], isApps = q => q
 const DEF_QTY = ['جبن', 'شيرة', 'كراميل', 'نسلة', 'خليط الخلية', 'الخبزة الكاملة', 'بسبوسة', 'الكيك', 'كرواسان'], qtyList = () => acfg.qty?.length ? acfg.qty : DEF_QTY;
 if (audit?.qty && Object.keys(audit.qty).some(k => /^\d+$/.test(k))) { const o = {}; Object.entries(audit.qty).forEach(([k, v]) => { if (DEF_QTY[k]) o[DEF_QTY[k]] = v }); audit.qty = o; save('audit', audit) }
 const qtyText = () => 'الجرد:\n' + qtyList().map(n => `${n}: ${audit.qty?.[n] ?? '—'}`).join('\n') + '\n\nمعرّفات تطبيقات التوصيل:\n' + APPS.map((n, i) => `${n}: ${audit.apps?.[i] || '—'}`).join('\n');
-const RATE = { clean:['النظافة', ['بشكل عام ممتازة', 'بشكل عام جيدة', 'تحتاج اهتمامًا أكبر', 'بشكل عام سيئة']], serv:['الخدمة', ['ممتازة', 'جيدة', 'تحتاج اهتمامًا أكبر', 'سيئة']], prod:['جودة المنتج', ['ممتازة', 'جيدة', 'تحتاج اهتمامًا أكبر', 'سيئة']] };
+const RATE = { clean:['النظافة', ['بشكل عام ممتازة', 'بشكل عام جيدة', 'تحتاج اهتمامًا أكبر', 'بشكل عام سيئة']], serv:['الخدمة', ['ممتازة', 'جيدة', 'تحتاج اهتمامًا أكبر', 'سيئة']], prod:['جودة المنتج', ['ممتازة', 'جيدة', 'تحتاج اهتمامًا أكبر', 'سيئة']], all:['تقييم الفرع بشكل عام', ['ممتاز', 'جيد', 'يحتاج اهتمامًا أكبر', 'سيئ'], ['ممتاز', 'جيد', 'يحتاج اهتمامًا', 'سيئ']] };
 function sumBox() {
-  return `${Object.entries(RATE).map(([k, [n, o]]) => `<div class="muted">${n}</div><div class="chips">${o.map((s, i) => `<button class="${audit.rate?.[k] === i ? 'on' : ''}" data-arate="${k}:${i}">${['ممتازة', 'جيدة', 'تحتاج اهتمامًا', 'سيئة'][i]}</button>`).join('')}</div>`).join('')}
-    <textarea id="aSumText" rows="12">${esc(audit.sumText || auditText())}</textarea><button class="go" data-acopy="1">نسخ الملخص</button>`;
+  return `${Object.entries(RATE).map(([k, [n, o]]) => `<div class="muted">${n}</div><div class="chips">${o.map((s, i) => `<button class="${audit.rate?.[k] === i ? 'on' : ''}" data-arate="${k}:${i}">${(RATE[k][2] || ['ممتازة', 'جيدة', 'تحتاج اهتمامًا', 'سيئة'])[i]}</button>`).join('')}</div>`).join('')}
+    <textarea id="aSumText" rows="12">${esc(audit.sumText || auditText())}</textarea><div class="row"><button class="go" data-acopy="1">نسخ الملخص</button><button class="go alt" data-awa="1">إرسال عبر واتساب</button></div>`;
 }
 const auditLiveN = () => { const n = auditStats().qs.filter(q => ['n', 'x'].includes(audit.ans[q.id]?.v) && (audit.ans[q.id].note || '').trim()).length; return n ? `(${n} ملاحظة)` : '' };
 function auditText() {
@@ -1312,18 +1319,20 @@ const tplChips = (q, a) => a.v === 'n' || a.v === 'x' ? `<div class="tpls">${tpl
 const DLP = { c:4, h:24, m:72, l:168 }, PRI = { c:'🔴 حرجة', h:'🟠 عالية', m:'🟡 متوسطة', l:'🟢 بسيطة' };
 const dlOf = a => a.pr ? (a.dl !== undefined && a.dl !== '' ? +a.dl : DLP[a.pr]) : 0;   // بدون أولوية = بدون مهلة ولا تأخير
 document.addEventListener('change', e => { const t = e.target; if (!audit) return;
-  if (t.dataset?.apr !== undefined) { const a = (audit.ans[t.dataset.apr] ||= {}); a.pr = t.value; if (!t.value) delete a.dl; auditSave(); auditRedraw() }
+  if (t.dataset?.apr !== undefined) { const a = (audit.ans[t.dataset.apr] ||= {}); a.pr = t.value; a.autoPr = false; if (!t.value) delete a.dl; auditSave(); auditRedraw() }
   if (t.dataset?.adl !== undefined) { const a = (audit.ans[t.dataset.adl] ||= {}); if (t.value === '') delete a.dl; else a.dl = +t.value; auditSave() } });
+const suggestPr = q => { const t = norm(q.s + ' ' + q.t); if (/حشر|تسمم|ملوث|منتهي|تالف|عفن|عفونه|قوارض|فئران|سم /.test(t)) return 'c'; if (/مجمد|ثلاج|فريزر|صلاحيه|تاريخ|حراره|شهاده|كرت صحي|سجل ضريبي|ترخيص|عينه|مبرد/.test(t)) return 'h'; return '' };
+const aOpen = new Set();   // الأسئلة اللي فتح المراقب فيها الصورة والملاحظة
 function auditCard(q) {
-  const a = audit.ans[q.id] || {}, ok = auditOk(a), miss = [!a.v && 'الإجابة', a.v && a.v !== 'y' && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
-  return `<div class="card ref aq ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${esc(q.s)}</div>${guideBox(q)}<b>${esc(q.t)}</b>
+  const a = audit.ans[q.id] || {}, open = aOpen.has(q.id) || !!(a.note || '').trim() || phList(q.id).length > 0, ok = auditOk(a), miss = [!a.v && 'الإجابة', a.v && a.v !== 'y' && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
+  return `<div class="card ref aq ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${esc(q.s)}</div><b>${esc(q.t)}</b>${guideBox(q)}${prevQ(q) ? `<div class="prevq">🔁 مخالفة سابقة لم تُعالَج (${dFull(prevQ(q).at)})</div>` : ''}
     <div class="yn"><button class="y ${a.v === 'y' ? 'on' : ''}" data-aans="${q.id}:y">✅ نعم</button><button class="n ${a.v === 'n' ? 'on' : ''}" data-aans="${q.id}:n">❌ لا</button><button class="x ${a.v === 'x' ? 'on' : ''}" data-aans="${q.id}:x">⛔ غير موجود</button></div>
     ${isApps(q) && a.v === 'y' ? `<div class="qgrid">${APPS.map((n, i) => `<label>${n} — المعرّف<input type="text" inputmode="numeric" data-aapp="${i}" value="${esc(audit.apps?.[i] ?? '')}"></label>`).join('')}</div>` : ''}
-    ${a.v ? `<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
+    ${a.v && !open ? `<button type="button" class="alink" data-aopen="${q.id}">➕ صورة أو ملاحظة${a.v !== 'y' ? ' (الملاحظة مطلوبة)' : ''}</button>` : a.v ? `${!(a.note || '').trim() && !phList(q.id).length ? `<button type="button" class="alink" data-aclose="${q.id}">▲ إخفاء</button>` : ''}<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
       <div class="muted">الصور اختيارية: أضف أكثر من صورة، احذف بزر ✕ أو ارسم على الصورة بزر ✏️.</div>${picsHtml(q.id, true)}
       ${tplChips(q, a)}${SR ? `<button type="button" class="go alt" data-avoice="${q.id}">🎤 إملاء الملاحظة بالصوت</button>` : ''}
       <div class="nrow"><textarea rows="2" data-anote="${q.id}" placeholder="${a.v === 'y' ? 'ملاحظة (اختيارية)' : 'الملاحظة (مطلوبة)، اكتبها كتوجيه: يجب الالتزام بـ…'}">${esc(a.note || '')}</textarea><button type="button" class="go ndone" data-andone="${q.id}">تم</button></div>
-      ${a.v !== 'y' ? `<div class="row"><label>الأولوية<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${a.pr ? `<label>المهلة<select data-adl="${q.id}">${[['', `حسب الأولوية (${ar(DLP[a.pr])} ساعة)`], ['0', 'بدون مهلة'], ['4', '٤ ساعات'], ['24', '٢٤ ساعة'], ['72', '٧٢ ساعة'], ['120', '٥ أيام'], ['168', '٧ أيام']].map(([k, t]) => `<option value="${k}" ${String(a.dl ?? '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>` : ''}` : ''}
+      ${a.v !== 'y' ? `<div class="row"><label>الأولوية${a.autoPr && a.pr ? ' <small class="muted">(مقترحة تلقائيًا، يمكنك تغييرها)</small>' : ''}<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${a.pr ? `<label>المهلة<select data-adl="${q.id}">${[['', `حسب الأولوية (${ar(DLP[a.pr])} ساعة)`], ['0', 'بدون مهلة'], ['4', '٤ ساعات'], ['24', '٢٤ ساعة'], ['72', '٧٢ ساعة'], ['120', '٥ أيام'], ['168', '٧ أيام']].map(([k, t]) => `<option value="${k}" ${String(a.dl ?? '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>` : ''}` : ''}
     <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
 }
 async function cfgFetch(force) {
@@ -1349,7 +1358,7 @@ async function brHistLoad(bid) {
 function brPage() {
   const b = byId[auditBr], h = brHist[auditBr];
   if (!b) { auditBr = null; return '' }
-  return `<button class="card sec" data-abrback="1">→ رجوع لقائمة الفروع</button>${audit && audit.bid !== b.id ? `<div class="warn">عندك فحص مفتوح لفرع «${esc(audit.name)}». تابعه أو ألغِه قبل بدء فحص جديد.</div>` : ''}${pickCard(b, true)}
+  return `<button class="card sec" data-abrback="1">→ رجوع لقائمة الفروع</button>${audit && audit.bid !== b.id ? `<div class="warn">لديك فحص مفتوح لفرع «${esc(audit.name)}». أكمله أو ألغِه قبل بدء فحص جديد.</div>` : ''}${pickCard(b, true)}
     <h2>🕘 الفحوصات السابقة</h2>${!h ? '<div class="muted">جارٍ التحميل…</div>' : h.err ? '<div class="warn">تعذّر التحميل. تأكد من الإنترنت ثم ارجع وافتح الفرع من جديد.</div>' : histHtml(h.list, true)}`;
 }
 const histItems = (it, k, pics) => { const g = {}; it.forEach(i => (g[i.s || ''] ||= []).push(i)); const ic = { y:'✅', n:'❌', x:'⛔' }; return `<div class="muted">كل أسئلة الفحص (${ar(it.length)}): ✅ ${ar(it.filter(i => i.v === 'y').length)} · ❌ ${ar(it.filter(i => i.v === 'n').length)} · ⛔ ${ar(it.filter(i => i.v === 'x').length)}</div>` + Object.entries(g).map(([sec, l]) => `<div class="muted" style="margin-top:8px"><b>${esc(sec)}</b></div>` + l.map(i => `<div class="gd"><div>${ic[i.v]} <b>${esc(i.t)}</b>${i.pr ? ` ${PRI[i.pr] || ''}` : ''}</div>${i.note ? `<div>${esc(i.note)}</div>` : ''}${(pics || []).filter(p => p.split('|')[0] === i.qid).length ? `<button class="go alt" data-hpic="${esc(k)}~${i.qid}">🖼️ عرض الصور (${ar(pics.filter(p => p.split('|')[0] === i.qid).length)})</button><div class="hpics"></div>` : ''}</div>`).join('')).join('') };
@@ -1357,7 +1366,7 @@ const histHtml = (l, open) => !l.length ? '<div class="muted">لا توجد فح
   ? `<div class="card"><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة · <span class="orate">فحصك</span><div class="sumpre">${esc(x.sum)}</div>${x.items?.length ? `<details style="margin-top:8px"><summary><b>📋 باقي الزيارة كاملة (${ar(x.items.length)} سؤال)</b></summary>${histItems(x.items, x.k, x.pics)}</details>` : '<div class="muted">لا توجد تفاصيل محفوظة لهذا الفحص.</div>'}</div>`
   : `<details class="card" ${open ? 'open' : ''}><summary><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة</summary><div class="sumpre">${esc(x.sum)}</div><div class="muted">الملخص فقط: التفاصيل لصاحب الفحص والمدير.</div></details>`).join('');
 const rateHtml = (h, b) => { const t = rateTag(b); return !t ? h : /<div class="gr">/.test(h) ? h.replace(/(<div class="gr">[\s\S]*?)<\/div>/, `$1<br>${t}</div>`) : h.replace('</h3>', `</h3><div class="gr">${t}</div>`) };
-const rateTag = b => { const r = brRates?.[b.id]; if (!r && brRates && !b.office) return '<span class="orate" style="background:#eee;color:#666">📋 فحوصنا: لا فحوص بعد</span>'; return r ? `<span class="orate">📋 فحوصنا: <b>${ar(r.r)}٪</b>${r.n > 1 ? ` · المتوسط ${ar(r.a)}٪ (${ar(r.n)} فحوص)` : ''}</span>` : '' };
+const rateTag = b => { const r = brRates?.[b.id]; if (!r && brRates && !b.office) return '<span class="orate" style="background:#eee;color:#666">📋 فحوصنا: لا توجد فحوصات بعد</span>'; return r ? `<span class="orate">📋 فحوصنا: <b>${ar(r.r)}٪</b>${r.n > 1 ? ` · المتوسط ${ar(r.a)}٪ (${ar(r.n)} فحوص)` : ''}</span>` : '' };
 async function brFetch(bid) {   // آخر فحص مُنهى للفرع من أي مراقب: الملخص والنسبة والتاريخ فقط
   if (!aCanSync() || brBusy[bid]) return; brBusy[bid] = 1;
   try { const j = await api({ action:'audit.branch', token:session.token, bid }); if (j.ok) { brInfo[bid] = { ...j, got:Date.now() }; if (view === 'audit' && audit?.bid === bid && !audit.sum && !document.activeElement?.matches?.('textarea,input')) auditRedraw() } } catch {} finally { brBusy[bid] = 0 }
@@ -1367,6 +1376,9 @@ const brCard = () => {
   const j = brInfo[audit?.bid]; if (!j?.last) return '';
   return `<details class="card" open><summary><b>📊 آخر فحص مُنهى لهذا الفرع</b> — ${ar(j.last.rate)}٪ مطابقة${j.n > 1 ? ` · المتوسط ${ar(j.avg)}٪ (${ar(j.n)} فحوص)` : ''}</summary><div class="muted">${dFull(j.last.at)}</div><div class="sumpre">${esc(j.last.sum)}</div></details>`;
 };
+const secList = st => [...new Set(st.req.map(q => q.s))], secIdx = n => secList(auditStats()).indexOf(n);
+const secBar = st => { const l = secList(st); if (l.length < 2) return ''; return `<div class="secbar" role="navigation" aria-label="أقسام الفحص">${l.map((n, i) => { const qs = st.req.filter(q => q.s === n), d = qs.filter(q => auditOk(audit.ans[q.id])).length; return `<button type="button" class="${d === qs.length ? 'ok' : ''}" data-asec="${i}">${esc(n.replace(/\s*[(（].*$/, '').replace(/[،:].*$/, '').trim())} <b>${ar(d)}/${ar(qs.length)}</b></button>` }).join('')}</div>` };
+const prevQ = q => audit && fups.find(f => f.qid === q.id && !f.fixedAt && f.aid !== audit.id && (f.bid ? f.bid === audit.bid : f.name === audit.name));
 const prevCard = () => {   // ملاحظات الفحص السابق لنفس الفرع اللي لسه ما اتعدلتش
   const l = fups.filter(f => !f.fixedAt && f.aid !== audit.id && (f.bid ? f.bid === audit.bid : f.name === audit.name)).sort((a, b) => a.at - b.at);
   return l.length ? `<details class="card" open><summary><b>📌 ملاحظات سابقة لم تُعدَّل (${l.length})</b></summary>${l.map(f => `<div class="gd"><div class="muted">${dFull(f.at)}${Date.now() > dueAt(f) ? ' ⚠️ تأخرت عن المهلة' : ''}</div><b>${esc(f.t)}</b><div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div></div>`).join('')}<div class="muted">راجعها في هذه الزيارة وتأكد هل عُدّلت.</div></details>` : '';
@@ -1378,7 +1390,7 @@ function renderAudit() {
     ratesFetch();
     if (auditBr) { const p = brPage(); if (p) return m.innerHTML = p }
     const q = norm(auditQ), list = B.filter(b => (region === 'الكل' || b.region === region) && (!q || norm(b.name + ' ' + b.address + ' ' + (b.alt || '')).includes(q) || skel(norm(b.name)).includes(skel(q))));
-    return m.innerHTML = (audit ? `<div class="card" style="border:2px solid #1e4a8c"><h3>📋 فحص جارٍ: ${esc(audit.name)}</h3><div class="muted">تم ${auditStats().done} من ${auditStats().total}. ما فقدتش شيء، كمّل من مكان ما وقفت.</div><div class="row"><button class="go" data-aresume="1">▶ تابع الفحص</button><button class="kill" data-anew="1">✕ إلغاء الفحص</button></div></div>` : '') + `<div class="card"><h3>🔎 فحص ميداني</h3><div class="muted">اختر الفرع ثم أجب عن كل بند: <b>نعم</b> أو <b>لا</b> أو <b>غير موجود</b>، مع ملاحظة لكل بند وصور عند الحاجة. الصور اختيارية وتُحفظ على هاتفك وتُرفع تلقائيًا للسيرفر ليراها المدير. هذه نسخة تدريبية على قائمة الشركة، وتُستبدل بأسئلة أوديست عند توفرها.</div></div>
+    return m.innerHTML = (audit ? `<div class="card" style="border:2px solid #1e4a8c"><h3>${audit.sum ? '✅ تم إنهاء الفحص' : '📋 فحص قيد التنفيذ'}: ${esc(audit.name)}</h3><div class="muted">${audit.sum ? 'الفحص محفوظ، ويمكنك الرجوع إلى الملخص والتقرير في أي وقت.' : `تم ${ar(auditStats().done)} من ${ar(auditStats().total)}. لم يضِع شيء من عملك، أكمل من حيث توقفت.`}</div><div class="row"><button class="go" data-aresume="1">${audit.sum ? '📝 فتح الملخص والتقرير' : '▶ متابعة الفحص'}</button><button class="kill" data-anew="1">✕ إلغاء الفحص</button></div></div>` : '') + `<div class="card"><h3>🔎 فحص ميداني</h3><div class="muted">اختر الفرع ثم أجب عن كل بند: <b>نعم</b> أو <b>لا</b> أو <b>غير موجود</b>، مع ملاحظة لكل بند وصور عند الحاجة. الصور اختيارية وتُحفظ على هاتفك وتُرفع تلقائيًا للسيرفر ليراها المدير. هذه نسخة تدريبية على قائمة الشركة، وتُستبدل بأسئلة أوديست عند توفرها.</div></div>
       <div class="srow"><input id="auQ" placeholder="ابحث باسم الفرع" value="${esc(auditQ)}"><button class="sbtn" data-dosearch="auQ" aria-label="بحث">🔍 بحث</button></div><div class="chips" style="margin-top:8px">${['الكل', ...new Set(B.map(b => b.region))].map(r => `<button class="${r === region ? 'on' : ''}" data-region="${r}">${r}</button>`).join('')}</div>
       <h2>${list.length} فرع</h2><div id="auList">${list.map(b => pickCard(b, false)).join('')}</div>
       ${apdfs.length ? `<h2>📄 تقاريري الجاهزة (PDF)</h2>${apdfs.map(x => `<div class="card"><b>${esc(x.name)}</b><div class="muted">${dFull(x.at)}</div><div class="row"><button class="go" data-apdfo="${x.aid}">📤 فتح / مشاركة</button><button class="kill" data-apdfdel="${x.aid}">🗑️</button></div></div>`).join('')}` : ''}`;
@@ -1386,19 +1398,19 @@ function renderAudit() {
   const st = auditStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0;
   if (audit.sum) {
     const bad = st.qs.filter(q => ['n', 'x'].includes(audit.ans[q.id]?.v));
-    m.innerHTML = `<button class="card sec" data-aedit="1">→ تعديل الإجابات</button><div class="card"><h3>📝 ملخص الجولة</h3><div class="muted">انسخه في خانة الملخص أول التقرير، فهو أول ما يقرؤه مدير الفرع والمالك والمشرف.</div>
+    m.innerHTML = `<button class="go" data-adone="1" style="margin:0 0 8px">✅ تم، الخروج إلى السجل</button><button class="card sec" data-aedit="1">→ تعديل الإجابات</button><div class="card"><h3>📝 ملخص الجولة</h3><div class="muted">انسخه في خانة الملخص أول التقرير، فهو أول ما يقرؤه مدير الفرع والمالك والمشرف.</div>
       <div class="chips"><button class="on">✅ ${st.yes} نعم</button><button>❌ ${st.no} لا</button><button>⛔ ${st.miss} غير موجود</button></div>
       ${sumBox()}
       </div>
-      ${bad.length ? '<h2>الملاحظات بصورها</h2>' + bad.map(q => `<div class="card ref"><div class="muted">${esc(q.s)}</div>${guideBox(q)}<b>${esc(q.t)}</b>${picsHtml(q.id)}<div>${esc(audit.ans[q.id].note || '')}</div></div>`).join('') : ''}
+      ${bad.length ? '<h2>الملاحظات بصورها</h2>' + bad.map(q => `<div class="card ref"><div class="muted">${esc(q.s)}</div><b>${esc(q.t)}</b>${guideBox(q)}${picsHtml(q.id)}<div>${esc(audit.ans[q.id].note || '')}</div></div>`).join('') : ''}
       <div class="card"><h3>📦 الجرد</h3><textarea id="aQtyText" rows="10" readonly>${esc(qtyText())}</textarea><button class="go" data-acopy="q">نسخ الجرد</button></div>
-      ${fups.some(f => f.aid === audit.id) ? `<div class="card"><b>📌 اتضاف ${fups.filter(f => f.aid === audit.id).length} بند للمتابعة</b><div class="muted">تتابعها مع مشرف الفرع لحد ما يعدّل ويبعتلك صورة «بعد».</div><button class="go" data-agofup="1">فتح المتابعة</button></div>` : ''}
-      <button class="go" data-apdf="1">📄 تقرير PDF بالصور</button><button class="kill" data-anew="1">✔️ إغلاق الفحص (تبقى المتابعة)</button>`;
+      ${fups.some(f => f.aid === audit.id) ? `<div class="card"><b>📌 أُضيف ${ar(fups.filter(f => f.aid === audit.id).length)} بند للمتابعة</b><div class="muted">تابعها مع مشرف الفرع إلى أن يُصحّح ويرسل لك صورة «بعد».</div><button class="go" data-agofup="1">فتح المتابعة</button></div>` : ''}
+      <button class="go" data-apdf="1">📄 تقرير PDF بالصور</button><button class="go alt" data-adone="1">✅ تم، الخروج إلى السجل</button><button class="kill" data-anew="1">🗑️ حذف الفحص من هاتفي (تبقى المتابعة)</button>`;
   } else {
-    m.innerHTML = `<div class="atop"><button data-aback="1" aria-label="رجوع لقائمة الفروع">→ رجوع</button><button class="kill" data-anew="1">✕ إلغاء الفحص</button></div><button class="go" data-afin="1" style="margin:0 0 8px">✔️ إنهاء وعرض الملخص</button><div class="aprog"><div class="card" data-anext="1" role="button" style="cursor:pointer"><b>${esc(audit.name)}</b> <span class="muted">↓ اضغط للانتقال للسؤال التالي</span><div id="aCount" style="font-weight:700">${aCountText(st)}</div><div class="muted" id="aCloud">${aCloudText()}</div><div class="bar"><i id="aBar" style="width:${pct}%"></i></div></div></div>
-      ${brCard()}${prevCard()}
+    m.innerHTML = `<div class="atop"><button data-aback="1" aria-label="رجوع لقائمة الفروع">→ رجوع</button><button class="kill" data-anew="1">✕ إلغاء الفحص</button></div><button class="go" data-afin="1" style="margin:0 0 8px">✔️ إنهاء وعرض الملخص</button><div class="aprog"><div class="card" data-anext="1" role="button" style="cursor:pointer"><b>${esc(audit.name)}</b> <span class="muted">↓ المس للانتقال إلى السؤال التالي</span><div id="aCount" style="font-weight:700">${aCountText(st)}</div><div class="muted" id="aCloud">${aCloudText()}</div><div class="bar"><i id="aBar" style="width:${pct}%"></i></div></div></div>
+      ${brCard()}${prevCard()}${secBar(st)}
       <details class="card" id="aLive" ${auditLive ? 'open' : ''}><summary><b>📝 الملخص</b> <span class="muted" id="aLiveN">${auditLiveN()}</span></summary><div class="muted">يتحدّث فورًا مع كل ملاحظة تكتبها.</div>${sumBox()}</details>
-      ${(() => { let last = ''; return st.req.map(q => (q.s !== last ? (last = q.s, `<h2>${esc(q.s)}</h2>`) : '') + auditCard(q)).join('') })()}
+      ${(() => { let last = ''; return st.req.map(q => (q.s !== last ? (last = q.s, `<h2 id="sec-${secIdx(q.s)}">${esc(q.s)}</h2>`) : '') + auditCard(q)).join('') })()}
       ${(() => { const o = st.qs.filter(q => q.opt); return o.length ? `<details class="card" ${o.some(q => audit.ans[q.id]?.v) ? 'open' : ''}><summary><b>🧺 أماكن المنتجات والمواد الخام (اختياري)</b> <span class="muted">${o.filter(q => audit.ans[q.id]?.v).length} من ${o.length}</span></summary><div class="muted">هل كل منتج أو مادة خام في مكانها الصحيح؟ أجب عمّا فحصته فقط.</div>${o.map(auditCard).join('')}</details>` : '' })()}
       <div class="card"><h3>📦 الجرد</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${qtyList().map(n => `<label>${esc(n)}<input type="number" inputmode="numeric" min="0" data-aqty="${esc(n)}" value="${audit.qty?.[n] ?? ''}"></label>`).join('')}</div></div>
       <div id="aMiss"></div><button class="go" data-afin="1">إنهاء وعرض الملخص</button><button class="kill" data-anew="1">🗑️ إلغاء هذا الفحص</button>`;
@@ -1411,7 +1423,8 @@ async function auditPaintPics() {
     try { if (!auditPics[k]) { const b = await photoGet(phKey(qid, slot)); if (b) auditPics[k] = URL.createObjectURL(b) } if (auditPics[k]) { el.src = auditPics[k]; el.dataset.zoom = auditPics[k] } } catch {}
   }
 }
-function aCountText(st) { return `✅ تم ${ar(st.done)} من ${ar(st.total)} سؤال · ${st.total - st.done ? 'باقي ' + ar(st.total - st.done) : 'تم الانتهاء من كل الأسئلة 🎉'}` }
+const rateMiss = () => Object.entries(RATE).filter(([k]) => audit.rate?.[k] === undefined).map(([, [n]]) => n);   // تقييمات الملخص الناقصة
+function aCountText(st) { return `✅ تم ${ar(st.done)} من ${ar(st.total)} سؤال${st.no ? ` · ❌ ${st.no === 1 ? 'مخالفة واحدة' : st.no === 2 ? 'مخالفتان' : ar(st.no) + (st.no < 11 ? ' مخالفات' : ' مخالفة')}` : ''} · ${st.total - st.done ? 'باقي ' + ar(st.total - st.done) : rateMiss().length ? 'باقي في الملخص: ' + rateMiss().join(' و') : 'اكتمل الفحص 🎉'}` }
 function auditProgress() { const st = auditStats(); $('#aCount').textContent = aCountText(st); $('#aBar').style.width = (st.total ? st.done / st.total * 100 : 0) + '%' }
 function auditRedraw(id) { const y = scrollY; renderAudit(); scrollTo(0, y) }
 document.addEventListener('toggle', e => { if (e.target.id === 'aLive') auditLive = e.target.open }, true);
@@ -1461,8 +1474,8 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-avoice],[data-atpl],[data-aedp],[data-pec]'); if (!b) return; const d = b.dataset;
   if (d.avoice) {
     if (rec) { rec.stop(); return }
-    rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = false; b.textContent = '⏹️ إيقاف الإملاء (اتكلم الآن)';
-    rec.onresult = ev => setNote(d.avoice, [...ev.results].map(r => r[0].transcript).join(' '), true);
+    rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = false; rec.continuous = true; b.textContent = '⏹️ إيقاف الإملاء (تحدّث الآن)';
+    rec.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) { const t = ev.results[i][0].transcript.trim(); if (t) setNote(d.avoice, t, true) } };   // كل جملة تُحفظ فور انتهائها
     rec.onend = () => { rec = null; b.textContent = '🎤 إملاء الملاحظة بالصوت' }; rec.onerror = () => { rec = null; b.textContent = '🎤 إملاء الملاحظة بالصوت'; alert('تعذّر الإملاء. تأكد من إذن الميكروفون ومن الإنترنت.') };
     try { rec.start() } catch { rec = null } return;
   }
@@ -1482,13 +1495,13 @@ document.addEventListener('click', async e => {
     }
   }
 });
-const startAudit = b => { auditList = false; auditBr = null; audit = { id:'a' + Date.now(), bid:b.id, name:b.name, at:Date.now(), ans:{}, sum:false }; auditSave(); auditPics = {}; cfgFetch(true) };
+const startAudit = b => { aOpen.clear(); auditList = false; auditBr = null; audit = { id:'a' + Date.now(), bid:b.id, name:b.name, at:Date.now(), ans:{}, sum:false }; auditSave(); auditPics = {}; cfgFetch(true) };
 document.addEventListener('click', async e => {
   const d = e.target.closest('[data-adelp],[data-arep]')?.dataset; if (!d) return;
   if (d.adelp) { if (!audit || !confirm('حذف هذه الصورة؟ يمكنك إضافة غيرها بعد ذلك.')) return; const [qid, slot] = d.adelp.split('|'); await photoRemove(qid, slot); clearPics(qid); auditSave(); auditRedraw(); cloudSoon(300); return }
   if (d.arep) {
     const b = byId[d.arep]; if (!b) return;
-    if (audit && audit.bid !== b.id && !confirm(`عندك فحص مفتوح لفرع «${audit.name}». هل تريد الانتقال إليه بدل بدء تقرير جديد؟`)) return;
+    if (audit && audit.bid !== b.id && !confirm(`لديك فحص مفتوح لفرع «${audit.name}». هل تريد الانتقال إليه بدل بدء تقرير جديد؟`)) return;
     auditList = false; if (!audit) startAudit(b);
     const vk = day + '|' + b.id; if (done[vk] && !done[vk].ra) visitSet(vk, { ra:Date.now() });   // وقت بدء التقرير مثل «وصلت» و«بدأت الزيارة»
     if (!audit.vkey && done[vk]) { audit.vkey = vk; save('audit', audit) }
@@ -1496,7 +1509,13 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('click', async e => {
-  const d = e.target.closest('[data-aans],[data-andone],[data-hpic],[data-abr],[data-abrback],[data-astart],[data-aback],[data-aresume],[data-aedit],[data-afin],[data-anew],[data-acopy],[data-jump],[data-arate],[data-anext]')?.dataset; if (!d) return;
+  const d = e.target.closest('[data-aans],[data-andone],[data-hpic],[data-abr],[data-abrback],[data-astart],[data-aback],[data-aresume],[data-aedit],[data-afin],[data-anew],[data-acopy],[data-jump],[data-arate],[data-anext],[data-aopen],[data-aclose],[data-asumgo],[data-adone],[data-asec],[data-awa]')?.dataset; if (!d) return;
+  if (d.asec !== undefined) { document.getElementById('sec-' + d.asec)?.scrollIntoView({ block:'start', behavior:'smooth' }); return }
+  if (d.awa) { const t = $('#aSumText'); window.open('https://wa.me/?text=' + encodeURIComponent(t ? t.value : auditText()), '_blank'); return }
+  if (d.adone) { if (unsent()) { e.target.textContent = '⏳ جارٍ رفع الفحص…'; await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv && !(p.slot === 'b' && keep.includes(audit.id + '|' + p.qid))).length; if (lost && !confirm(`⚠️ توجد ${ar(lost)} صورة لم تُرفع إلى الخادم بعد، وقد تضيع إن خرجت الآن. هل تريد الخروج؟`)) { e.target.textContent = '✅ تم، الخروج إلى السجل'; return } photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); document.querySelector('nav [data-v="log"]')?.click(); return scrollTo(0, 0) }
+  if (d.asumgo) { const lv = $('#aLive'); if (lv) { lv.open = true; auditLive = true; lv.scrollIntoView({ block:'start', behavior:'smooth' }) } return }
+  if (d.aopen) { aOpen.add(d.aopen); return auditRedraw() }
+  if (d.aclose) { aOpen.delete(d.aclose); return auditRedraw() }
   if (d.andone) { document.activeElement?.blur?.(); const c = document.getElementById('q-' + d.andone); if (c) { e.target.textContent = '✓ تم'; setTimeout(() => { e.target.textContent = 'تم' }, 1200) } return }
   if (d.hpic) {
     const [k, qid] = d.hpic.split('~'), box = e.target.nextElementSibling, ent = Object.values(brHist).flatMap(h => h.list || []).find(x => x.k === k);
@@ -1511,7 +1530,7 @@ document.addEventListener('click', async e => {
   if (d.aresume) { auditList = false; renderAudit(); return scrollTo(0, 0) }
   if (d.astart) {
     const b = byId[d.astart]; if (!b) return;
-    if (audit) { if (audit.bid !== b.id) return alert(`عندك فحص مفتوح لفرع «${audit.name}». تابعه أو ألغِه أولًا.`); auditList = false; renderAudit(); return scrollTo(0, 0) }
+    if (audit) { if (audit.bid !== b.id) return alert(`لديك فحص مفتوح لفرع «${audit.name}». أكمله أو ألغِه أولًا.`); auditList = false; renderAudit(); return scrollTo(0, 0) }
     startAudit(b);
     const T = todayKey(), vk = T + '|' + b.id;   // مربوط بالجدول: يُضاف لجدول اليوم لو مش موجود، ويُسجَّل وقت بدء التقرير لو الزيارة مسجّلة
     if (!(plan[T] || []).includes(b.id)) { plan[T] = [...(plan[T] || []), b.id]; persist() }
@@ -1519,18 +1538,22 @@ document.addEventListener('click', async e => {
     audit.vkey = vk; save('audit', audit);
     renderAudit(); return scrollTo(0, 0)
   }
-  if (d.aans) { const [id, v] = d.aans.split(':'); (audit.ans[id] ||= {}).v = v; auditSave(); return auditRedraw() }
+  if (d.aans) { const [id, v] = d.aans.split(':'), a = (audit.ans[id] ||= {}), was = a.v; a.v = v; if (v !== 'y' && !a.pr && was !== v) { const q = auditQs().find(x => x.id === id), p = q && suggestPr(q); if (p) { a.pr = p; a.autoPr = true } } auditSave(); return auditRedraw() }
   if (d.arate) { const [k, i] = d.arate.split(':'); (audit.rate ||= {})[k] = +i; if (!audit.edited) audit.sumText = null; auditSave(); const y = scrollY; renderAudit(); return scrollTo(0, y) }
   if (d.aedit) { audit.sum = false; auditSave(); renderAudit(); return scrollTo(0, 0) }
-  if (d.anext) { const q = auditStats().req.find(q => !auditOk(audit.ans[q.id])); const el = q ? document.getElementById('q-' + q.id) : document.querySelector('[data-afin]'); el?.scrollIntoView({ block:'center', behavior:'smooth' }); if (q) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500) } return }
+  if (d.anext) { const q = auditStats().req.find(q => !auditOk(audit.ans[q.id])); if (!q) { const lv = $('#aLive'); if (lv) { lv.open = true; auditLive = true; lv.scrollIntoView({ block:'start', behavior:'smooth' }) } return } const el = q ? document.getElementById('q-' + q.id) : document.querySelector('[data-afin]'); el?.scrollIntoView({ block:'center', behavior:'smooth' }); if (q) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500) } return }
   if (d.jump) { document.getElementById('q-' + d.jump)?.scrollIntoView({ block:'center' }); return }
   if (d.afin) {
     const miss = auditStats().req.filter(q => !auditOk(audit.ans[q.id]));
     if (miss.length) { $('#aMiss').innerHTML = `<div class="card answer no"><b>لا يمكن الإنهاء. ينقص ${miss.length} بند:</b>${miss.slice(0, 12).map(q => `<button class="sec" data-jump="${q.id}">${esc(q.t)}</button>`).join('')}${miss.length > 12 ? '<div class="muted">…وبنود أخرى</div>' : ''}</div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
+    const rm = rateMiss();
+    if (rm.length) { $('#aMiss').innerHTML = `<div class="card answer no"><b>الأسئلة خلصت، لكن الملخص ناقص:</b><div>اختر: ${rm.join(' + ')}</div><button class="sec" data-asumgo="1">📝 الذهاب إلى الملخص</button></div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
+    if (d.afin !== '2') { const stt = auditStats(), bads = stt.qs.filter(q => audit.ans[q.id]?.v === 'n'), nop = bads.filter(q => !phList(q.id).length).length;
+      $('#aMiss').innerHTML = `<div class="card answer"><h3>🧾 مراجعة قبل الإنهاء</h3><div class="chips"><button class="on">✅ ${ar(stt.yes)} مطابق</button><button>❌ ${ar(stt.no)} مخالفة</button><button>⛔ ${ar(stt.miss)} غير موجود</button></div>${bads.length ? bads.map(q => { const a = audit.ans[q.id]; return `<div class="gd"><button class="sec" data-jump="${q.id}"><b>${esc(q.t)}</b></button><div class="muted">${a.pr ? PRI[a.pr] : 'بلا أولوية'} · ${phList(q.id).length ? '📷 ' + ar(phList(q.id).length) : '⚠️ بلا صورة'}</div></div>` }).join('') : '<div class="muted">لا توجد مخالفات.</div>'}${nop ? `<div class="warn">${ar(nop)} ${nop === 1 ? 'مخالفة بلا صورة' : nop === 2 ? 'مخالفتان بلا صورة' : 'مخالفات بلا صور'}. الصور تقوّي التقرير، وإضافتها اختيارية.</div>` : ''}<button class="go" data-afin="2">✔️ تأكيد الإنهاء</button></div>`; return $('#aMiss').scrollIntoView({ block:'center' }) }
     audit.sum = true; audit.end = Date.now(); if (audit.vkey) visitSet(audit.vkey, { rz:audit.end }); auditSave(); fupSync(); renderAudit(); cloudSoon(300); auditPdfSave(); return scrollTo(0, 0);
   }
   if (d.acopy) { const t = $(d.acopy === 'q' ? '#aQtyText' : '#aSumText'); try { await navigator.clipboard.writeText(t.value); e.target.textContent = '✓ تم النسخ' } catch { t.select(); document.execCommand('copy'); e.target.textContent = '✓ تم النسخ' } return }
-  if (d.anew) { if (unsent()) { await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv && !(p.slot === 'b' && keep.includes(audit.id + '|' + p.qid))).length; if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; if (lost && !confirm(`⚠️ في ${lost} صورة لسه ما اترفعتش للسيرفر. لو قفلت دلوقتي ممكن تضيع. تقفل برضه؟`)) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
+  if (d.anew) { if (unsent()) { await cloudSync() } const keep = fups.filter(f => f.aid === audit.id).map(f => f.id), lost = !aCanSync() ? 0 : auditPhotos().filter(p => audit.up?.[p.uk] !== p.pv && !(p.slot === 'b' && keep.includes(audit.id + '|' + p.qid))).length; if (!confirm(keep.length ? 'سيُغلق الفحص وتبقى بنود المتابعة بصورها في تبويب «المتابعة». متابعة؟' : 'سيُحذف هذا الفحص وصوره من هاتفك نهائيًا. متابعة؟')) return; if (lost && !confirm(`⚠️ توجد ${ar(lost)} صورة لم تُرفع إلى الخادم بعد، وقد تضيع إن أغلقت الفحص الآن. هل تريد الإغلاق؟`)) return; photosWipe(audit.id, keep); audit = null; auditPics = {}; localStorage.removeItem('audit'); renderAudit(); return scrollTo(0, 0) }
 });
 
 // رفع الفحص والصور للسيرفر عشان تفضل محفوظة ويشوفها المدير
@@ -1751,6 +1774,11 @@ async function photoDel(k) { try { const db = await auditDb(); db.transaction('p
 async function photosWipeAll() { try { const db = await auditDb(); db.transaction('p', 'readwrite').objectStore('p').clear() } catch {} }
 const dueAt = f => { const h = f.dl !== undefined ? f.dl : (f.pr === undefined ? 72 : 0); return h ? f.at + h * 36e5 : Infinity };   // القديمة ٧٢ ساعة، وبدون أولوية لا مهلة
 const lateN = () => fups.filter(f => !f.fixedAt && Date.now() > dueAt(f)).length;
+let remOn = load('remOn', false), remAt = load('remAt', '10:00'), remDay = load('remDay', '');
+const remCard = () => session?.admin ? '' : `<details class="card rem" ${remOn ? '' : ''}><summary><b>🔔 تذكير يومي</b> <span class="muted">${remOn ? 'مفعّل الساعة ' + remAt : 'غير مفعّل'}</span></summary><label class="tick"><input type="checkbox" id="remOn" ${remOn ? 'checked' : ''}> تفعيل التذكير</label>${remOn ? `<div class="row"><label>الوقت<input type="time" id="remAt" value="${remAt}"></label></div>` : ''}<div class="muted">ينبّهك بالفروع المتبقية في جدولك. يعمل أثناء فتح التطبيق أو بقائه في الخلفية، وقد لا يصلك إن أُغلق تمامًا.</div></details>`;
+function remTick() { if (!remOn || !session || session.admin || typeof Notification === 'undefined' || Notification.permission !== 'granted') return; const now = new Date(), [h, m] = remAt.split(':').map(Number); if (remDay === todayKey() || now.getHours() * 60 + now.getMinutes() < h * 60 + m) return; const left = (plan[todayKey()] || []).filter(id => id !== OFFICE && !ticks[todayKey() + '|' + id] && !done[todayKey() + '|' + id]?.e).length; remDay = todayKey(); save('remDay', remDay); if (!left) return; const body = `تبقّى ${ar(left)} ${left === 1 ? 'فرع' : left === 2 ? 'فرعان' : 'فروع'} في جدول اليوم`; navigator.serviceWorker?.ready.then(r => r.showNotification('جولات الخلية', { body, icon:'icon-192.png', tag:'daily' })).catch(() => { try { new Notification('جولات الخلية', { body }) } catch {} }) }
+setInterval(remTick, 60000);
+document.addEventListener('change', async e => { if (e.target.id === 'remOn') { if (e.target.checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted') { const p = await Notification.requestPermission(); if (p !== 'granted') { e.target.checked = false; return alert('لم يُسمح بالإشعارات. فعّلها من إعدادات المتصفح أو الهاتف.') } } remOn = e.target.checked; save('remOn', remOn); render() } if (e.target.id === 'remAt' && e.target.value) { remAt = e.target.value; save('remAt', remAt); remDay = ''; save('remDay', '') } });
 const lateBanner = () => { const n = lateN(); return n ? `<div class="warn" data-v="fup" role="button" style="cursor:pointer">⚠️ ${n} بند تأخر عن مهلته ولم يُعدَّل. اضغط لفتح المتابعة.</div>` : '' };
 function fupSync() {
   const bad = auditStats().qs.filter(q => ['n', 'x'].includes(audit.ans[q.id]?.v));
@@ -1889,13 +1917,13 @@ function itemCard(x) {
     ${boss ? `<div class="row"><button data-iedit="${x.id}">✏️ تعديل</button><button class="kill" data-idel="${x.id}">🗑️ حذف</button></div>` : ''}</div>`;
 }
 // البحث والسؤال: إجابة من ملفات المرجع نفسها، تعمل بلا إنترنت
-const SYN = { جبن:'جبنه', طحين:'دقيق', لبن:'حليب', سمنه:'سمن', بيضه:'بيض', نوتلا:'نوتيلا', مكسر:'مكسرات', زبده:'زبده', ذبده:'زبده', نوتيلي:'نوتيلا', نوتلي:'نوتيلا', نوتيله:'نوتيلا', نوتله:'نوتيلا', حلي:'حلاوه' };
+const SYN = { جبن:'جبنه', طحين:'دقيق', لبن:'حليب', سمنه:'سمن', بيضه:'بيض', نوتلا:'نوتيلا', مكسر:'مكسرات', زبده:'زبده', ذبده:'زبده', نوتيلي:'نوتيلا', نوتلي:'نوتيلا', نوتيله:'نوتيلا', نوتله:'نوتيلا', حلي:'حلاوه', عيش:'خبز', تلاجه:'ثلاجه', فريزير:'فريزر', فريزه:'فريزر', كارت:'كرت', يونيفورم:'زي', لبس:'زي', تنضيف:'تنظيف', نضافه:'نظافه', نضيف:'نظيف', نضيفه:'نظيف', صراصير:'حشرات', دبان:'ذباب', ذبان:'ذباب', ازاي:'كيف', ازاى:'كيف', ليه:'لماذا', فين:'اين', ايه:'ماذا', مواعين:'ادوات', شغاله:'موظف', عامل:'موظف', عمال:'موظف' };
 const words = s => bare(String(s).replace(/[؟?!،,؛"'«»%\/]/g, ' ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase().split(' ')
   .map(w => w.replace(/^(وال|بال|فال|لل)(?=..)/, '')).map(w => SYN[w] || w).filter(Boolean);
 const STOP = new Set(words('انا احنا لقيت لقينا شفت وجدت منتج المنتج هوا هوه ده دا دي معمد معمدة متعمد متعمدة هل ما ماذا هو هي ايه اية كم كام في من على عن الى او و لا يا لو معتمد معتمدة المعتمد المعتمدة مسموح ممنوع ينفع يصح يجوز استخدم استخدام نستخدم منتج صنف ماركة براند علامة تجارية البديل بديل ده دي هذا هذه عندي عندنا الفرع ممكن اللي الذي انا عاوز اريد نوع انواع شركة'));
 const TOPIC = new Set(words('صلاحية مدة حرارة درجة ثلاجة فريزر تخزين حفظ ساعة يوم ايام طريقة تحضير كيف ازاي غسل نظافة تنظيف استلام فتح اغلاق'));
 const NOTBRAND = new Set(words('او و العبوة فقط كجم مشتريات بحد اقصى كيلو معمل خلية خالد'));
-const same = (a, b) => a === b || (a.length > 2 && b.startsWith(a) && b.length - a.length < 3) || (b.length > 2 && a.startsWith(b) && a.length - b.length < 2);
+const same = (a, b) => a === b || (a.length > 2 && b.startsWith(a) && b.length - a.length < 3) || (b.length > 2 && a.startsWith(b) && a.length - b.length < 2) || (a.length >= 4 && b.length >= 4 && lev(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
 const hasWord = (list, w) => list.some(x => same(w, x));
 function answer(q) {
   const all = allItems(), W = words(q).filter(w => !STOP.has(w));
@@ -2271,7 +2299,7 @@ function render() {
     const days = Array.from({ length:dim }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);   // كل أيام الشهر
     if (!days.includes(day)) day = ym === today.slice(0, 7) ? today : (used.find(d => d.startsWith(ym)) || days[0]);
     const monthName = new Date(yy, mo - 1, 15).toLocaleDateString('ar', { month:'long', year:'numeric' });
-    const banner = `${lateBanner()}${assignedAt ? `<div class="card">📅 جدولك من المدير: من ${shortDate(used[0])} إلى ${shortDate(used.at(-1))}</div>` : ''}<div class="row" style="margin-bottom:10px"><button id="monthBtn">${showMonth ? '↩️ رجوع لعرض اليوم' : '🗓️ عرض الجدول كله'}</button></div>`;
+    const banner = `${lateBanner()}${remCard()}${assignedAt ? `<div class="card">📅 جدولك من المدير: من ${shortDate(used[0])} إلى ${shortDate(used.at(-1))}</div>` : ''}<div class="row" style="margin-bottom:10px"><button id="monthBtn">${showMonth ? '↩️ رجوع لعرض اليوم' : '🗓️ عرض الجدول كله'}</button></div>`;
     if (showMonth) {
       const field = used.filter(d => plan[d].some(id => id !== OFFICE)).length;
       m.innerHTML = banner + `<h2>${field} يوم نزول، ${used.length - field} يوم دوام مكتبي</h2>` + used.map(d => `<div class="card month"><h3>${fullDay(d)}${d === today ? ' (اليوم)' : ''}</h3><div class="muted">${plan[d].some(id => id !== OFFICE) ? `نزول: ${plan[d].filter(id => id !== OFFICE).length} فروع` : 'دوام مكتبي'}</div>${plan[d].map(id => byId[id]).filter(Boolean).map(b => `<div>${done[d + '|' + b.id]?.e || ticks[d + '|' + b.id] ? '✅ ' : '• '}${esc(b.name)}</div>`).join('')}<button data-day="${d}">فتح هذا اليوم</button></div>`).join('');
@@ -2318,8 +2346,8 @@ function render() {
     const found = draft.filter(r => r.pick).length;
     if (boss) { m.innerHTML = distView(); return }
     m.innerHTML = importView() + `<div class="card cmp"><h3>➕ أضف يومًا وفرعًا</h3>
-      <div class="mrow"><input type="date" id="mDate" aria-label="اليوم" value="${addDay || todayKey()}"><select id="mBr" aria-label="الفرع"><option value="">اختر الفرع</option>${[...new Set(B.map(b => b.region))].map(r => `<optgroup label="${esc(r)}">${B.filter(b => b.region === r).map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-      <div class="mrow"><button class="go" id="mAdd">إضافة</button><button id="mOff">🏢 مكتبي</button></div></div>
+      <div class="mrow"><input type="date" id="mDate" aria-label="اليوم" value="${addDay || todayKey()}"><input type="search" id="mBr" aria-label="الفرع" placeholder="🔎 اكتب اسم الفرع" autocomplete="off" enterkeyhint="search"></div>
+      <div id="mBrList" class="brlist" hidden></div><div class="mrow"><button class="go" id="mAdd">إضافة</button><button id="mOff">🏢 مكتبي</button></div></div>
       <details class="card cmp" ${draftText || draft.length ? 'open' : ''}><summary><b>أو الصق جدولك كتابةً</b></summary>
       <div class="muted">اليوم ثم فروعه مفصولة بفاصلة، وللمكتب اكتب «مكتب».</div>
       <textarea id="text" rows="3" placeholder="الأحد: الازدهار، اليرموك&#10;الإثنين: الندى، حطين">${esc(draftText)}</textarea>
@@ -2327,7 +2355,7 @@ function render() {
       ${draft.length ? `<h2>راجع: ${found} من ${draft.length} محدد</h2>` + draft.map((r,i) => `<div class="card">
         <div class="muted">${r.date ? fullDay(r.date) : r.day} — كتبتَ: ${esc(r.seg)}</div>
         ${r.ids.length !== 1 ? `<div class="warn">${r.ids.length ? 'يوجد أكثر من فرع بهذا الاسم، اختر' : 'لم يُعثر على الاسم، اختر من القائمة'}</div>` : ''}
-        <select data-row="${i}"><option value="">— تجاهل السطر —</option>${(r.ids.length > 1 || r.ids[0] === OFFICE ? r.ids.map(id => byId[id]) : B).map(b => `<option value="${b.id}" ${b.id === r.pick ? 'selected' : ''}>${esc(b.name)} (${b.region}) — ${esc(b.address.slice(-28))}</option>`).join('')}</select>
+        ${(r.ids.length > 1 || r.ids[0] === OFFICE ? r.ids.length : B.length) > 8 ? '<input type="search" class="selq" data-selq placeholder="🔎 ابحث باسم الفرع" autocomplete="off">' : ''}<select data-row="${i}"><option value="">— تجاهل السطر —</option>${(r.ids.length > 1 || r.ids[0] === OFFICE ? r.ids.map(id => byId[id]) : B).map(b => `<option value="${b.id}" ${b.id === r.pick ? 'selected' : ''}>${esc(b.name)} (${b.region}) — ${esc(b.address.slice(-28))}</option>`).join('')}</select>
       </div>`).join('') + '<button class="go" id="keep">حفظ الجدول</button>' : ''}`;
   } else {
     m.innerHTML = `<div class="srow"><input id="q" placeholder="ابحث باسم الفرع أو المدينة" value="${esc(query)}"><button class="sbtn" data-dosearch="q" aria-label="بحث">🔍 بحث</button></div>
@@ -2339,7 +2367,7 @@ function render() {
 }
 function renderLog() {
   const list = shown();
-  $('#logList').innerHTML = `<button class="go" id="copy">نسخ السجل المعروض</button><h2 style="margin-top:12px">${list.length} من ${log.length} زيارة</h2>` +
+  $('#logList').innerHTML = `<div class="row"><button class="go" id="copy">نسخ السجل المعروض</button><button class="go alt" id="csv">⬇️ تصدير Excel</button></div><h2 style="margin-top:12px">${list.length} من ${log.length} زيارة</h2>` +
     (list.map(v => `<div class="card"><h3>${esc(byId[v.id]?.name || v.n || '')}</h3><div class="muted">${dateText(v.a)}</div><div class="times">${esc(times(v))}</div>${reviewForm(v)}<div class="row"><button class="kill" data-logdel="${v.a}">🗑️ حذف الزيارة</button></div></div>`).join('') || '<div class="card">لا توجد زيارات مطابقة للتصفية.</div>');
 }
 function renderList() {
@@ -2367,7 +2395,12 @@ document.addEventListener('click', e => {   // «ابدأ الطريق» بيظ�
   const a = e.target.closest('a[data-go]'); if (a) { onway = { [a.dataset.go]: Date.now() }; persist() }
 });
 document.addEventListener('click', e => { if (e.target.dataset?.zoom) zoom(e.target.dataset.zoom) });
+const lev = (a, b) => { if (a === b) return 0; if (Math.abs(a.length - b.length) > 2) return 3; let p = Array.from({ length:b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c } return p[b.length] };
+const fuzzyHit = (hay, q) => { const H = norm(hay).split(/[\s\-–—،,()/]+/).filter(Boolean), Q = norm(q).split(/\s+/).filter(Boolean); return Q.length > 0 && Q.every(t => H.some(h => h.includes(t) || (t.length >= 4 && lev(h.slice(0, t.length + 1), t) <= (t.length >= 7 ? 2 : 1)) || (t.length >= 4 && lev(h, t) <= (t.length >= 7 ? 2 : 1)))) };
+const mBrFind = q => { const n = norm(q).trim(); return n ? B.filter(b => norm(b.name + ' ' + b.region).includes(n)).concat(B.filter(b => !norm(b.name + ' ' + b.region).includes(n) && fuzzyHit(b.name + ' ' + b.region, q))).slice(0, 12) : [] };
 document.addEventListener('input', e => {
+  if (e.target.dataset?.selq !== undefined) { const sel = e.target.nextElementSibling; if (!sel?.options) return; sel._all ||= [...sel.options].map(o => ({ v:o.value, t:o.textContent })); const q = norm(e.target.value).trim(), cur = sel.value; sel.innerHTML = sel._all.filter((o, i) => i === 0 || !q || o.v === cur || norm(o.t).includes(q) || fuzzyHit(o.t, q)).map(o => `<option value="${esc(o.v)}" ${o.v === cur ? 'selected' : ''}>${esc(o.t)}</option>`).join(''); return }
+  if (e.target.id === 'mBr') { const el = e.target, L = $('#mBrList'); delete el.dataset.id; const r = mBrFind(el.value); L.hidden = !r.length; L.innerHTML = r.map(b => `<button type="button" data-mbr="${b.id}">${esc(b.name)} <small>${esc(b.region)}</small></button>`).join(''); if (r.length === 1 && norm(r[0].name) === norm(el.value).trim()) el.dataset.id = r[0].id }
   if (e.target.id in SRCH) { pendQ[e.target.id] = e.target.value; if (e.target.value === '') doSearch(e.target.id) }
   if (e.target.id === 'text') draftText = e.target.value;
   if (e.target.id === 'logFrom') { logFrom = e.target.value; renderLog() }
@@ -2463,7 +2496,8 @@ document.addEventListener('click', async e => {
   else if (t.id === 'logClear') logQ = logFrom = logTo = '';
   else if (d.tick) { if (ticks[d.tick]) delete ticks[d.tick]; else ticks[d.tick] = Date.now(); save(scope('ticks'), ticks); const y = scrollY; render(); scrollTo(0, y); return }
   else if (d.undo) { if (!confirm('هل تريد مسح آخر وقت سجلته؟')) return; stamp(d.undo, +d.id, true) }
-  else if (t.id === 'copy') { try { await navigator.clipboard.writeText(logText()); t.textContent = '✅ تم النسخ' } catch { alert('تعذر النسخ') } return }
+  else if (t.id === 'csv') { const q = v => '"' + String(v ?? '').replace(/"/g, '""').replace(/\n/g, ' ') + '"', rows = [['التاريخ', 'الفرع', 'وصلت', 'بدأت الزيارة', 'انتهت', 'المدة (دقيقة)', 'التقييم', 'الملخص'].map(q).join(',')].concat(shown().map(v => [dayKey(v.a), byId[v.id]?.name || v.n || '', v.a ? clock(v.a) : '', v.s ? clock(v.s) : '', v.e ? clock(v.e) : '', mins(v) ?? '', v.r || '', v.t || ''].map(q).join(','))), url = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\r\n')], { type:'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = url; a.download = 'سجل-الزيارات-' + todayKey() + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return }
+  else if (t.id === 'copy') { try { await navigator.clipboard.writeText(logText()); t.textContent = '✅ تم النسخ' } catch { alert('تعذّر النسخ') } return }
   else if (t.id === 'useFound') return useFound();
   else if (d.del) { plan[day] = plan[day].filter(id => id !== +d.del); persist() }
   else if (d.add) {
@@ -2476,8 +2510,9 @@ document.addEventListener('click', async e => {
     if (load(scope('dirty'), false) && !confirm('توجد تعديلات لم تُحفظ بعد على الخادم. هل تريد الخروج؟')) return;
     api({ action:'logout', token:session.token }).catch(() => {}); return signOut();
   }
+  else if (t.closest?.('[data-mbr]')) { const bt = t.closest('[data-mbr]'), el = $('#mBr'); el.value = byId[bt.dataset.mbr].name; el.dataset.id = bt.dataset.mbr; $('#mBrList').hidden = true; return }
   else if (t.id === 'mAdd' || t.id === 'mOff') {
-    const d0 = $('#mDate').value, id = t.id === 'mOff' ? OFFICE : +$('#mBr').value; if (!d0) return alert('اختر اليوم'); if (!id) return alert('اختر الفرع');
+    const d0 = $('#mDate').value, id = t.id === 'mOff' ? OFFICE : +($('#mBr').dataset.id || (mBrFind($('#mBr').value).length === 1 ? mBrFind($('#mBr').value)[0].id : 0)); if (!d0) return alert('اختر اليوم'); if (!id) return alert('اختر الفرع');
     plan[d0] = [...new Set([...(plan[d0] || []), id])]; day = addDay = d0; save(scope('addDay'), addDay); view = 'today'; persist();
   }
   else if (t.id === 'addOffice') { const d0 = day || todayKey(); plan[d0] = [...new Set([...(plan[d0] || []), OFFICE])]; day = d0; persist() }
@@ -2571,17 +2606,18 @@ document.addEventListener('click', async e => {
 });
 // مؤشر الفروع للمدير: آخر فحص ونسبة المطابقة والاتجاه
 let perfAt = 0;
+const spark = ser => { const W = 160, H = 38, pad = 5, mx = Math.max(100, ...ser), mn = Math.min(0, ...ser), X = i => pad + i * (W - 2 * pad) / (ser.length - 1), Y = v => H - pad - (v - mn) / (mx - mn || 1) * (H - 2 * pad), pts = ser.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '); return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="تطور المطابقة في آخر ${ar(ser.length)} فحوص: ${ser.map(ar).join('، ')}"><polyline points="${pts}" fill="none" stroke="#1e4a8c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${ser.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === ser.length - 1 ? 3.5 : 2.2}" fill="${i === ser.length - 1 ? '#1f9d55' : '#1e4a8c'}"/>`).join('')}</svg><div class="muted" style="margin-top:-2px">المطابقة في آخر ${ar(ser.length)} فحوص: ${ser.map(v => ar(v) + '٪').join(' ← ')}</div>` };
 function perfView() {
   if (Date.now() - perfAt > 20000) { perfAt = Date.now(); refreshBoss().then(() => { if (view === 'admin' && aTab === 'perf') render() }) }
   const rate = a => { const t = a.yes + a.no + a.miss; return t ? Math.round(a.yes / t * 100) : 0 }, by = {};
   audits.filter(a => a.fin !== 0).sort((a, b) => a.at - b.at).forEach(a => (by[a.bid] ||= []).push(a));
-  const rows = Object.values(by).map(l => { const last = l.at(-1), pv = l.at(-2); return { last, n:l.length, r:rate(last), d:pv ? rate(last) - rate(pv) : null, open:last.no + last.miss } }).sort((a, b) => a.r - b.r);
+  const rows = Object.values(by).map(l => { const last = l.at(-1), pv = l.at(-2); return { last, n:l.length, r:rate(last), d:pv ? rate(last) - rate(pv) : null, open:last.no + last.miss, ser:l.slice(-6).map(rate) } }).sort((a, b) => a.r - b.r);
   const seen = new Set(Object.keys(by).map(Number)), never = B.filter(b => !b.office && !seen.has(b.id));
   const avg = rows.length ? Math.round(rows.reduce((t, r) => t + r.r, 0) / rows.length) : 0;
   return `<div class="card"><h3>📊 مؤشر الفروع</h3><div class="muted">من آخر ${audits.length} تقرير فحص. الترتيب من الأضعف مطابقة للأقوى.</div><div class="chips"><button class="on">${rows.length} فرع مفحوص</button><button>متوسط المطابقة ${avg}٪</button><button>${never.length} لم يُفحص</button></div><button class="go" data-wk="1">📄 ملخص الأسبوع (PDF)</button></div>
     ${rows.map(r => `<div class="card ${r.r >= 90 ? 'done' : ''}"><div class="top"><b>${esc(r.last.n)}</b><span class="state ${r.r >= 90 ? 'ok' : ''}">${r.r}٪</span></div>
       <div class="muted">آخر فحص ${dFull(r.last.at)} · ${esc(r.last.who)} · ${r.n} فحص</div>
-      <div>${r.d === null ? 'فحص أول' : r.d > 0 ? '📈 تحسّن +' + r.d : r.d < 0 ? '📉 تراجع ' + r.d : '➖ ثابت'} · ${r.open} ملاحظة في آخر فحص</div>
+      ${r.ser.length > 1 ? spark(r.ser) : ''}<div>${r.d === null ? 'فحص أول' : r.d > 0 ? '📈 تحسّن +' + r.d : r.d < 0 ? '📉 تراجع ' + r.d : '➖ ثابت'} · ${r.open} ملاحظة في آخر فحص</div>
       <button class="go" data-aud="${esc(r.last.k)}">📋 فتح آخر تقرير</button></div>`).join('') || '<div class="card muted">لا توجد تقارير فحص بعد.</div>'}
     ${never.length ? `<details class="card"><summary>🔍 فروع لم تُفحص بعد (${never.length})</summary>${never.map(b => `<div class="muted">${esc(b.name)}</div>`).join('')}</details>` : ''}`;
 }
