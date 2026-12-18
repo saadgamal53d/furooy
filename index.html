@@ -167,6 +167,7 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
   #refBody{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
   #refBody>:is(h2,.go,.chips,.warn,.muted,form,.answer,.row,[data-gpage],img.page,.sec){grid-column:1/-1}
   #refBody>.card.sec{grid-column:auto}
+  #refBody>.mgrid,#refBody>:has(>.mgrid){grid-column:1/-1}#refBody .mgrid{grid-template-columns:repeat(4,1fr)}
   #rTabs button{flex:1 1 auto}
   .card{padding:16px 18px}
   #modal .sheet{max-width:560px}
@@ -181,7 +182,7 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
   main>#q{max-width:none}
 }
 @media (min-width:1400px){ main:has(#list,#adminList,#logList){max-width:1360px} #list,#adminList,#logList{grid-template-columns:repeat(3,1fr)} }
-@media (min-width:1500px){ main,#install{max-width:1240px} #refBody{grid-template-columns:1fr 1fr 1fr} }
+@media (min-width:1500px){ main,#install{max-width:1240px} #refBody{grid-template-columns:1fr 1fr 1fr}  #refBody .mgrid{grid-template-columns:repeat(5,1fr)} }
 /* الفحص الميداني */
 .aud{position:fixed;inset:0;z-index:60;background:#f8f3e5;overflow:auto;padding:12px 12px 90px}#audView .go{margin-bottom:10px}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
