@@ -246,14 +246,14 @@ nav .on{background:#1e4a8c;color:#fff}
  nav button::before{font-size:20px;line-height:1;content:'•'}
  body{padding-bottom:92px}
 }
-#ver{position:absolute;top:calc(env(safe-area-inset-top) + 4px);left:8px;font:normal 8px/1 system-ui,sans-serif;color:#fff;opacity:.45;letter-spacing:.3px;pointer-events:none}
+#ver{position:absolute;top:calc(env(safe-area-inset-top) + 4px);inset-inline-start:8px;font:normal 8px/1 system-ui,sans-serif;color:#fff;opacity:.45;letter-spacing:.3px;pointer-events:none}
 /* THEME2-END */
 .exports{border:1px solid #d7e2f3;border-top:4px solid #1e4a8c}.exports h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.exports h3 span{letter-spacing:1px;background:#eef4fd;color:#1b457f;font-size:13px;border-radius:7px;padding:5px 10px}.exports label{display:flex;gap:8px;align-items:center;font-weight:600;color:#304f72}.exports input{flex:1;min-width:0;color:#1e4a8c}.exports #pdfScope,.exports p{font-size:13px;color:#425d74;margin-top:10px;line-height:1.65}.exports .row button{padding:11px 6px;font-size:15px}.exports p{border-top:1px solid #e3eaf2;padding-top:8px}.chips button[disabled][data-arate]{opacity:1}
 
 nav [data-v=all]::before{content:none}
 .branchMark{width:23px;height:23px;display:block;flex:none;color:inherit}
 #noticeBell:not([hidden]){display:grid;place-items:center}
-#noticeBell{position:absolute;top:calc(env(safe-area-inset-top) + 19px);left:19px;width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid #ffffff42;background:#ffffff16;color:white;border-radius:11px;z-index:2}
+#noticeBell{position:absolute;top:calc(env(safe-area-inset-top) + 19px);inset-inline-start:19px;width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid #ffffff42;background:#ffffff16;color:white;border-radius:11px;z-index:2}
 #noticeBell::before{content:"";position:absolute;inset:-6px;border-radius:14px}#noticeBell svg{width:18px;height:18px}
 #noticeCount{position:absolute;top:-7px;right:-7px;padding:0 3px;background:#ffce78;border:2px solid #1e4a8c;border-radius:25px;min-width:17px;color:#152d57;font:800 11px/14px system-ui}
 #notices{padding:15px 16px;margin:auto;width:min(490px,94vw);max-height:82vh;max-height:82dvh;border:0;overflow:auto;overscroll-behavior:contain;background:#f6f8fc;color:#233854;border-radius:23px;box-shadow:0 15px 45px #03163533;text-align:right}
@@ -304,7 +304,7 @@ nav [data-v=all]::before{content:none}
 .actionRow .late{color:#a3312a}.actionRow .pending{color:#905000}.actionRow .resolved{color:#12765b}
 .fileTools button{background:#e8effb;color:#174789}
 @media(min-width:1000px){
-  header #bar{margin-left:43px}#noticeBell{top:50%;transform:translateY(-50%);left:21px}
+  header #bar{margin-left:43px}#noticeBell{top:50%;transform:translateY(-50%);inset-inline-start:21px}
   nav{overflow-y:auto;align-items:stretch}
   nav button{flex-direction:row;gap:12px;justify-content:flex-start;padding-inline:17px;max-width:100%;white-space:normal;min-height:52px}
   nav button::before{width:24px;flex:none;font-size:20px;line-height:1.2;text-align:center}
@@ -513,7 +513,7 @@ body.out #login h3{font-size:1.42rem}
 
 #install,#out,#idea,header #tools #net{display:none!important}.demoBox{max-width:540px;width:calc(100% - 24px);margin:16px auto 0;color:#244974;font-size:14px;text-align:center}.demoBox div{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}.demoBox select{width:auto;padding:6px 10px;font-size:14px}.demoBox input{width:auto;vertical-align:middle}.demoBox label{display:block;margin:0}.demoBox strong{font-size:14px}header{padding-top:14px!important;padding-bottom:18px!important}header #logo{width:55px;height:auto}#who .row2{display:none}
 </style>
-<style id="languageStyle50">#language50{white-space:nowrap;min-width:5.2rem;border:1px solid #a8bdd8;background:#fff;color:#173967;font-weight:750;padding:.45rem .65rem;border-radius:.8rem}
+<style id="languageStyle50">#language50{position:absolute;top:calc(env(safe-area-inset-top) + 15px);inset-inline-end:16px;z-index:3;white-space:nowrap;min-width:5.2rem;border:1px solid #a8bdd8;background:#fff;color:#173967;font-weight:750;padding:.45rem .65rem;border-radius:.8rem}
 html[lang=en] body,html[lang=en] button,html[lang=en] input,html[lang=en] textarea,html[lang=en] select{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 html[lang=en] body{direction:ltr;text-align:start}
 html[lang=en] .card,html[lang=en] .aq,html[lang=en] .main,html[lang=en] dialog,html[lang=en] #bellPanel{direction:ltr;text-align:start}
@@ -667,7 +667,7 @@ new MutationObserver(entries=>{
  for(const n of pending)translate(n);
 }).observe(doc,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
 function bind(){
- const wrap=document.querySelector('#demoSwitch')?.parentElement;if(!wrap)return;
+ const wrap=document.querySelector('header');if(!wrap)return;
  const b=document.createElement('button');b.type='button';b.id='language50';wrap.appendChild(b);
  b.addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem(storage,lang)}catch{}applyLanguage()});
  applyLanguage();
