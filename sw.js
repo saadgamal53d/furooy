@@ -1,15 +1,41 @@
-// يشتغل من غير نت: ملفات التطبيق محفوظة على الجهاز
-const C='b-1b263496', L='libs';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','apple-touch-icon.png'].map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==L&&x!=='ref'&&x!=='pics').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const r=e.request, u=new URL(r.url), own=u.origin===location.origin;
-  if(r.method!=='GET'||u.pathname.endsWith('.bin')||!(own||/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(u.hostname)))return;
-  const box=own?C:L;
-  const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();e.waitUntil(caches.open(box).then(c=>c.put(r,copy)))}return res});
-  const saved=()=>caches.match(r,{ignoreSearch:own}).then(m=>m||(r.mode==='navigate'?caches.match('./'):undefined));
-  e.waitUntil(net.catch(()=>{}));
-  // ملفات التطبيق: النت الأول، ولو اتأخر ٤ ثواني أو فصل ناخد المحفوظ. الخطوط والمكتبات: المحفوظ الأول
-  const slow=new Promise(ok=>setTimeout(ok,4000)).then(saved).then(m=>m||net);
-  e.respondWith(own?Promise.race([net,slow]).catch(()=>saved().then(m=>m||Response.error())):saved().then(m=>m||net));
+// V50 staging shell is self-contained. This worker never handles the original app or off-site traffic.
+const base=new URL(self.registration.scope);
+const shell=new URL('index.html',base).href;
+const prefix='jolat-v50-production-shell:'+base.pathname+':';
+const cacheName=prefix+'20261221-production-01';
+const shellDB='jolat-v50-production-offline-shell';
+const slot=base.pathname;
+async function idb(mode,work){
+ const db=await new Promise((ok,no)=>{
+   const r=indexedDB.open(shellDB,1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('shells');
+   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);
+ });
+ try{return await new Promise((ok,no)=>{
+   const tx=db.transaction('shells',mode),r=work(tx.objectStore('shells'));
+   tx.oncomplete=()=>ok(r.result);tx.onabort=tx.onerror=()=>no(tx.error||r.error);
+ })}finally{db.close()}
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const response=await fetch(new Request(shell,{cache:'reload'}));
+ if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error('Invalid app shell');
+ await (await caches.open(cacheName)).put(shell,response.clone());
+ // A sibling worker may clear the origin's CacheStorage. Keep an independent offline fallback.
+ const record={body:await response.blob(),headers:[...response.headers].filter(([n])=>['content-type','content-security-policy','content-language'].includes(n))};
+ await idb('readwrite',store=>store.put(record,slot));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==cacheName)await caches.delete(k);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const url=new URL(event.request.url);
+ if(event.request.method!=='GET'||event.request.mode!=='navigate'||url.origin!==base.origin||
+    (url.pathname!==base.pathname&&url.pathname!==base.pathname+'index.html'))return;
+ event.respondWith((async()=>{
+   try{const cached=await (await caches.open(cacheName)).match(shell);if(cached)return cached}catch{}
+   try{const stored=await idb('readonly',store=>store.get(slot));if(stored)return new Response(stored.body,{headers:stored.headers})}catch{}
+   return fetch(event.request);
+ })());
 });
