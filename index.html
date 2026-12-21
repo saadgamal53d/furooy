@@ -3472,6 +3472,105 @@ async function openComplaints(){
  };
  await refresh();
 }
+/* Daily inventory table: same products, order and sub-columns as the company's daily-inventory sheet; filled automatically from the inventory written inside each finished inspection. Admin sees/edits all branches, an inspector only his own visits. */
+const invWords={add:['➕ إضافة سجل','➕ Add record'],manual:['يدوي','Manual'],addHint:['سجّل جردًا يدويًا من غير فحص. يظهر في الجدول بعلامة «يدوي».','Record an inventory by hand without an inspection. It appears in the table marked «Manual».'],noBranches:['لا توجد فروع مسندة لك في جدولك الحالي.','No branches are assigned to you in your current schedule.'],pickBranch:['اختر الفرع','Select a branch'],emptyAdd:['اكتب رقمًا واحدًا على الأقل.','Enter at least one number.'],addSaved:['تم حفظ السجل.','Record saved.'],forbidden:['هذا الفرع غير مسند لك.','This branch is not assigned to you.'],table:['جدول الجرد','Inventory table'],heading:['الجرد اليومي','Daily inventory'],intro:['جدول الجرد بنفس ترتيب الشيت، يُملأ تلقائيًا من الجرد المكتوب داخل كل فحص بعد إرسال التقرير. اضغط على أي خانة لتعديلها.','The inventory table follows the sheet layout and is filled automatically from the inventory written inside each inspection once the report is sent. Tap any cell to edit it.'],
+ month:['الشهر','Month'],branch:['الفرع','Branch'],all:['كل الفروع','All branches'],show:['عرض الجرد','Show inventory'],load:['جارٍ جمع الجرد…','Loading inventory…'],
+ none:['لا توجد فحوص مكتملة في هذا الشهر.','No completed inspections this month.'],date:['التاريخ','Date'],br:['الفرع','Branch'],
+ copy:['نسخ','Copy'],share:['مشاركة','Share'],pdf:['حفظ PDF','Save PDF'],copied:['تم النسخ.','Copied.'],offline:['يلزم اتصال بالإنترنت.','Internet connection required.'],
+ err:['تعذّر إتمام العملية. حاول مرة أخرى.','The operation failed. Try again.'],saved:['تم الحفظ.','Saved.'],bad:['اكتب رقمًا صحيحًا فقط.','Enter a valid number only.'],
+ range:['اختر شهرًا صحيحًا.','Pick a valid month.'],more:['عُرض أول ٥٠٠ فحص فقط.','Only the first 500 inspections are shown.'],title:['الجرد','Inventory'],
+ carton:['كرتون','Carton'],piece:['حبة','Piece'],bag:['كيس','Bag'],unlinked:['فرع غير مربوط باسم الشيت','Branch not linked to a sheet name'],
+ note:['الخانات المظلّلة غير مربوطة بالفحص بعد (الوحدة مختلفة أو لا توجد خانة في الفحص) وتُكتب يدويًا.','Shaded cells are not linked to the inspection yet (different unit or no inspection field); they are entered by hand.'],
+ aud:['كل تعديل يُسجَّل باسم من عدّله ووقته.','Every edit is recorded with who made it and when.']};
+const invText=k=>(invWords[k]||[k,k])[document.documentElement.lang==='en'?1:0];
+/* groups in the sheet's order; n = inspection item that feeds the unit column (null = no inspection field); unit = the sheet column's unit */
+const INV_GROUPS=[{n:36,ar:'الجبن',en:'Cheese',u:'piece'},{n:37,ar:'خ خلية',en:'Cell mix',u:'piece'},{n:null,ar:'خ كرواسون',en:'Croissant mix',u:'piece'},{n:39,ar:'خ كيك',en:'Cake mix',u:'piece'},{n:38,ar:'خ/الحبة الكامله',en:'Whole-grain mix',u:'bag'},{n:41,ar:'خ/بسبوسة حليب محموس',en:'Basbousa toasted-milk mix',u:'bag'},{n:42,ar:'كرميل',en:'Caramel',u:'bag'},{n:43,ar:'شيرا',en:'Sheera',u:'bag'},{n:44,ar:'حليب محموس',en:'Toasted milk',u:'piece'},{n:45,ar:'حليب مكثف',en:'Condensed milk',u:'piece'}];
+let invAuto=[];   // items the SERVER auto-fills (inspection unit = column unit and item confirmed); everything else stays empty until typed by hand
+/* branch names as written in the sheet, in sheet order; bid only where the match is certain, null = left unlinked until confirmed */
+const INV_SHEET_BRANCHES=[['ام القرى',null],['الريان',null],['الامير سلطان',null],['مخطط الرياض',null],['الواحه',78],['الحمدانيه',74],['الروابي',72],['طيبه',82],['الصالحيه',null],['ابرق الرغامه',84],['ابحر الشماليه',77],['الحرازات',70],['التسير',null],['السنابل',75],['الاجاويد',81],['الخمره',79],['الوزيريه',null],['النسيم',null],['الصفا',null],['المروه',68],['الربوه',73],['الروضه',null],['البترجي',null],['الفيحاء',129]];
+const invOrder=new Map(INV_SHEET_BRANCHES.map(([n,b],i)=>[b,i]).filter(([b])=>b));
+const invSheetName=new Map(INV_SHEET_BRANCHES.filter(x=>x[1]).map(([n,b])=>[b,n]));
+const invDate=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(ms);
+const invCell=(e,g,col)=>{const k=g.n+':'+col;if(g.n&&k in e.ed)return e.ed[k];return col==='u'&&g.n&&invAuto.includes(g.n)&&e.v[g.n]!=null?e.v[g.n]:'';};
+const invButton=()=>`<button class="go alt" type="button" data-inv-table>${invText('table')}</button>`;
+document.addEventListener('click',e=>{if(session&&e.target.closest('[data-inv-table]'))openInventoryDigest();});
+new MutationObserver(()=>document.querySelectorAll('[data-inv-table]').forEach(e=>e.textContent=invText('table'))).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+async function openInventoryDigest(){
+ const dialog=opsHistoryDialog('events'),owner=session,t=invText,en=document.documentElement.lang==='en';dialog.classList.add('opsFeatures50');dialog.querySelector('h2').textContent=t('heading');
+ const body=dialog.querySelector('section');body.style.display='block';
+ const now=invDate(Date.now()).slice(0,7);
+ const ctl='style="display:grid;gap:10px;margin:10px 0;width:100%;max-width:none;box-sizing:border-box"';
+ body.innerHTML=`<p>${t('intro')}</p><div ${ctl}><label>${t('month')}<input type="month" data-i-month value="${esc(now)}" max="${esc(now)}"></label><label>${t('branch')}<select data-i-branch><option value="">${t('all')}</option></select></label><button type="button" class="go" data-i-go style="width:100%">${t('show')}</button><button type="button" class="go alt" data-i-add style="width:100%">${t('add')}</button></div><div data-i-addbox hidden></div><div data-i-out role="status"></div>`;
+ const out=body.querySelector('[data-i-out]');let all=[],model=[],assigned=null,addRid='',loaded=false;
+ const gname=g=>en?g.en:g.ar,uname=g=>t(g.u);
+ const branchName=e=>invSheetName.get(e.bid)||e.n;
+ const fmtDay=d=>new Intl.DateTimeFormat(en?'en-GB':'ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'gregory',timeZone:'Asia/Riyadh'}).format(Date.parse(d+'T12:00:00+03:00'));
+ function groups(list){const m=new Map();list.forEach(e=>{const d=invDate(e.at);(m.get(d)||m.set(d,[]).get(d)).push(e)});
+  return [...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,es])=>[d,es.sort((a,b)=>(invOrder.has(a.bid)?invOrder.get(a.bid):999)-(invOrder.has(b.bid)?invOrder.get(b.bid):999)||a.at-b.at)]);}
+ function draw(){
+  if(!model.length){out.innerHTML=`<p>${t('none')}</p>`;return;}
+  const th=(x,cs,rs,cls)=>`<th${cs?` colspan="${cs}"`:''}${rs?` rowspan="${rs}"`:''}${cls?` class="${cls}"`:''}>${esc(x)}</th>`;
+  const head=`<tr>${th(t('date'),0,2,'inv-s')}${th(t('br'),0,2,'inv-s')}${INV_GROUPS.map(g=>th(gname(g),2)).join('')}</tr><tr>${INV_GROUPS.map(g=>th(t('carton'))+th(uname(g))).join('')}</tr>`;
+  const rows=groups(model).map(([d,es])=>es.map((e,i)=>{
+   const cells=INV_GROUPS.map(g=>['c','u'].map(col=>{const v=invCell(e,g,col),dead=!g.n,pending=g.n&&col==='u'&&!invAuto.includes(g.n);
+    return `<td class="${dead?'inv-x':pending?'inv-p':''}">${dead?'':`<input class="inv-in" inputmode="decimal" dir="ltr" data-i-k="${esc(e.k)}" data-i-n="${g.n}" data-i-c="${col}" value="${esc(v)}" aria-label="${esc(gname(g)+' – '+(col==='c'?t('carton'):uname(g))+' – '+branchName(e))}">`}</td>`}).join('')).join('');
+    return `<tr>${i?'':`<td class="inv-d" rowspan="${es.length}">${esc(fmtDay(d))}</td>`}<td class="inv-b${invSheetName.has(e.bid)?'':' inv-u'}"${invSheetName.has(e.bid)?'':` title="${esc(t('unlinked'))}"`}>${esc(branchName(e))}${e.manual?` <small class="inv-m">${esc(t('manual'))}</small>`:''}</td>${cells}</tr>`}).join('')).join('');
+  out.innerHTML=`<style>.inv-w{overflow:auto;max-width:100%;border:1px solid #cfd6e4;border-radius:8px}.inv-t{border-collapse:collapse;direction:ltr;font-size:12px;min-width:max-content}.inv-t th,.inv-t td{border:1px solid #c5cddd;padding:2px 4px;text-align:center;white-space:nowrap}.inv-t th{background:#2b57a7;color:#fff;font-weight:700;padding:5px 6px}.inv-d{background:#fffbd6;font-weight:700;min-width:130px}.inv-b{background:#fff;font-weight:600;min-width:104px;text-align:right!important}@media(max-width:700px){.inv-t th.inv-s:first-child,.inv-d{position:sticky;left:0;z-index:2;min-width:0;width:68px;max-width:68px;white-space:normal;font-size:10.5px;padding:2px}.inv-t th.inv-s:nth-child(2),.inv-b{position:sticky;left:68px;z-index:2;min-width:0;width:84px;max-width:84px;white-space:normal;font-size:11.5px}.inv-t th.inv-s{z-index:3}.inv-in{width:46px}}.inv-u{color:#8a5a00}.inv-in{width:54px;border:0;background:transparent;text-align:center;font:inherit;padding:4px 2px;min-height:30px}.inv-t td{background:#eaf3df}.inv-t td:nth-child(odd){}.inv-p{background:#f0e6d2!important}.inv-x{background:#e4e4e4!important}.inv-m{background:#8a5a00;color:#fff;border-radius:6px;padding:0 5px;font-size:10px}.inv-in:focus{outline:2px solid #2b57a7;background:#fff}</style><div class="inv-w"><table class="inv-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="muted">${t('note')}<br>${t('aud')}</p><div class="row"><button type="button" class="go" data-i-copy>${t('copy')}</button><button type="button" class="go alt" data-i-share>${t('share')}</button><button type="button" class="go alt" data-i-pdf>${t('pdf')}</button></div><div data-i-msg role="status"></div>`;
+ }
+ function fillBranches(){const sel=body.querySelector('[data-i-branch]'),keep=sel.value,m=new Map();all.forEach(e=>m.set(String(e.bid),branchName(e)));sel.innerHTML=`<option value="">${t('all')}</option>`+[...m.entries()].sort((a,b)=>a[1].localeCompare(b[1],'ar')).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('');if(m.has(keep))sel.value=keep;}
+ const applyBranch=()=>{const br=body.querySelector('[data-i-branch]').value;model=all.filter(e=>!br||String(e.bid)===br);draw();};
+ async function collect(){
+  if(!navigator.onLine){out.textContent=t('offline');return;}
+  const m=body.querySelector('[data-i-month]').value;if(!/^\d{4}-\d{2}$/.test(m)){out.textContent=t('range');return;}
+  const [y,mo]=m.split('-').map(Number),nx=mo===12?`${y+1}-01`:`${y}-${String(mo+1).padStart(2,'0')}`;
+  const from=Date.parse(m+'-01T00:00:00+03:00'),to=Date.parse(nx+'-01T00:00:00+03:00');
+  out.textContent=t('load');
+  let j;try{j=await api({action:'inventory.digest',token:owner.token,from,to});}catch{out.textContent=t('err');return;}
+  if(!dialog.isConnected||owner!==session)return;
+  if(!j?.ok){out.textContent=t('err');return;}
+  loaded=true;invAuto=j.auto||[];assigned=j.assigned===undefined?null:j.assigned;all=j.list.map(r=>({manual:!!r.manual,k:r.k,at:r.at,n:r.n,bid:r.bid,who:r.who,v:r.v||{},ed:r.ed||{}}));
+  fillBranches();applyBranch();if(j.more)out.insertAdjacentHTML('afterbegin',`<p>${t('more')}</p>`);
+ }
+ const lines=()=>groups(model).map(([d,es])=>fmtDay(d)+'\n'+es.map(e=>'  '+branchName(e)+(e.who?' — '+e.who:'')+'\n'+INV_GROUPS.flatMap(g=>['c','u'].map(c=>[g,c,invCell(e,g,c)])).filter(x=>x[2]!=='').map(([g,c,v])=>`   • ${gname(g)} (${c==='c'?t('carton'):uname(g)}): ${v}`).join('\n')).join('\n')).join('\n\n');
+ async function openAdd(){
+  const box=body.querySelector('[data-i-addbox]');if(!box.hidden){box.hidden=true;return;}
+  if(!loaded)await collect();
+  if(!loaded){return;}
+  const allowed=B.filter(x=>Number(x.id)>0&&Number(x.id)!==9999&&!x.office&&(assigned===null||assigned.includes(Number(x.id))));
+  box.hidden=false;addRid='';
+  box.innerHTML=allowed.length?`<p>${t('addHint')}</p><form data-i-addform style="display:grid;gap:8px"><label>${t('branch')}<select name="branch" required><option value="">${t('pickBranch')}</option>${allowed.map(x=>`<option value="${Number(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label>${t('date')}<input name="date" type="date" required value="${esc(todayKey())}" max="${esc(todayKey())}"></label>${INV_GROUPS.filter(g=>g.n).map(g=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end"><b>${esc(gname(g))}</b><label>${t('carton')}<input inputmode="decimal" dir="ltr" name="c${g.n}" maxlength="9"></label><label>${esc(uname(g))}<input inputmode="decimal" dir="ltr" name="u${g.n}" maxlength="9"></label></div>`).join('')}<button class="go" type="submit">${t('add').replace('➕ ','')}</button><small role="status" data-i-addmsg></small></form>`:`<p>${t('noBranches')}</p>`;
+ }
+ body.onsubmit=async e=>{const form=e.target.closest('[data-i-addform]');if(!form)return;e.preventDefault();const f=form.elements,msg=form.querySelector('[data-i-addmsg]'),values={};
+  INV_GROUPS.filter(g=>g.n).forEach(g=>{const u=f['u'+g.n].value.trim(),c=f['c'+g.n].value.trim();if(u||c)values[g.n]={u,c};});
+  if([...Object.values(values)].some(v=>[v.u,v.c].some(x=>x&&!/^\d{1,6}(\.\d{1,2})?$/.test(x)))){msg.textContent=t('bad');return;}
+  if(!Object.keys(values).length){msg.textContent=t('emptyAdd');return;}
+  if(!navigator.onLine){msg.textContent=t('offline');return;}
+  if(!addRid)addRid='inv-'+crypto.randomUUID();const btn=form.querySelector('button[type=submit]');btn.disabled=true;
+  try{const br=B.find(x=>String(x.id)===f.branch.value);const j=await api({action:'inventory.add',token:owner.token,requestId:addRid,branch:Number(f.branch.value),date:f.date.value,name:br?br.name:'',values});
+   if(!j?.ok)throw Error(j?.error||'x');body.querySelector('[data-i-month]').value=f.date.value.slice(0,7);form.reset();addRid='';msg.textContent=t('addSaved');await collect();}
+  catch(ex){msg.textContent=t(ex.message==='forbidden'?'forbidden':'err');}finally{btn.disabled=false;}
+ };
+ body.onclick=async e=>{
+  if(e.target.closest('[data-i-add]'))return openAdd();
+  if(e.target.closest('[data-i-go]'))return collect();
+  const msg=()=>body.querySelector('[data-i-msg]'),txt=()=>`${t('title')}\n\n${lines()}`;
+  if(e.target.closest('[data-i-copy]')){try{await navigator.clipboard.writeText(txt());msg().textContent=t('copied');}catch{msg().textContent=t('err');}}
+  else if(e.target.closest('[data-i-share]')){const x=txt();try{if(navigator.share)await navigator.share({text:x});else open('https://wa.me/?text='+encodeURIComponent(x),'_blank','noopener');}catch{}}
+  else if(e.target.closest('[data-i-pdf]')){try{const blob=await textPdf('خلية خالد — الجرد',body.querySelector('[data-i-month]').value,groups(model).map(([d,es])=>({h:fmtDay(d),rows:es.flatMap(en2=>[{t:branchName(en2)+(en2.who?' — '+en2.who:''),b:1}].concat(INV_GROUPS.flatMap(g=>['c','u'].map(c=>[g,c,invCell(en2,g,c)])).filter(x=>x[2]!=='').map(([g,c,v])=>({t:`${gname(g)} (${c==='c'?t('carton'):uname(g)}): ${v}`}))))})));
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inventory.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}catch{msg().textContent=t('err');}}
+ };
+ body.onchange=async e=>{
+  if(e.target.matches('[data-i-branch]'))return applyBranch();
+  const inp=e.target.closest('.inv-in');if(!inp)return;
+  const rec=all.find(x=>x.k===inp.dataset.iK),n=inp.dataset.iN,c=inp.dataset.iC,val=inp.value.trim(),was=rec?invCell(rec,INV_GROUPS.find(g=>String(g.n)===n),c):'';
+  const msg=body.querySelector('[data-i-msg]');
+  if(val!==''&&!/^\d{1,6}(\.\d{1,2})?$/.test(val)){inp.value=was;if(msg)msg.textContent=t('bad');return;}
+  if(!navigator.onLine){inp.value=was;if(msg)msg.textContent=t('offline');return;}
+  try{const j=await api({action:'inventory.edit',token:owner.token,key:inp.dataset.iK,n:Number(n),col:c,value:val});
+   if(!j?.ok)throw 0;rec.ed[n+':'+c]=val;if(msg)msg.textContent=t('saved');}catch{inp.value=was;if(msg)msg.textContent=t('err');}
+ };
+}
+
 document.addEventListener('click',e=>{if(session&&e.target.closest('[data-ops-complaints]'))openComplaints();});
 new MutationObserver(()=>document.querySelectorAll('[data-ops-complaints]').forEach(e=>e.textContent=complaintText('heading'))).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
@@ -3528,7 +3627,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-fph]
 function renderFup() {
   const open = fups.filter(f => !f.fixedAt), done = fups.filter(f => f.fixedAt), list = fupTab === 'open' ? open : done, by = {};
   list.sort((a, b) => a.at - b.at).forEach(f => (by[f.name] ||= []).push(f));
-  $('#main').innerHTML = `${complaintButton()}${stockButton()}${workButton50()}<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
+  $('#main').innerHTML = `${complaintButton()}${stockButton()}${invButton()}${workButton50()}<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
     (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>${fupTab === 'open' ? `<button class="go" data-fwa="${esc(n)}">📲 إرسال الملاحظات لمشرف الفرع (واتساب)</button><button class="sec" data-fph="${esc(n)}">📞 ${supPh[(a[0] || {}).bid] ? 'تغيير رقم المشرف' : 'حفظ رقم المشرف'}</button>` : ''}` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
   fupPaint();
 }
@@ -4004,7 +4103,7 @@ function render() {
   $('#who').innerHTML = API && session ? `<span><span>مرحبًا،</span> <bdi data-ui-original>${esc(session.name)}</bdi></span><span class="row2"><button id="out">تسجيل الخروج</button></span>` : '';
   document.body.classList.toggle('out', !!locked);
   document.body.classList.toggle('limited50',!!session?.limited);
-  if(session?.limited){m.innerHTML=`<div class="card"><h2>متابعات الفروع</h2><p>${esc(session.limited.replace('#',' · '))}</p>${complaintButton()}${stockButton()}${workButton50()}</div>`;return}
+  if(session?.limited){m.innerHTML=`<div class="card"><h2>متابعات الفروع</h2><p>${esc(session.limited.replace('#',' · '))}</p>${complaintButton()}${stockButton()}${invButton()}${workButton50()}</div>`;return}
   if (locked) {
     m.innerHTML = `<form class="card login" id="login"><h3>تسجيل الدخول</h3><p>سجّل الدخول للوصول إلى جدول الزيارات والتقارير.</p>
       <label for="user">اسم المستخدم</label><input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" enterkeyhint="next">
@@ -4492,7 +4591,7 @@ function mfView(){
   const list=groups[mfTab]||groups.open;
   return `<div class="profileTop"><h2>متابعات المراقبين</h2><button id="aRefresh">تحديث</button></div>
     ${mfError?'<div class="warn">'+esc(mfError)+'</div>':''}
-    ${complaintButton()}${stockButton()}${workButton50()}<section class="card teamStatus"><label>المراقب<select id="mfPerson"><option value="">كل المراقبين</option>
+    ${complaintButton()}${stockButton()}${invButton()}${workButton50()}<section class="card teamStatus"><label>المراقب<select id="mfPerson"><option value="">كل المراقبين</option>
     ${[...names].map(([user,name])=>`<option value="${esc(user)}" ${user===mfPerson?'selected':''}>${esc(name)} · ${esc(user)}</option>`).join('')}</select></label>
     ${!mfPerson?`<div class="muted">المتابعات المفتوحة لكل مراقب</div><div class="personPills">${[...names].map(([user,name])=>`<button data-mfperson="${esc(user)}">${esc(name)} <b>${ar(counts.get(user)||0)}</b></button>`).join('')}</div>`:
        `<button data-profile-user="${esc(mfPerson)}">ملف المراقب</button>`}
@@ -4759,7 +4858,7 @@ function dashboard50(rows){
  const days=Math.max(1,+load(scope('stale50'),30)||30),cutoff=Date.now()-days*86400000;
  const done=rows.filter(v=>v.state==='done').length,crit=mfups.filter(f=>f.pr==='c'&&!f.fixedAt),late=mfups.filter(f=>!f.fixedAt&&Date.now()>dueAt(f)),sent=mfups.filter(f=>f.sentAt&&!f.reviewed);
  const stale=allBranch50().filter(b=>!audits.some(a=>a.fin&&(+a.bid===+b.id||a.n===b.name)&&a.at>=cutoff));
- return `${complaintButton()}${stockButton()}${workButton50()}<div class="clock50">${[['زيارات اليوم',done+' / '+rows.length,'log','good'],['ملاحظات حرجة',crit.length,'critical','danger'],['تجاوزت المهلة',late.length,'late','bad'],['بانتظار المراجعة',sent.length,'review','wait']].map(([t,n,k,c])=>`<button data-dashboard50="${k}"><small>${t}</small><strong><span class="state50 ${n?c:'ok'}">${n}</span></strong></button>`).join('')}</div>
+ return `${complaintButton()}${stockButton()}${invButton()}${workButton50()}<div class="clock50">${[['زيارات اليوم',done+' / '+rows.length,'log','good'],['ملاحظات حرجة',crit.length,'critical','danger'],['تجاوزت المهلة',late.length,'late','bad'],['بانتظار المراجعة',sent.length,'review','wait']].map(([t,n,k,c])=>`<button data-dashboard50="${k}"><small>${t}</small><strong><span class="state50 ${n?c:'ok'}">${n}</span></strong></button>`).join('')}</div>
  <details class="card"><summary>فروع بلا فحص مسجّل منذ ${ar(days)} يومًا · ${ar(stale.length)}</summary><label>عدد الأيام<input type="number" id="stale50" min="1" max="365" value="${days}"></label><p class="muted">حسب الفحوص المتاحة في سجل المدير</p>${stale.map(x=>esc(x.name)).join('، ')||'لا توجد فروع متأخرة'}</details>
  <div id="focus50"></div>`
 }
