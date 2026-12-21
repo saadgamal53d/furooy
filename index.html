@@ -789,7 +789,7 @@ function rebuildPast() {   // الزيارة المنفذة تفضل في يوم
 const upgrade = () => { plan = toDateKeys(plan, planWeek); done = toDateKeys(done, planWeek); onway = toDateKeys(onway, planWeek); rebuildPast() };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbxomCuMaV6KHQn5j2zjsP0lPvf63ukX7Rj1lOx6p2QIFJut8HucMZy_sPubdYrDS1l3/exec";
+const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbztJE5x6RSxwFhebiPtU7Hrk_sFGRFdDoyUg8xFcf_vjHgov6h0YSZIjkwgDm7TW2-L/exec";
 const API = STAGE_ENDPOINT || "./__not_configured";   // رابط الـ Web app؛ فاضي = من غير حسابات
 let session = (() => { try { return JSON.parse(appStore.getItem('session')) } catch { return null } })();
 const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
@@ -3338,7 +3338,7 @@ function fupSync() {
   });
   fupSave();
 }
-const opsNoteWords={title:['ملاحظات المتابعة','Follow-up notes'],new:['ملاحظة المعالجة','Resolution note'],save:['حفظ الملاحظة','Save note'],history:['الملاحظات المحفوظة','Saved notes'],pending:['محفوظة هنا، بانتظار الرفع','Saved here, waiting to sync'],done:['حُفظت الملاحظة','Note saved'],empty:['لا توجد ملاحظات بعد','No notes yet'],error:['تعذّر التحميل. افتح الملاحظات وحاول مجددًا.','Could not load. Reopen notes to try again.'],missing:['ستُرفع بعد حفظ بند الفحص على الخادم','Will sync after the inspection item is uploaded'],failed:['الملاحظة لم تُرفع. راجع الاتصال وحالة الفحص.','Note could not sync. Check the connection and inspection status.'],storage:['تعذّر الحفظ على الجهاز. انسخ النص قبل إغلاق الصفحة.','Unable to save on this device. Copy the text before closing.'],required:['اكتب ملاحظة أولًا.','Write a note first.']};
+const opsNoteWords={offline:["التعديل والحذف يحتاجان اتصالاً بالإنترنت.", "Editing and deleting require an internet connection."],conflict:["الملاحظة اتغيرت من جهاز تاني. افتحها تاني وحاول من جديد.", "The note changed on another device. Reopen it and try again."],soft:["ستختفي الملاحظة، وسيبقى سجل التعديلات والصور والفحص.", "The note will be hidden. Its history, photos and inspection will be kept."],cancel:["إلغاء", "Cancel"],confirm:["تأكيد الحذف", "Confirm deletion"],deleteEvent:["حُذفت", "Deleted"],editEvent:["عُدلت", "Edited"],addEvent:["أُضيفت", "Added"],events:["سجل التعديلات", "Edit history"],del:["حذف", "Delete"],edit:["تعديل", "Edit"],title:['ملاحظات المتابعة','Follow-up notes'],new:['ملاحظة المعالجة','Resolution note'],save:['حفظ الملاحظة','Save note'],history:['الملاحظات المحفوظة','Saved notes'],pending:['محفوظة هنا، بانتظار الرفع','Saved here, waiting to sync'],done:['حُفظت الملاحظة','Note saved'],empty:['لا توجد ملاحظات بعد','No notes yet'],error:['تعذّر التحميل. افتح الملاحظات وحاول مجددًا.','Could not load. Reopen notes to try again.'],missing:['ستُرفع بعد حفظ بند الفحص على الخادم','Will sync after the inspection item is uploaded'],failed:['الملاحظة لم تُرفع. راجع الاتصال وحالة الفحص.','Note could not sync. Check the connection and inspection status.'],storage:['تعذّر الحفظ على الجهاز. انسخ النص قبل إغلاق الصفحة.','Unable to save on this device. Copy the text before closing.'],required:['اكتب ملاحظة أولًا.','Write a note first.']};
 const opsNoteText=k=>opsNoteWords[k][document.documentElement.lang==='en'?1:0];
 const opsNoteLabel=k=>`<span data-ops-label="${k}">${opsNoteText(k)}</span>`;
 const opsNoteOwner=()=>session?.user;
@@ -3358,12 +3358,12 @@ async function opsNoteShow(box){
  function display(saved,unavailable=false){
   if(!log.isConnected||id!==opsNoteOwner())return;
   const uniq=new Map(saved.filter(x=>x.target===target).map(n=>[n.id,n]));
-  const rows=[...uniq.values()].map(n=>`<article><bdi>${esc(n.byName||'')}</bdi> <small>${esc(opsNoteWhen(n.at))}</small><p dir="auto">${esc(n.text)}</p></article>`);
+  const rows=[...uniq.values()].map(opsHistoryRow);
   for(const n of pend)if(![...uniq.values()].some(x=>x.id.endsWith(':'+n.requestId)))rows.push(`<article><small>${opsNoteText(n.status||'pending')}</small><p dir="auto">${esc(n.text)}</p></article>`);
   log.innerHTML=rows.join('')||`<small>${opsNoteText(unavailable?'error':'empty')}</small>`;
  }
  display(Object.values(confirmed));
- try{const j=await opsNoteApi('ops.notes.list',{targets:[target]});display(j.notes||[]);}catch{display(Object.values(confirmed),true);}
+ try{const j=await opsNoteApi('ops2.notes.list',{targets:[target]});if(id!==opsNoteOwner())return;const current=[...(j.notes||[]),...(j.deleted||[])], known=opsNoteRead('known',id);for(const n of Object.values(known))if(n.target===target)delete known[n.id];for(const n of current)known[n.id]=n;try{opsNoteStore('known',known,id);}catch{}display(current);}catch{display(Object.values(confirmed),true);}
 }
 async function opsNoteSync(){
  const id=opsNoteOwner();if(opsNoteSyncing||!id||!navigator.onLine)return;
@@ -3371,7 +3371,7 @@ async function opsNoteSync(){
  try{for(const entry of Object.values(queue)){
   if(id!==opsNoteOwner())break;
   try{
-   const {note}=await opsNoteApi('ops.notes.add',{target:entry.target,text:entry.text,requestId:entry.requestId});
+   const {note}=await opsNoteApi('ops2.notes.add',{target:entry.target,text:entry.text,requestId:entry.requestId});
    const known=opsNoteRead('known',id);known[note.id]=note;opsNoteStore('known',known,id);
    const latest=opsNoteRead('queue',id);delete latest[entry.requestId];opsNoteStore('queue',latest,id);
    document.querySelectorAll('[data-ops-note]').forEach(s=>{if(s.dataset.opsNote===entry.target){opsNoteStatus(s,'done');if(s.querySelector('details')?.open)opsNoteShow(s);}});
@@ -3399,9 +3399,35 @@ document.addEventListener('click',e=>{
  const fix=e.target.closest('[data-ffix]');if(fix&&session)opsNoteEnqueue(fix.closest('div.card')?.querySelector('[data-ops-note]'),true);
 
 },true);
-new MutationObserver(()=>{document.querySelectorAll('[data-ops-label]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsLabel));document.querySelectorAll('[data-ops-status]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsStatus));}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(()=>{document.querySelectorAll('[data-ops-label]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsLabel));document.querySelectorAll('[data-ops-status]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsStatus));document.querySelectorAll('[data-ops-note] details[open]').forEach(x=>opsNoteShow(x.closest('[data-ops-note]')));}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 window.addEventListener('online',opsNoteSync);
 setInterval(()=>{if(session&&Object.keys(opsNoteRead('queue')).length)opsNoteSync();},45000);
+function opsHistoryRow(n){
+ const mine=n.action!=='delete'&&(session.admin||(n.author||n.by)===session.user);
+ const btn=(a,label)=>`<button class="go alt" type="button" data-ops-change="${a}">${opsNoteLabel(label)}</button>`;
+ return `<article data-ops-note-id="${esc(n.id)}"><bdi>${esc(n.byName||'')}</bdi> <small>${esc(opsNoteWhen(n.at))}</small>${n.action==='delete'?`<p>${opsNoteLabel('deleteEvent')}</p>`:`<p dir="auto">${esc(n.text)}</p>`}<div class="row opsChanges50">${mine?btn('edit','edit')+btn('delete','del'):''}${btn('history','events')}</div></article>`;
+}
+function opsHistoryDialog(title){
+ const box=document.createElement('dialog');box.className='flow50';box.dir=document.documentElement.dir;box.dataset.uiOriginal='';box.innerHTML=`<h2>${opsNoteLabel(title)}</h2><section></section><button type="button" class="go alt" data-ops-close>${opsNoteLabel('cancel')}</button>`;
+ box.querySelector('[data-ops-close]').onclick=()=>box.close();box.onclose=()=>box.remove();document.body.append(box);box.showModal();return box;
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ops-change]'), user=opsNoteOwner(); if(!b||!user)return;
+ const outer=b.closest('[data-ops-note]'),id=b.closest('[data-ops-note-id]').dataset.opsNoteId,target=outer.dataset.opsNote, kind=b.dataset.opsChange,note=opsNoteRead('known')[id];
+ if(!note)return;
+ const dlg=opsHistoryDialog(kind==='history'?'events':kind==='edit'?'edit':'del'),body=dlg.querySelector('section');
+ if(!navigator.onLine){body.textContent=opsNoteText('offline');return;}
+ if(kind==='history'){
+  try{const r=await opsNoteApi('ops2.notes.history',{target,noteId:id});if(!dlg.isConnected||user!==opsNoteOwner())return;const labels={add:'addEvent',edit:'editEvent',delete:'deleteEvent'};body.innerHTML=(r.events||[]).map(n=>`<article><b>${opsNoteText(labels[n.action]||'editEvent')}</b> · ${esc(opsNoteWhen(n.at))}<br><bdi>${esc(n.byName||'')}</bdi>${n.text?`<p dir="auto">${esc(n.text)}</p>`:''}</article>`).join('')||`<p>${opsNoteText('empty')}</p>`;}catch{body.textContent=opsNoteText('error');}return;
+ }
+ body.innerHTML=`${kind==='edit'?`<label>${opsNoteLabel('new')}<textarea maxlength="600" rows="4" dir="auto">${esc(note.text)}</textarea></label>`:`<p>${opsNoteLabel('soft')}</p>`}<button class="go" type="button">${opsNoteLabel(kind==='edit'?'save':'confirm')}</button><small role="status"></small>`;
+ const requestId='note-'+crypto.randomUUID(), commit=body.querySelector('button');
+ commit.onclick=async()=>{const text=body.querySelector('textarea')?.value.trim()||'',status=body.querySelector('small');if(user!==opsNoteOwner())return dlg.close();if(kind==='edit'&&!text){status.textContent=opsNoteText('required');return;}
+  commit.disabled=true;
+  try{await opsNoteApi('ops2.notes.'+kind,{target,noteId:id,requestId,revision:note.revision,text});dlg.close();await opsNoteShow(outer);}
+  catch(e){status.textContent=opsNoteText(e.message==='conflict'?'conflict':navigator.onLine?'failed':'offline');if(e.message!=='conflict')commit.disabled=false;else opsNoteShow(outer);}
+ };
+});
 
 function fupCard(f) {
   const left = dueAt(f) - Date.now(), h = Math.round(Math.abs(left) / 36e5);
