@@ -528,6 +528,7 @@ html[lang=en] .mnav{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(
 html[lang=en] .mnav b{text-align:center}
 html[lang=en] #language50{min-width:0;font-size:.82rem}
 
+.opsNote50{margin-block:12px;padding:10px 12px;border:1px solid #c9d9eb;border-radius:14px;background:#f4f8fd;color:#1a3553;font-size:14px;text-align:start;min-width:0}.opsNote50>label{display:block;font-weight:700}.opsNote50 textarea{display:block;width:100%;min-height:54px;margin-block:6px;border-radius:8px}.opsNote50 button{min-height:40px;margin-block:4px}.opsNote50 summary{min-height:34px;cursor:pointer;font-weight:700;line-height:34px}.opsNote50 article{border-inline-start:3px solid #315e92;padding:5px 9px;margin:6px 0;background:#fff;border-radius:8px}.opsNote50 p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.opsNote50 small{display:inline;color:#405b74}.opsNote50>small:not(:empty){display:block;margin:4px 0}
 /* Explicit slots keep the logo, notifications and language switch separate in both directions. */
 header#appHeader50{display:grid;grid-template-columns:auto minmax(0,1fr) 44px auto;
  grid-template-areas:'logo title bell lang' 'logo sub bell lang' 'logo offline bell lang' 'bar bar bar bar';
@@ -788,7 +789,7 @@ function rebuildPast() {   // الزيارة المنفذة تفضل في يوم
 const upgrade = () => { plan = toDateKeys(plan, planWeek); done = toDateKeys(done, planWeek); onway = toDateKeys(onway, planWeek); rebuildPast() };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbxMNxNd52trZRcFXMrzFHPqWXBOM1zZ8NkEyLn1mVn3Gq2d8RFM95qukL45k7pf5LW3/exec";
+const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbxomCuMaV6KHQn5j2zjsP0lPvf63ukX7Rj1lOx6p2QIFJut8HucMZy_sPubdYrDS1l3/exec";
 const API = STAGE_ENDPOINT || "./__not_configured";   // رابط الـ Web app؛ فاضي = من غير حسابات
 let session = (() => { try { return JSON.parse(appStore.getItem('session')) } catch { return null } })();
 const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
@@ -2153,7 +2154,7 @@ function taskCard50(t,reviewer){
  const button=(a,label)=>`<button class="go alt" data-operation50="${a}">${label}</button>`;
  return `<article data-key50="${esc(t.id)}"><b>${esc(t.branch)} · ${states50[t.state]}</b>
  <small>${esc(t.who)} · ${dayKey(t.at)} ${t.priority?esc(PRI[t.priority]||''):''} ${Number(t.hours)>0?' · المهلة '+ar(t.hours)+' ساعة':''}</small>
- <h3>${esc(t.t)}</h3><p>${esc(t.note)}</p>
+ <h3>${esc(t.t)}</h3><p>${esc(t.note)}</p>${opsNoteCard(t.id)}
  ${t.reason?`<p>${esc(t.actor)} · ${esc(t.reason)}</p>`:''}${t.warning?`<p>قرار الإدارة · ${esc(t.warning)}</p>`:''}
  <div class="limits50">${t.before?button('b','صورة قبل'):''}${t.after?button('a','صورة بعد'):''}</div><div data-media50></div>
  ${boss||(!reviewer&&!pending&&!closed)?`<label>${boss?'سبب القرار':'وصف المعالجة'}<textarea maxlength="500" rows="2"></textarea></label>
@@ -3337,6 +3338,71 @@ function fupSync() {
   });
   fupSave();
 }
+const opsNoteWords={title:['ملاحظات المتابعة','Follow-up notes'],new:['ملاحظة المعالجة','Resolution note'],save:['حفظ الملاحظة','Save note'],history:['الملاحظات المحفوظة','Saved notes'],pending:['محفوظة هنا، بانتظار الرفع','Saved here, waiting to sync'],done:['حُفظت الملاحظة','Note saved'],empty:['لا توجد ملاحظات بعد','No notes yet'],error:['تعذّر التحميل. افتح الملاحظات وحاول مجددًا.','Could not load. Reopen notes to try again.'],missing:['ستُرفع بعد حفظ بند الفحص على الخادم','Will sync after the inspection item is uploaded'],failed:['الملاحظة لم تُرفع. راجع الاتصال وحالة الفحص.','Note could not sync. Check the connection and inspection status.'],storage:['تعذّر الحفظ على الجهاز. انسخ النص قبل إغلاق الصفحة.','Unable to save on this device. Copy the text before closing.'],required:['اكتب ملاحظة أولًا.','Write a note first.']};
+const opsNoteText=k=>opsNoteWords[k][document.documentElement.lang==='en'?1:0];
+const opsNoteLabel=k=>`<span data-ops-label="${k}">${opsNoteText(k)}</span>`;
+const opsNoteOwner=()=>session?.user;
+const opsNoteRead=(part,id=opsNoteOwner())=>{try{return id?JSON.parse(appStore.getItem(id+':ops-note-'+part))||{}:{}}catch{return {}}};
+function opsNoteStore(part,values,id=opsNoteOwner()){if(!id)throw Error('session');appStore.setItem(id+':ops-note-'+part,JSON.stringify(values));}
+function opsNoteCard(target,editable=false){
+ const drafts=editable?opsNoteRead('drafts'):{},field=editable?`<label>${opsNoteLabel('new')}<textarea rows="2" maxlength="600" dir="auto" data-ops-note-draft>${esc(drafts[target]||'')}</textarea></label><button class="go alt" type="button" data-ops-note-save>${opsNoteLabel('save')}</button><small role="status"></small>`:'';
+ return `<section class="opsNote50" data-ui-original data-ops-note="${esc(target)}">${field}<details><summary>${opsNoteLabel(editable?'history':'title')}</summary><div data-ops-note-log></div></details></section>`;
+}
+function opsNoteStatus(box,k){const e=box?.querySelector(':scope>small');if(e){e.dataset.opsStatus=k;e.textContent=opsNoteText(k);}}
+let opsNoteSyncing=false;
+async function opsNoteApi(action,body){const j=await api({action,token:session.token,...body});if(!j.ok)throw Error(j.error||'server');return j;}
+function opsNoteWhen(ms){return new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'ar-SA',{calendar:'gregory',dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(ms);}
+async function opsNoteShow(box){
+ const log=box?.querySelector('[data-ops-note-log]');if(!log||!session)return;
+ const target=box.dataset.opsNote, id=opsNoteOwner(),local=opsNoteRead('queue',id),confirmed=opsNoteRead('known',id),pend=Object.values(local).filter(x=>x.target===target);
+ function display(saved,unavailable=false){
+  if(!log.isConnected||id!==opsNoteOwner())return;
+  const uniq=new Map(saved.filter(x=>x.target===target).map(n=>[n.id,n]));
+  const rows=[...uniq.values()].map(n=>`<article><bdi>${esc(n.byName||'')}</bdi> <small>${esc(opsNoteWhen(n.at))}</small><p dir="auto">${esc(n.text)}</p></article>`);
+  for(const n of pend)if(![...uniq.values()].some(x=>x.id.endsWith(':'+n.requestId)))rows.push(`<article><small>${opsNoteText(n.status||'pending')}</small><p dir="auto">${esc(n.text)}</p></article>`);
+  log.innerHTML=rows.join('')||`<small>${opsNoteText(unavailable?'error':'empty')}</small>`;
+ }
+ display(Object.values(confirmed));
+ try{const j=await opsNoteApi('ops.notes.list',{targets:[target]});display(j.notes||[]);}catch{display(Object.values(confirmed),true);}
+}
+async function opsNoteSync(){
+ const id=opsNoteOwner();if(opsNoteSyncing||!id||!navigator.onLine)return;
+ const queue=opsNoteRead('queue',id);if(!Object.keys(queue).length)return;opsNoteSyncing=true;
+ try{for(const entry of Object.values(queue)){
+  if(id!==opsNoteOwner())break;
+  try{
+   const {note}=await opsNoteApi('ops.notes.add',{target:entry.target,text:entry.text,requestId:entry.requestId});
+   const known=opsNoteRead('known',id);known[note.id]=note;opsNoteStore('known',known,id);
+   const latest=opsNoteRead('queue',id);delete latest[entry.requestId];opsNoteStore('queue',latest,id);
+   document.querySelectorAll('[data-ops-note]').forEach(s=>{if(s.dataset.opsNote===entry.target){opsNoteStatus(s,'done');if(s.querySelector('details')?.open)opsNoteShow(s);}});
+  }catch(e){
+   if(id!==opsNoteOwner())break;const fresh=opsNoteRead('queue',id);if(!fresh[entry.requestId])continue;
+   const status=e.message==='inspection_pending'?'missing':['forbidden','invalid','not_followup','conflict'].includes(e.message)?'failed':'pending';
+   fresh[entry.requestId].status=status;try{opsNoteStore('queue',fresh,id);}catch{}
+   document.querySelectorAll('[data-ops-note]').forEach(s=>{if(s.dataset.opsNote===entry.target)opsNoteStatus(s,status);});
+  }
+ }}finally{opsNoteSyncing=false;}
+}
+function opsNoteEnqueue(box,quiet=false){
+ const field=box?.querySelector('[data-ops-note-draft]'),text=field?.value.trim();if(!text){if(!quiet)opsNoteStatus(box,'required');return;}
+ try{const id=opsNoteOwner(),target=box.dataset.opsNote,q=opsNoteRead('queue',id),draft=opsNoteRead('drafts',id),requestId='note-'+crypto.randomUUID();
+  q[requestId]={requestId,target,text,status:'pending'};opsNoteStore('queue',q,id);
+  delete draft[target];try{opsNoteStore('drafts',draft,id);}catch{} field.value='';opsNoteStatus(box,'pending');
+  const details=box.querySelector('details');if(details.open)opsNoteShow(box);else details.open=true;
+  opsNoteSync();
+ }catch{opsNoteStatus(box,'storage');}
+}
+document.addEventListener('input',e=>{const field=e.target.closest('[data-ops-note-draft]');if(!field||!session)return;const box=field.closest('[data-ops-note]'),d=opsNoteRead('drafts'); if(field.value)d[box.dataset.opsNote]=field.value;else delete d[box.dataset.opsNote];try{opsNoteStore('drafts',d);}catch{opsNoteStatus(box,'storage');}});
+document.addEventListener('toggle',e=>{if(e.target.open&&e.target.closest('[data-ops-note]'))opsNoteShow(e.target.closest('[data-ops-note]'));},true);
+document.addEventListener('click',e=>{
+ const add=e.target.closest('[data-ops-note-save]');if(add&&session){opsNoteEnqueue(add.closest('[data-ops-note]'));return;}
+ const fix=e.target.closest('[data-ffix]');if(fix&&session)opsNoteEnqueue(fix.closest('div.card')?.querySelector('[data-ops-note]'),true);
+
+},true);
+new MutationObserver(()=>{document.querySelectorAll('[data-ops-label]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsLabel));document.querySelectorAll('[data-ops-status]').forEach(x=>x.textContent=opsNoteText(x.dataset.opsStatus));}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('online',opsNoteSync);
+setInterval(()=>{if(session&&Object.keys(opsNoteRead('queue')).length)opsNoteSync();},45000);
+
 function fupCard(f) {
   const left = dueAt(f) - Date.now(), h = Math.round(Math.abs(left) / 36e5);
   const clock = f.fixedAt ? `✅ تمت المعالجة بتاريخ ${tmFull(f.fixedAt)}` : left === Infinity ? '⏳ بدون مهلة محددة' : left > 0 ? `⏳ متبقي ${ar(h)} ساعة من المهلة` : `⚠️ تأخر ${ar(h)} ساعة عن المهلة`;
@@ -3346,6 +3412,7 @@ function fupCard(f) {
     : `<button class="go" data-ffix="${f.id}">تسجيل المعالجة</button><div class="muted">يُسجَّل وقت التعديل عند الضغط. الصورة بعد المعالجة اختيارية:</div><div class="row"><label class="go alt">📷 ${f.after ? 'صوّر من جديد' : 'صورة بعد المعالجة'}<input type="file" accept="image/*" capture="environment" data-fphoto="${f.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" data-fphoto="${f.id}" hidden></label></div>`;
   return `<div class="card ref aq ${f.fixedAt ? 'ok' : ''}"><div class="muted">${esc(f.s)} · فُحص ${dFull(f.at)}</div><b>${esc(f.t)}</b>${f.pr ? ` <b>${PRI[f.pr]}</b>` : ''}<div>${f.v === 'x' ? '⛔ غير موجود: ' : ''}${esc(f.note || '')}</div>
     <div class="fpair"><figure>${f.noB ? '<div class="apic empty">لا توجد صورة قبل</div>' : `<img class="apic" data-fpic="${f.id}" alt="قبل">`}<figcaption>قبل</figcaption></figure><figure>${after}<figcaption>بعد</figcaption></figure></div>
+    ${opsNoteCard(session.user+'|'+f.id,true)}
     <div class="astat ${f.fixedAt ? 'yes' : ''}">${clock}</div><div class="muted" data-fcloud="${f.id}">${fupCloudText(f)}</div>${acts}</div>`;
 }
 let supPh = load('supph', {});
@@ -4311,7 +4378,7 @@ function followRow(f,i){
   const pics=f.pk||[],hasBefore=pics.some(k=>k.startsWith('b')),hasAfter=pics.includes('a');
   return `<article class="card actionRow"><small>${esc(f.who)} · ${tmFull(f.at)}</small>
     <h3>${esc(f.n)} · ${esc(f.t)}</h3><small>${esc(f.s||'')} ${esc(PRI[f.pr]||'')}</small>
-    <div>${esc(f.note||f.v)}</div><strong class="${late?'late':f.fixedAt?'resolved':'pending'}">${text}</strong>
+    <div>${esc(f.note||f.v)}</div>${opsNoteCard(f.k+'|'+f.qid)}<strong class="${late?'late':f.fixedAt?'resolved':'pending'}">${text}</strong>
     <div class="fileTools">${hasBefore||hasAfter?`<button data-mfpic="${i}">${hasBefore&&hasAfter?'صور قبل وبعد':hasBefore?'صور قبل المعالجة':'صورة بعد المعالجة'}</button>`:''}
     <button data-aud="${esc(f.k)}">تقرير الفحص</button></div><div class="fpair" id="mfp-${i}"></div></article>`;
 }
