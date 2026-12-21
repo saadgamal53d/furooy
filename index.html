@@ -529,6 +529,7 @@ html[lang=en] .mnav b{text-align:center}
 html[lang=en] #language50{min-width:0;font-size:.82rem}
 
 .opsNote50{margin-block:12px;padding:10px 12px;border:1px solid #c9d9eb;border-radius:14px;background:#f4f8fd;color:#1a3553;font-size:14px;text-align:start;min-width:0}.opsNote50>label{display:block;font-weight:700}.opsNote50 textarea{display:block;width:100%;min-height:54px;margin-block:6px;border-radius:8px}.opsNote50 button{min-height:40px;margin-block:4px}.opsNote50 summary{min-height:34px;cursor:pointer;font-weight:700;line-height:34px}.opsNote50 article{border-inline-start:3px solid #315e92;padding:5px 9px;margin:6px 0;background:#fff;border-radius:8px}.opsNote50 p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.opsNote50 small{display:inline;color:#405b74}.opsNote50>small:not(:empty){display:block;margin:4px 0}
+.opsFeatures50{width:min(760px,94vw);max-width:760px;text-align:start;overflow-wrap:anywhere}.opsFeatures50>section{display:grid;gap:12px}.opsFeatures50 details>form{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:9px;margin:0;min-width:0;width:100%}.opsFeatures50 details>form>.row{display:flex;align-items:center;flex-wrap:wrap}.opsFeatures50 details>form>.row button{min-height:44px;width:auto;flex:1 1 auto}.opsFeatures50 details>form>.row button[hidden]{display:none}.opsFeatures50 details{margin:0;padding:12px}.opsFeatures50 details>summary{font-weight:750;min-height:38px;cursor:pointer}.opsFeatureFields50{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.opsFeatureFields50 .opsFull50{grid-column:1/-1}.opsFeatureFields50 label{font-weight:700;min-width:0}.opsFeatureFields50 input,.opsFeatureFields50 textarea,.opsFeatureFields50 select{display:block;width:100%;min-height:42px;margin:4px 0 0}.opsFeatureTitle50{display:flex;justify-content:space-between;gap:8px;align-items:start}.opsFeatureTitle50 span{background:#e1edf9;border-radius:8px;padding:2px 8px;white-space:nowrap}.opsFeatures50 article p{white-space:pre-wrap}.opsFeatures50 article button{margin-top:7px}.opsChanges50 button{white-space:normal}@media(max-width:460px){.opsFeatureFields50{grid-template-columns:minmax(0,1fr)}}
 /* Explicit slots keep the logo, notifications and language switch separate in both directions. */
 header#appHeader50{display:grid;grid-template-columns:auto minmax(0,1fr) 44px auto;
  grid-template-areas:'logo title bell lang' 'logo sub bell lang' 'logo offline bell lang' 'bar bar bar bar';
@@ -789,7 +790,7 @@ function rebuildPast() {   // الزيارة المنفذة تفضل في يوم
 const upgrade = () => { plan = toDateKeys(plan, planWeek); done = toDateKeys(done, planWeek); onway = toDateKeys(onway, planWeek); rebuildPast() };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbztJE5x6RSxwFhebiPtU7Hrk_sFGRFdDoyUg8xFcf_vjHgov6h0YSZIjkwgDm7TW2-L/exec";
+const STAGE_ENDPOINT = "https://script.google.com/macros/s/AKfycbz5fiRlawo0es4QkwWxsP1DzuxOQVte9RrPYJQ8GW5BowPzE-798xXXz-N3Z0Ru2Nmp/exec";
 const API = STAGE_ENDPOINT || "./__not_configured";   // رابط الـ Web app؛ فاضي = من غير حسابات
 let session = (() => { try { return JSON.parse(appStore.getItem('session')) } catch { return null } })();
 const scope = k => session ? session.user + ':' + k : k;   // كل مستخدم بياناته لوحدها على نفس التليفون
@@ -3429,6 +3430,50 @@ document.addEventListener('click',async e=>{
  };
 });
 
+const complaintWords={heading:['شكاوى جوجل ماب','Google Maps complaints'],form:['تسجيل شكوى','Log a complaint'],edit:['تعديل الشكوى','Update complaint'],supervisor:['المراقب','Supervisor'],branch:['الفرع','Branch'],all:['كل الفروع','All branches'],date:['تاريخ الشكوى','Complaint date'],comment:['التعليق','Review comment'],type:['نوع الشكوى','Complaint type'],state:['حالة المشكلة','Status'],allStates:['كل الحالات','All statuses'],action:['الإجراء','Corrective action'],customer:['العميل (اختياري)','Customer (optional)'],pick:['اختر الفرع','Select a branch'],save:['حفظ الشكوى','Save complaint'],done:['تم حفظ الشكوى','Complaint saved'],cancel:['إلغاء التعديل','Cancel editing'],empty:['لا توجد شكاوى مطابقة.','No matching complaints.'],load:['جارٍ التحميل…','Loading…'],error:['تعذّر تحميل الشكاوى. حاول مجددًا.','Unable to load complaints. Try again.'],retry:['إعادة التحميل','Reload'],required:['اكتب الإجراء قبل إغلاق الشكوى.','Enter the corrective action before resolving the complaint.'],saveError:['تعذّر حفظ الشكوى. لم يُمسح النص، حاول مجددًا.','Could not save. Your text is still here; try again.'],conflict:['عُدّلت الشكوى من جهاز آخر. أعد التحميل قبل تعديلها.','This complaint was updated elsewhere. Reload before editing.'],open:['مفتوحة','Open'],working:['قيد المراجعة','In progress'],resolved:['تمت المعالجة','Resolved'],product:['منتج','Product'],service:['خدمة','Service'],delivery:['توصيل','Delivery'],other:['أخرى','Other']};
+const complaintText=k=>complaintWords[k][document.documentElement.lang==='en'?1:0];
+const complaintButton=()=>`<button class="go alt" type="button" data-ops-complaints data-ui-original>${complaintText('heading')}</button>`;
+const complaintEnums=(ks)=>ks.map(k=>`<option value="${k}">${complaintText(k)}</option>`).join('');
+function complaintBranches(selected='',filter=false){return `<option value="">${complaintText(filter?'all':'pick')}</option>`+B.filter(x=>Number(x.id)>0&&Number(x.id)!==9999&&!x.office).map(b=>`<option value="${Number(b.id)}"${String(b.id)===String(selected)?' selected':''}>${esc(b.name)}</option>`).join('');}
+async function openComplaints(){
+ const dialog=opsHistoryDialog('events'),owner=session;dialog.classList.add('opsFeatures50');
+ dialog.querySelector('h2').textContent=complaintText('heading'); const body=dialog.querySelector('section'),text=complaintText;
+ const allStates=['open','working','resolved'];let list=[],edit=null,serial=0,rid='';
+ body.innerHTML=`<details data-c-editor><summary>${text('form')}</summary><form><div class="opsFeatureFields50">
+ <label>${text('supervisor')}<input name="supervisor" readonly value="${esc(owner.name||owner.user)}"></label>
+ <label>${text('branch')}<select name="branch" required>${complaintBranches()}</select></label>
+ <label>${text('date')}<input name="date" type="date" required value="${esc(todayKey())}" max="${esc(todayKey())}"></label>
+ <label>${text('type')}<select name="type">${complaintEnums(['product','service','delivery','other'])}</select></label>
+ <label>${text('state')}<select name="status">${complaintEnums(allStates)}</select></label>
+ <label>${text('customer')}<input name="customer" dir="auto" maxlength="180"></label>
+ <label class="opsFull50">${text('comment')}<textarea name="comment" dir="auto" required maxlength="1600" rows="3"></textarea></label>
+ <label class="opsFull50">${text('action')}<textarea name="corrective" dir="auto" maxlength="1600" rows="3"></textarea></label>
+ </div><div class="row"><button type="submit" class="go">${text('save')}</button><button type="button" data-c-cancel hidden class="go alt">${text('cancel')}</button></div><small role="status"></small></form></details>
+ <div class="opsFeatureFields50"><label>${text('branch')}<select data-c-branch>${complaintBranches('',true)}</select></label><label>${text('state')}<select data-c-filter><option value="">${text('allStates')}</option>${complaintEnums(allStates)}</select></label></div>
+ <div data-c-message role="status"></div><div data-c-list></div>`;
+ const editor=body.querySelector('[data-c-editor]'), form=editor.querySelector('form'), f=form.elements, status=form.querySelector('small'), listing=body.querySelector('[data-c-list]'), banner=body.querySelector('[data-c-message]');
+ function reset(){edit=null;rid='';form.reset();f.branch.disabled=false;form.querySelector('[data-c-cancel]').hidden=true;editor.querySelector('summary').textContent=text('form');}
+ async function refresh(){
+  const stamp=++serial;banner.textContent=text('load');
+  try{const r=await opsNoteApi('ops.complaints.list',{branch:Number(body.querySelector('[data-c-branch]').value)||0,status:body.querySelector('[data-c-filter]').value});if(!dialog.isConnected||owner!==session||stamp!==serial)return;list=r.complaints||[];banner.textContent='';
+  listing.innerHTML=list.map((x,i)=>`<article><div class="opsFeatureTitle50"><b>${esc(byId[x.branch]?.name||String(x.branch))}</b> <span>${text(x.status)}</span></div><small>${esc(x.date)} · ${esc(x.supervisor)} · ${text(x.type)}</small><p dir="auto">${esc(x.comment)}</p>${x.corrective?`<p><b>${text('action')}:</b> <bdi>${esc(x.corrective)}</bdi></p>`:''}${x.customer?`<p><b>${text('customer')}:</b> <bdi>${esc(x.customer)}</bdi></p>`:''}<button type="button" data-c-edit="${i}" class="go alt">${text('edit')}</button></article>`).join('')||`<p>${text('empty')}</p>`;
+  }catch{if(dialog.isConnected&&stamp===serial){banner.textContent=text('error');listing.innerHTML=`<button type="button" data-c-retry class="go alt">${text('retry')}</button>`;}}
+ }
+ form.querySelector('[data-c-cancel]').onclick=()=>{reset();status.textContent='';};
+ body.onchange=e=>{if(e.target.matches('[data-c-branch],[data-c-filter]'))refresh();};
+ body.onclick=e=>{const b=e.target.closest('[data-c-edit],[data-c-retry]');if(!b)return;if(b.hasAttribute('data-c-retry'))return refresh();const n=list[Number(b.dataset.cEdit)];if(!n)return;
+ edit=n;rid='';editor.open=true;editor.querySelector('summary').textContent=text('edit');for(const k of ['branch','date','type','status','customer','comment','corrective','supervisor'])f[k].value=n[k]||'';f.branch.disabled=true;form.querySelector('[data-c-cancel]').hidden=false;status.textContent='';editor.scrollIntoView({block:'start'});f.status.focus();};
+ form.onsubmit=async e=>{e.preventDefault();if(owner!==session)return dialog.close();const comment=f.comment.value.trim(), corrective=f.corrective.value.trim(), next=f.status.value;
+  if(next==='resolved'&&!corrective){status.textContent=text('required');f.corrective.focus();return;}
+  if(!rid)rid='complaint-'+crypto.randomUUID();const b=form.querySelector('button[type=submit]');b.disabled=true;
+  try{await opsNoteApi('ops.complaints.save',{requestId:rid,branch:Number(f.branch.value),date:f.date.value,type:f.type.value,status:next,customer:f.customer.value,comment,corrective,id:edit?.id,revision:edit?.revision});reset();status.textContent=text('done');await refresh();}
+  catch(ex){status.textContent=text(ex.message==='conflict'?'conflict':'saveError');}finally{b.disabled=false;}
+ };
+ await refresh();
+}
+document.addEventListener('click',e=>{if(session&&e.target.closest('[data-ops-complaints]'))openComplaints();});
+new MutationObserver(()=>document.querySelectorAll('[data-ops-complaints]').forEach(e=>e.textContent=complaintText('heading'))).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
 function fupCard(f) {
   const left = dueAt(f) - Date.now(), h = Math.round(Math.abs(left) / 36e5);
   const clock = f.fixedAt ? `✅ تمت المعالجة بتاريخ ${tmFull(f.fixedAt)}` : left === Infinity ? '⏳ بدون مهلة محددة' : left > 0 ? `⏳ متبقي ${ar(h)} ساعة من المهلة` : `⚠️ تأخر ${ar(h)} ساعة عن المهلة`;
@@ -3458,7 +3503,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-fph]
 function renderFup() {
   const open = fups.filter(f => !f.fixedAt), done = fups.filter(f => f.fixedAt), list = fupTab === 'open' ? open : done, by = {};
   list.sort((a, b) => a.at - b.at).forEach(f => (by[f.name] ||= []).push(f));
-  $('#main').innerHTML = `${workButton50()}<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
+  $('#main').innerHTML = `${complaintButton()}${workButton50()}<div class="chips"><button class="${fupTab === 'open' ? 'on' : ''}" data-ftab="open">مفتوحة (${open.length})</button><button class="${fupTab === 'done' ? 'on' : ''}" data-ftab="done">تم تعديلها (${done.length})</button></div>` +
     (list.length ? Object.entries(by).map(([n, a]) => `<h2>${esc(n)}</h2>${fupTab === 'open' ? `<button class="go" data-fwa="${esc(n)}">📲 إرسال الملاحظات لمشرف الفرع (واتساب)</button><button class="sec" data-fph="${esc(n)}">📞 ${supPh[(a[0] || {}).bid] ? 'تغيير رقم المشرف' : 'حفظ رقم المشرف'}</button>` : ''}` + a.map(fupCard).join('')).join('') : `<div class="card muted">${fupTab === 'open' ? 'لا توجد بنود مفتوحة. تظهر هنا بنود «لا» و«غير موجود» بعد إنهاء كل فحص.' : 'لم تُعدَّل أي ملاحظة بعد.'}</div>`);
   fupPaint();
 }
@@ -3934,7 +3979,7 @@ function render() {
   $('#who').innerHTML = API && session ? `<span><span>مرحبًا،</span> <bdi data-ui-original>${esc(session.name)}</bdi></span><span class="row2"><button id="out">تسجيل الخروج</button></span>` : '';
   document.body.classList.toggle('out', !!locked);
   document.body.classList.toggle('limited50',!!session?.limited);
-  if(session?.limited){m.innerHTML=`<div class="card"><h2>متابعات الفروع</h2><p>${esc(session.limited.replace('#',' · '))}</p>${workButton50()}</div>`;return}
+  if(session?.limited){m.innerHTML=`<div class="card"><h2>متابعات الفروع</h2><p>${esc(session.limited.replace('#',' · '))}</p>${complaintButton()}${workButton50()}</div>`;return}
   if (locked) {
     m.innerHTML = `<form class="card login" id="login"><h3>تسجيل الدخول</h3><p>سجّل الدخول للوصول إلى جدول الزيارات والتقارير.</p>
       <label for="user">اسم المستخدم</label><input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" enterkeyhint="next">
@@ -4422,7 +4467,7 @@ function mfView(){
   const list=groups[mfTab]||groups.open;
   return `<div class="profileTop"><h2>متابعات المراقبين</h2><button id="aRefresh">تحديث</button></div>
     ${mfError?'<div class="warn">'+esc(mfError)+'</div>':''}
-    ${workButton50()}<section class="card teamStatus"><label>المراقب<select id="mfPerson"><option value="">كل المراقبين</option>
+    ${complaintButton()}${workButton50()}<section class="card teamStatus"><label>المراقب<select id="mfPerson"><option value="">كل المراقبين</option>
     ${[...names].map(([user,name])=>`<option value="${esc(user)}" ${user===mfPerson?'selected':''}>${esc(name)} · ${esc(user)}</option>`).join('')}</select></label>
     ${!mfPerson?`<div class="muted">المتابعات المفتوحة لكل مراقب</div><div class="personPills">${[...names].map(([user,name])=>`<button data-mfperson="${esc(user)}">${esc(name)} <b>${ar(counts.get(user)||0)}</b></button>`).join('')}</div>`:
        `<button data-profile-user="${esc(mfPerson)}">ملف المراقب</button>`}
@@ -4689,7 +4734,7 @@ function dashboard50(rows){
  const days=Math.max(1,+load(scope('stale50'),30)||30),cutoff=Date.now()-days*86400000;
  const done=rows.filter(v=>v.state==='done').length,crit=mfups.filter(f=>f.pr==='c'&&!f.fixedAt),late=mfups.filter(f=>!f.fixedAt&&Date.now()>dueAt(f)),sent=mfups.filter(f=>f.sentAt&&!f.reviewed);
  const stale=allBranch50().filter(b=>!audits.some(a=>a.fin&&(+a.bid===+b.id||a.n===b.name)&&a.at>=cutoff));
- return `${workButton50()}<div class="clock50">${[['زيارات اليوم',done+' / '+rows.length,'log','good'],['ملاحظات حرجة',crit.length,'critical','danger'],['تجاوزت المهلة',late.length,'late','bad'],['بانتظار المراجعة',sent.length,'review','wait']].map(([t,n,k,c])=>`<button data-dashboard50="${k}"><small>${t}</small><strong><span class="state50 ${n?c:'ok'}">${n}</span></strong></button>`).join('')}</div>
+ return `${complaintButton()}${workButton50()}<div class="clock50">${[['زيارات اليوم',done+' / '+rows.length,'log','good'],['ملاحظات حرجة',crit.length,'critical','danger'],['تجاوزت المهلة',late.length,'late','bad'],['بانتظار المراجعة',sent.length,'review','wait']].map(([t,n,k,c])=>`<button data-dashboard50="${k}"><small>${t}</small><strong><span class="state50 ${n?c:'ok'}">${n}</span></strong></button>`).join('')}</div>
  <details class="card"><summary>فروع بلا فحص مسجّل منذ ${ar(days)} يومًا · ${ar(stale.length)}</summary><label>عدد الأيام<input type="number" id="stale50" min="1" max="365" value="${days}"></label><p class="muted">حسب الفحوص المتاحة في سجل المدير</p>${stale.map(x=>esc(x.name)).join('، ')||'لا توجد فروع متأخرة'}</details>
  <div id="focus50"></div>`
 }
