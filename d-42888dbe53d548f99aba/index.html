@@ -188,6 +188,7 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
 .visitPhotos50{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-block:8px}.visitPhotos50 figure{min-width:0;margin:0}.visitPhotos50 img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:8px;background:#eef3f8;cursor:zoom-in}.visitPhotos50 figcaption{font-size:.8rem;color:#445c72}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}.qgrid input{height:44px;font-size:18px;text-align:center}
+.visitInventory50 table th:first-child{width:65%}.visitInventory50 table td{font-weight:600}.visitInventory50 table td .muted{font-weight:400;margin-top:4px}
 .invForm50 table{width:100%;border-collapse:collapse;table-layout:fixed}.invForm50 th,.invForm50 td{padding:8px;text-align:start;vertical-align:top;border-block-end:1px solid #dbe3ef;overflow-wrap:anywhere}.invForm50 th:first-child{width:40%}.invForm50 thead{background:#e5edf8;color:#15395f}.invForm50 tbody tr:nth-child(even){background:#f8fafd}.invForm50 tbody .ok>th{color:#136c59}.invForm50 [data-reading]{width:100%;padding-inline:8px}.invForm50 .data50{display:grid;grid-template-columns:minmax(44px,1fr) minmax(60px,.9fr);align-items:center;gap:5px}.invForm50 .data50>span{display:none}.invForm50 .data50 .yn{display:block}.invForm50 .data50 .yn .a:only-child{width:100%;padding-inline:3px;white-space:nowrap;font-size:.76rem;overflow-wrap:normal}.invForm50 summary{font-size:.75rem}.invForm50 td :is(button,summary){max-width:100%;white-space:normal}.invPrevious50{margin-block:12px}.invPrevious50 dl{display:grid;grid-template-columns:1fr minmax(40px,auto);gap:6px}.invPrevious50 dd{margin:0}
 
 .aq b{display:block;margin:2px 0 8px;font-size:16px}
@@ -2498,12 +2499,28 @@ const histHtml = (l, open) => !l.length ? '<div class="muted">لا توجد فح
   : `<details class="card" ${open ? 'open' : ''}><summary><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة</summary><div class="sumpre">${esc(x.sum)}</div><div class="muted">الملخص فقط: التفاصيل لصاحب الفحص والمدير.</div></details>`).join('');
 // Stored n always means noncompliant; on reverse-worded warning items it displays as yes.
 const visitNegative50=i=>!i.field&&rawAnswer50(i.v)==='n';
+const visitStockItem50=i=>/^50\.(?:3[6-9]|4[0-5])$/.test(i.qid||'')&&(i.field===true||i.v==='d');
+function visitInventory50(items,x){
+ if(!items.length)return '';
+ const title=i=>String(i.t||'').replace(/^ما\s*ه[ييى]\s+كمية\s+/,'').replace(/\s+بالحب[هة]؟?$/,'');
+ return `<section class="card invForm50 visitInventory50" data-visit-inventory50><h3>الجرد</h3><table><thead><tr><th scope="col">الصنف</th><th scope="col">الكمية بالحبة</th></tr></thead><tbody>${items.map(i=>{
+  const saved=i.value==null?'':String(i.value), note=String(i.note||''), first=note.split('\n')[0].trim();
+  const fallback=/^[0-9٠-٩۰-۹]+$/.test(first)?first:'';
+  const count=i.v==='d'?(saved.trim()||fallback):'';
+  const other=note&&(first===count?note.split('\n').slice(1).join('\n'):note);
+  const pics=(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
+  const value=count!==''?`<bdi dir="ltr">${esc(count)}</bdi>`:i.v==='a'?'لا ينطبق':'غير مسجل';
+  return `<tr><th scope="row">${esc(title(i))}</th><td>${value}${other?`<div class="muted sumpre">${esc(other)}</div>`:''}${pics.length?`<button type="button" class="go alt" data-hpic="${esc(x.k)}~${esc(i.qid)}">عرض الصور (${ar(pics.length)})</button><div class="hpics"></div>`:''}</td></tr>`;
+ }).join('')}</tbody></table></section>`;
+}
+
 function visitHistoryHtml50(x){
  if(!x.own)return histHtml([x],true);
- const all=x.items||[], notes=all.filter(visitNegative50), other=all.filter(i=>!visitNegative50(i));
+ const all=x.items||[], stock=all.filter(visitStockItem50), notes=all.filter(i=>!visitStockItem50(i)&&visitNegative50(i)), other=all.filter(i=>!visitStockItem50(i)&&!visitNegative50(i));
  const photos=i=>(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
  return `<section class="card" data-visit-summary50><h3>ملخص الزيارة</h3><p>${dFull(x.at)} · ${ar(x.rate)}٪ مطابقة</p><div class="sumpre">${esc(x.sum||'لا يوجد ملخص مكتوب لهذه الزيارة.')}</div></section>
  <section class="card" data-visit-notes50><h3>ملاحظات الفرع (${ar(notes.length)})</h3>${notes.length?notes.map(i=>`<article class="gd"><div class="muted">${esc(i.s||'')}</div><b>${esc(i.t)} · ${warning50(i)?'نعم':'لا'}</b>${i.note?`<div class="sumpre">${esc(i.note)}</div>`:''}${photos(i).length?`<div class="visitPhotos50" data-visit-photos50="${esc(i.qid)}" aria-live="polite"><span class="muted">جارٍ تحميل الصور…</span></div>`:''}</article>`).join(''):`<p>${all.length?'لا توجد ملاحظات على الفرع في هذه الزيارة.':'لا توجد تفاصيل محفوظة لهذا الفحص.'}</p>`}</section>
+ ${visitInventory50(stock,x)}
  ${other.length?`<details class="card" data-visit-rest50><summary><b>باقي الأسئلة (${ar(other.length)})</b></summary>${histItems(other,x.k,x.pics,true)}</details>`:''}`;
 }
 function loadVisitPhotos50(box,x,owner){
@@ -2970,9 +2987,11 @@ async function cloudSync() {
 setInterval(cloudSync, 30000); addEventListener('online', cloudSync);
 
 // تقرير PDF: صفحات تُرسم على canvas (العربية سليمة) وتُجمَّع في ملف PDF
-function pdfBlob(jpegs, W, H, index49) {
+function pdfBlob(jpegs, W, H, index49, mediaBox=[595,842], links=[]) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const add = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length };
-  const n = jpegs.length, total = 3 + 3 * n; add('%PDF-1.4\n');
+  const n = jpegs.length, annots=Array.from({length:n},()=>[]); let next=3+3*n;
+  for(const link of links){if(Number.isInteger(link.from)&&Number.isInteger(link.target)&&annots[link.from]&&annots[link.target])annots[link.from].push({...link,id:next++});}
+  const total=next; add('%PDF-1.4\n');
   if(index49){
     const bytes=enc.encode(JSON.stringify(index49));let blocks='';
     for(let i=0;i<bytes.length;i+=120)blocks+='%J49 '+btoa(String.fromCharCode(...bytes.subarray(i,i+120)))+'\n';
@@ -2981,12 +3000,16 @@ function pdfBlob(jpegs, W, H, index49) {
   const obj = (id, fn) => { offs[id] = len; add(`${id} 0 obj\n`); fn(); add('\nendobj\n') };
   obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
   obj(2, () => add(`<< /Type /Pages /Kids [${jpegs.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] /Count ${n} >>`));
-  jpegs.forEach((j, i) => { const q = 3 + 3 * i, c = `q 595 0 0 842 0 0 cm /Im${i} Do Q`;
-    obj(q, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${q + 1} 0 R >> >> /Contents ${q + 2} 0 R >>`));
+  jpegs.forEach((j, i) => { const q = 3 + 3 * i, [pw,ph]=mediaBox, c = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    const refs=annots[i].map(a=>`${a.id} 0 R`).join(' ');
+    obj(q, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${q + 1} 0 R >> >> /Contents ${q + 2} 0 R ${refs?`/Annots [${refs}]`:''} >>`));
     obj(q + 1, () => { add(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); add(j); add('\nendstream') });
     obj(q + 2, () => add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)) });
+  const [pw,ph]=mediaBox;
+  annots.flat().forEach(a=>{const [l,t,w,h]=a.rect,r=[l*pw,(1-t-h)*ph,(l+w)*pw,(1-t)*ph].map(v=>v.toFixed(3)).join(' ');
+    obj(a.id,()=>add(`<< /Type /Annot /Subtype /Link /Rect [${r}] /Border [0 0 0] /A << /S /GoTo /D [${3+3*a.target} 0 R /Fit] >> >>`));});
   const xr = len; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let id = 1; id < total; id++) add(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
-  add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts, { type:'application/pdf' });
+  add(`trailer\n<< /Size ${total} /Root 1 0 R ${links.length?"/FurooyPhotoLinks true ":""}>>\nstartxref\n${xr}\n%%EOF`); return new Blob(parts, { type:'application/pdf' });
 }
 // A4. Layout in logical pixels, render a single page at a time to limit mobile memory.
 const PC={navy:'#153d72',dark:'#142f4e',mut:'#50657b',line:'#d8e2ec',ok:'#087463',bad:'#ad421d',gold:'#e8b84c',light:'#edf4fb'};
@@ -2995,11 +3018,11 @@ const pdfClean=t=>String(t??'').replace(/[\u{1F000}-\u{1FAFF}\uFE0F\u2700-\u27BF
 const pdfFmt=(d,weekday=false)=>new Date(d).toLocaleDateString('ar-EG',{...(weekday?{weekday:'long'}:{}),day:'numeric',month:'long',year:'numeric'});
 const pdfClock=at=>at?clock(at):'—';
 const pdfDuration=n=>n==null?'—':n<60?ar(n)+' د':ar(Math.floor(n/60))+' س'+(n%60?' و'+ar(n%60)+' د':'');
-function pdfKit(title,sub,kind='جولات الخلية') {
+function pdfKit(title,sub,kind='جولات الخلية',photoLinks=false) {
   const W=1240,H=1754,M=76,R=W-M,B=H-116,U=W-2*M,S=1.5;
   const board=document.createElement('canvas');board.width=W*S;board.height=H*S;
   const x=board.getContext('2d',{alpha:false});x.scale(S,S);x.direction='rtl';
-  const pages=[],index49=[];let y=0,ops=[],record49;
+  const pages=[],index49=[],photos=[],links=[];let y=0,ops=[],record49,pageIndex=0;
   const ink=(l,t,w,h,c,r=0)=>{x.fillStyle=c;x.beginPath();if(r)x.roundRect(l,t,w,h,r);else x.rect(l,t,w,h);x.fill()};
   function font(px,b){x.font=(b?'700 ':'500 ')+px+'px '+PF}
   const text=(s,l,t,px=29,b=false,c=PC.dark,align='right',max=U)=>{
@@ -3124,7 +3147,7 @@ function pdfKit(title,sub,kind='جولات الخلية') {
   async function drawPhoto(get,left,top,w,h){
     let im;
     try{
-      const val=await get();
+      const val=typeof get==='function'?await get():get;
       if(!val)throw Error('missing');
       const blob=typeof val==='string'?await (await fetch(val)).blob():val;
       im=await createImageBitmap(blob);
@@ -3136,12 +3159,21 @@ function pdfKit(title,sub,kind='جولات الخلية') {
   function gallery(images,label,question=label){
     for(let i=0;i<images.length;i+=3){
       const row=images.slice(i,i+3),w=(U-(row.length-1)*14)/row.length,h=280;
+      const linked=photoLinks?row.map(get=>{const p={get,question,label,number:photos.length+1};photos.push(p);return p;}):[];
       place(h+61,async top=>{
         text(label,R,top+20,23,true,PC.mut);
         for(let j=0;j<row.length;j++){
           const left=R-w-j*(w+14);
           ink(left,top+46,w,h,'#f1f5fa',12);
-          if(await drawPhoto(row[j],left+6,top+52,w-12,h-12))record49.pics.push([left+6,top+52,w-12,h-12,pdfClean(question)]);
+          const p=linked[j];if(p?.page!=null)p.origin=pageIndex;
+          if(await drawPhoto(p?p.blob:row[j],left+6,top+52,w-12,h-12)){
+            record49.pics.push([left+6,top+52,w-12,h-12,pdfClean(question)]);
+            if(p?.page!=null){
+              const badgeW=Math.min(205,w-24);ink(left+11,top+50,badgeW,42,PC.navy,8);
+              text('تكبير الصورة',left+11+badgeW/2,top+71,22,true,'#fff','center',badgeW-12);
+              links.push({from:pageIndex,target:p.page,rect:[left/W,(top+46)/H,w/W,h/H]});
+            }
+          }
         }
       });
     }
@@ -3161,13 +3193,32 @@ function pdfKit(title,sub,kind='جولات الخلية') {
   }
   async function finish(){
     const encoded=[];
+    for(const p of photos){
+      try{
+        const source=typeof p.get==='function'?await p.get():p.get;
+        if(!source)continue;
+        const img=typeof source==='string'?await (await fetch(source)).blob():source;
+        const probe=await createImageBitmap(img);probe.close();
+        p.blob=img;p.page=pages.length;
+        pages.push([async()=>{
+          const yy=169,w=285,h=52;
+          ink(R-w,yy,w,h,PC.navy,9);text('الرجوع إلى البند',R-w/2,yy+h/2,24,true,'#fff','center',w-24);
+          text('الصورة '+ar(p.number),M,yy+h/2,25,true,PC.navy,'left',U-w-34);
+          const caption=wrap(p.question||p.label,29,true,U-18).slice(0,4);
+          caption.forEach((s,i)=>text(s,R,267+i*40,29,true,PC.dark,'right',U-18));
+          const top=300+Math.max(0,caption.length-1)*40;
+          await drawPhoto(p.blob,M,top,U,B-top-7);
+          if(p.origin!=null)links.push({from:pageIndex,target:p.origin,rect:[(R-w)/W,yy/H,w/W,h/H]});
+        }]);
+      }catch{}
+    }
     for(let i=0;i<pages.length;i++){
-      record49={lines:[],pics:[]};index49.push(record49);chrome(i);for(const draw of pages[i])await draw();
+      pageIndex=i;record49={lines:[],pics:[]};index49.push(record49);chrome(i);for(const draw of pages[i])await draw();
       const blob=await new Promise(ok=>board.toBlob(ok,'image/jpeg',.94));
       if(!blob)throw Error('pdf');
       encoded.push(new Uint8Array(await blob.arrayBuffer()));
     }
-    board.width=1;board.height=1;return pdfBlob(encoded,W*S,H*S,index49);
+    board.width=1;board.height=1;const pdf=pdfBlob(encoded,W*S,H*S,index49,[595,842],links);if(links.length)Object.defineProperty(pdf,'photoLinks50',{value:true});return pdf;
   }
 function historyPlot(points){
   const shown=points.slice(0,6).reverse();
@@ -3262,7 +3313,6 @@ async function detailed50(k,rep,onStep){
  k.card('بيانات الزيارة',[{t:[rep.id,'نموذج '+rep.edition,rep.sig?.obs?'موقّع':'للمراجعة'].filter(Boolean).join('    ·    '),size:23}],{tight:true});
  if(critical.length)k.card('الملاحظات الحرجة أولًا',critical.map(i=>({t:i.n+' · '+i.t+' — '+i.note,c:PC.bad})),{tight:true,bg:'#fff3ec'});
  k.historyPlot(history);
- k.card('كيف حُسبت الدرجة؟',[{t:'مجموع النقاط المحققة من النقاط الممكنة. يُخصم البند المطلوب المفقود، ويُستبعد ما لا ينطبق وحقول البيانات وأسئلة رصد الإنذارات للإدارة.',size:23}],{tight:true});
  k.card('ملخص الزيارة',[{t:rep.sum||'لم تُسجّل ملاحظات.',size:26}],{tight:true});
  k.breakPage();
  const parts=rows.map(r=>[r.s,String(r.yes),String(r.total),percent50(r.yes,r.total)]);
@@ -3282,7 +3332,7 @@ async function detailed50(k,rep,onStep){
 
 async function reportPdf(rep,onStep) {
   await pdfReady();
-  const k=pdfKit(rep.title,rep.sub,rep.edition?'زيارة رقابة التشغيل':'تقرير الفحص الميداني'),st=rep.st,total=st.yes+st.no+st.miss;
+  const k=pdfKit(rep.title,rep.sub,rep.edition?'زيارة رقابة التشغيل':'تقرير الفحص الميداني',true),st=rep.st,total=st.yes+st.no+st.miss;
   if(rep.edition)return detailed50(k,rep,onStep);
   k.tiles([{v:total?ar(Math.round(st.yes*100/total))+'٪':'—',l:'نسبة المطابقة'},{v:ar(st.yes),l:'مطابق',fg:PC.ok},{v:ar(st.no),l:'مخالف',fg:PC.bad},{v:ar(st.miss),l:'غير موجود'}]);
   k.card('ملخص الزيارة',[{t:rep.sum||'لم تُسجّل ملاحظات.'}]);
@@ -3315,16 +3365,65 @@ async function reportPdf(rep,onStep) {
 async function sharePdf(blob, name) {
   pdfOverlay(blob, name);
 }
+// Private, local viewer for reports opened in the app. It follows only internal PDF destinations.
+async function openReportReader50(blob){
+ const d=document.createElement('dialog');d.dir=document.documentElement.dir;
+ d.setAttribute('data-pdf-reader50','');d.setAttribute('aria-label','معاينة التقرير داخل التطبيق');
+ d.style.cssText='border:0;border-radius:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#eef2f6;color:#153d72';
+ d.innerHTML=`<div style="position:sticky;top:0;z-index:2;background:#fff;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px"><button class="go alt" style="width:100%;margin:0;padding:8px 4px;min-height:44px;font-size:15px;white-space:nowrap" type="button" data-r-close>إغلاق</button><button class="go alt" style="width:100%;margin:0;padding:8px 4px;min-height:44px;font-size:15px;white-space:nowrap" type="button" data-r-prev>السابق</button><span data-r-page role="status" dir="ltr" style="white-space:nowrap;padding:0 4px;font-variant-numeric:tabular-nums"></span><button class="go alt" style="width:100%;margin:0;padding:8px 4px;min-height:44px;font-size:15px;white-space:nowrap" type="button" data-r-next>التالي</button></div><main data-r-stage style="position:relative;width:min(100%,860px);margin:0 auto"><p role="status">جارٍ فتح التقرير…</p></main>`;
+ document.body.append(d);d.showModal();
+ const stage=d.querySelector('[data-r-stage]'), status=d.querySelector('[data-r-page]'), prev=d.querySelector('[data-r-prev]'), next=d.querySelector('[data-r-next]');
+ let task,doc,rendering,pageNumber=1,seq=0;
+ const close=()=>{++seq;rendering?.cancel();void task?.destroy();d.remove();};
+ d.querySelector('[data-r-close]').onclick=()=>d.close();d.addEventListener('close',close,{once:true});
+ const show=async n=>{
+  if(!doc||!d.isConnected||n<1||n>doc.numPages)return;
+  const stamp=++seq;rendering?.cancel();prev.disabled=next.disabled=true;
+  try{
+   const page=await doc.getPage(n);if(stamp!==seq)return;
+   const vp=page.getViewport({scale:Math.min(2.1,Math.max(1,stage.clientWidth/595)*1.6)}), cv=document.createElement('canvas');
+   cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);cv.style.cssText='display:block;width:100%;height:auto';
+   rendering=page.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:vp});
+   await rendering.promise;if(stamp!==seq)return;
+   const links=await page.getAnnotations({intent:'display'});if(stamp!==seq)return;
+   const wrap=document.createElement('div');wrap.style.position='relative';wrap.append(cv);
+   for(const a of links){
+    if(a.subtype!=='Link'||!Array.isArray(a.dest)||!Array.isArray(a.rect))continue;
+    const ref=a.dest[0], i=Number.isInteger(ref)?ref:await doc.getPageIndex(ref).catch(()=>-1);if(stamp!==seq)return;
+    if(i<0||i>=doc.numPages)continue;
+    const r=vp.convertToViewportRectangle(a.rect),l=Math.min(r[0],r[2]),t=Math.min(r[1],r[3]);
+    const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',i+1>n?'تكبير الصورة':'الرجوع إلى البند');btn.dataset.rJump=String(i+1);
+    btn.style.cssText=`position:absolute;left:${100*l/vp.width}%;top:${100*t/vp.height}%;width:${100*Math.abs(r[2]-r[0])/vp.width}%;height:${100*Math.abs(r[3]-r[1])/vp.height}%;min-width:0;padding:0;margin:0;opacity:0.01;background:transparent`;
+    btn.onclick=()=>show(i+1);wrap.append(btn);
+   }
+   if(stamp!==seq)return;
+   stage.replaceChildren(wrap);pageNumber=n;d.scrollTop=0;status.textContent=`${ar(n)} / ${ar(doc.numPages)}`;
+   prev.disabled=n<=1;next.disabled=n>=doc.numPages;d.dataset.pdfPage=String(n);
+  }catch(e){if(stamp!==seq)return;stage.textContent='تعذّرت معاينة التقرير هنا. تقدر تفتحه من زر «فتح الملف».';}
+ };
+ prev.onclick=()=>show(pageNumber-1);next.onclick=()=>show(pageNumber+1);
+ try{
+  prev.disabled=next.disabled=true;
+  const lib=await import(await localLib('pdf'));lib.GlobalWorkerOptions.workerSrc=await localLib('pdfworker');
+  if(!d.isConnected)return;
+  task=lib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false,disableFontFace:true});
+  doc=await task.promise;if(d.isConnected)await show(1);
+ }catch{if(d.isConnected)stage.textContent='تعذّرت معاينة التقرير هنا. تقدر تفتحه من زر «فتح الملف».';}
+}
+
 function pdfOverlay(blob, name) {   // الهاتف يرفض المشاركة بعد انتظار طويل؛ زر ضغطة مباشرة يفتح الملف أو يشاركه
   const url = URL.createObjectURL(blob), file = new File([blob], name, { type:'application/pdf' }), box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px';
-  box.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h3>📄 الملف جاهز</h3><div class="muted">${esc(name)}</div><button class="go" data-pv="open">👁️ فتح الملف</button><button class="go alt" data-pv="share">📤 مشاركة</button><a class="btn go alt" data-pv="dl" href="${url}" download="${esc(name)}">⬇️ حفظ على الهاتف</a><button class="kill" data-pv="x">إغلاق</button></div>`;
+  box.innerHTML = `<div class="card" style="max-width:420px;width:100%"><h3>📄 الملف جاهز</h3><div class="muted">${esc(name)}</div><button class="go" data-pv="open">👁️ فتح الملف</button><button class="go alt" type="button" data-pv="reader" hidden>عرض الصور داخل التطبيق</button><button class="go alt" data-pv="share">📤 مشاركة</button><a class="btn go alt" data-pv="dl" href="${url}" download="${esc(name)}">⬇️ حفظ على الهاتف</a><button class="kill" data-pv="x">إغلاق</button></div>`;
   box.addEventListener('click', async e => {
     const k = e.target.closest('[data-pv]')?.dataset.pv;
     if (k === 'open') { if (!window.open(url, '_blank')) location.href = url }
+    else if (k === 'reader') { void openReportReader50(blob); }
     else if (k === 'share') { try { if (navigator.canShare?.({ files:[file] })) await navigator.share({ files:[file] }); else box.querySelector('[data-pv=dl]').click() } catch {} }
     else if (k === 'x' || e.target === box) { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000) }
   });
+  const localReader=box.querySelector('[data-pv=reader]');
+  if(blob.photoLinks50)localReader.hidden=false;else void blob.slice(-320).text().then(t=>{if(t.includes('/FurooyPhotoLinks true'))localReader.hidden=false;}).catch(()=>{});
   if(!navigator.canShare?.({files:[file]}))box.querySelector('[data-pv=share]').remove();
   document.body.appendChild(box);
 }
@@ -3340,7 +3439,7 @@ async function auditPdfSave() {   // يُنشأ تلقائيًا عند إنها
     if (audit!==original || session!==owner || audit.ver!==v0) return null;
     await photoPut('pdf|'+audit.id,blob);
     if (audit!==original || session!==owner || audit.ver!==v0) return null;
-    audit.pdfV = v0; audit.pdfRules50=2; save('audit',audit);
+    audit.pdfV = v0; audit.pdfRules50=3; save('audit',audit);
     apdfs = [{ aid:audit.id, name:audit.name, at:audit.at }, ...apdfs.filter(x => x.aid !== audit.id)]; apdfs.slice(30).forEach(x => photoDel('pdf|' + x.aid)); apdfs = apdfs.slice(0, 30); save('apdfs', apdfs);
     const b = document.querySelector('[data-apdf]'); if (b && !b.disabled) b.textContent = '📄 تقرير PDF (جاهز)'; return blob
   } catch { return null }
@@ -3348,13 +3447,14 @@ async function auditPdfSave() {   // يُنشأ تلقائيًا عند إنها
 async function auditPdfLocal(btn) {
   const txt = btn.textContent; btn.disabled = true;
   try {
-    let blob = await photoGet('pdf|' + audit.id); if (!blob || audit.pdfV !== audit.ver || (audit.form50 && audit.pdfRules50!==2)) { btn.textContent = '⏳ جارٍ إنشاء الملف…'; blob = await auditPdfSave() }
+    let blob = await photoGet('pdf|' + audit.id); if (!blob || audit.pdfV !== audit.ver || (audit.form50 && audit.pdfRules50!==3)) { btn.textContent = '⏳ جارٍ إنشاء الملف…'; blob = await auditPdfSave() }
     if (!blob) throw 0; await sharePdf(blob, `تقرير-${audit.name}-${dayKey(audit.at)}.pdf`);
   } catch { alert('تعذّر إنشاء ملف PDF.') } finally { btn.disabled = false; btn.textContent = txt }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-apdfo],[data-apdfdel]'); if (!b) return;
   if (b.dataset.apdfdel) { if (!confirm('حذف ملف PDF هذا من الهاتف؟')) return; photoDel('pdf|' + b.dataset.apdfdel); apdfs = apdfs.filter(x => x.aid !== b.dataset.apdfdel); save('apdfs', apdfs); return renderAudit() }
+  if(audit?.sum&&audit.id===b.dataset.apdfo&&audit.form50&&audit.pdfRules50!==3)return auditPdfLocal(b);
   const x = apdfs.find(x => x.aid === b.dataset.apdfo), blob = await photoGet('pdf|' + b.dataset.apdfo); if (!blob) return alert('الملف غير موجود على هذا الهاتف.');
   sharePdf(blob, `تقرير-${x?.name || ''}-${x ? dayKey(x.at) : ''}.pdf`);
 });
@@ -4308,6 +4408,103 @@ function perfView() {
       <button class="go" data-aud="${esc(r.last.k)}">📋 فتح آخر تقرير</button></div>`).join('') || '<div class="card muted">لا توجد تقارير فحص بعد.</div>'}
     ${never.length ? `<details class="card"><summary>🔍 فروع لم تُفحص بعد (${never.length})</summary>${never.map(b => `<div class="muted">${esc(b.name)}</div>`).join('')}</details>` : ''}`;
 }
+// Printed tables share the app's canvas PDF pipeline; the PDFs stay on the device.
+function saveSheetPdf(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
+async function sheetTablePdf(o){
+ const W=1754,H=1240,M=54,U=W-M*2,S=1.36,y0=164,end=1144;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(W*S);canvas.height=Math.ceil(H*S);
+ const ctx=canvas.getContext('2d',{alpha:false});ctx.scale(canvas.width/W,canvas.height/H);
+ const group=o.groups||[], stock=group.length>0, h1=stock?72:70,h2=stock?36:0, firstY=y0+h1+h2;
+ const cols=o.columns, sum=cols.reduce((n,c)=>n+c.w,0), widths=cols.map(c=>U*c.w/sum);
+ const lefts=widths.map((w,i)=>M+(o.rtl?U-widths.slice(0,i+1).reduce((a,b)=>a+b,0):widths.slice(0,i).reduce((a,b)=>a+b,0)));
+ const font=(size,b)=>ctx.font=`${b?700:500} ${size}px ${PF}`;
+ const lh=stock?25:29, bodySize=stock?21:24;
+ const ink=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+ const box=(x,y,w,h,c)=>{ink(x,y,w,h,c);ctx.strokeStyle='#b3bfd0';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);};
+ const string=v=>String(v??'').replace(/\r\n?/g,'\n');
+ function wrap(value,px,b,w){
+  font(px,b);const lines=[];
+  for(const paragraph of string(value).split('\n')){
+   let line='';
+   for(const word of paragraph.trim().split(/\s+/).filter(Boolean)){
+    const joined=line?`${line} ${word}`:word;
+    if(ctx.measureText(joined).width<=w){line=joined;continue;}
+    if(line)lines.push(line);line='';
+    for(const c of Array.from(word)){if(line&&ctx.measureText(line+c).width>w){lines.push(line);line='';}line+=c;}
+   }
+   lines.push(line);
+  }
+  return lines;
+ }
+ function line(s,x,y,max,px,b,c,align='center',dir='auto'){
+  font(px,b);ctx.fillStyle=c;ctx.textBaseline='middle';ctx.textAlign=align;
+  ctx.direction=dir==='auto'?(/[\u0590-\u08ff]/.test(s)?'rtl':'ltr'):dir;
+  ctx.fillText(s,x,y,max);
+  if(s&&entry)entry.lines.push([Math.round(y),s]);
+ }
+ function cell(words,l,t,w,h,style={}){
+  box(l,t,w,h,style.bg||'#fff');const step=style.step||lh, align=style.align||'center', px=style.px||bodySize;
+  const origin=align==='right'?l+w-10:align==='left'?l+10:l+w/2;
+  ctx.save();ctx.beginPath();ctx.rect(l+3,t+2,w-6,h-4);ctx.clip();
+  words.forEach((s,i)=>line(s,origin,t+h/2+(i-(words.length-1)/2)*step,w-16,px,style.b||false,style.color||PC.dark,align,style.dir||'auto'));
+  ctx.restore();
+ }
+ function headingText(v,l,t,w,h,style){
+  const step=style.step||21, px=style.px||20;
+  cell(wrap(v,px,true,w-14),l,t,w,h,{...style,px,step,b:true});
+ }
+ function header(){
+  if(stock){
+   const blue={bg:'#2b57a7',color:'#fff',px:21};
+   for(let j=0;j<2;j++)headingText(cols[j].label,lefts[j],y0,widths[j],h1+h2,blue);
+   group.forEach((g,i)=>{const j=2+2*i;headingText(g,lefts[j],y0,widths[j]+widths[j+1],h1,blue);
+    for(let k=0;k<2;k++)headingText(cols[j+k].label,lefts[j+k],y0+h1,widths[j+k],h2,{bg:k?'#ddefde':'#e5edf8',px:19});});
+  }else cols.forEach((c,i)=>headingText(c.label,lefts[i],y0,widths[i],h1,{bg:'#e7eaf1',color:i===2?PC.navy:PC.dark,px:22,step:25}));
+ }
+ const pages=[[]];let page=pages[0], remaining=end-firstY;
+ for(const [i,row] of o.rows.entries()){
+  const lines=row.map((v,j)=>wrap(v,bodySize,j===0&&stock,widths[j]-18));
+  let n=Math.max(1,...lines.map(x=>x.length)),at=0;
+  if(n*lh+18<=end-firstY&&n*lh+18>remaining){page=[];pages.push(page);remaining=end-firstY;}
+  while(at<n){
+   if(remaining<lh+18){page=[];pages.push(page);remaining=end-firstY;}
+   const count=Math.min(n-at,Math.floor((remaining-18)/lh)),h=count*lh+18;
+   const slice=lines.map((v,j)=>at&&j<2&&!stock?v.slice(0,Math.min(count,1)):v.slice(at,at+count));
+   page.push({slice,h,i,key:stock?row[0]:null});remaining-=h;at+=count;
+  }
+ }
+ const jpgs=[],index=[];let entry=null;
+ try{
+  for(let i=0;i<pages.length;i++){
+   entry={lines:[],pics:[]};index.push(entry);
+   ink(0,0,W,H,'#fff');ink(M,42,U,91,PC.navy);ink(W-M-160,131,160,3,PC.gold);
+   const logo=document.getElementById('logo');
+   if(logo?.naturalWidth){const s=Math.min(73/logo.naturalWidth,61/logo.naturalHeight);ctx.drawImage(logo,W-M-56-(logo.naturalWidth*s)/2,87-(logo.naturalHeight*s)/2,logo.naturalWidth*s,logo.naturalHeight*s);}
+   line(o.title,W-M-115,76,U*.69,39,true,'#fff','right');
+   line(o.subtitle,W-M-115,110,U*.69,21,false,'#e6effb','right');
+   ink(M,1170,U,2,PC.line);line('خلية خالد / جولات الخلية',W-M,1203,420,21,true,PC.navy,'right');
+   line(o.en?`Page ${i+1} / ${pages.length}`:`صفحة ${ar(i+1)} من ${ar(pages.length)}`,M,1203,450,21,false,PC.mut,'left');
+   header();let y=firstY;
+   const rows=pages[i];rows.forEach((row,k)=>{
+    if(stock&&(k===0||rows[k-1].key!==row.key)){
+     let h=row.h;for(let n=k+1;n<rows.length&&rows[n].key===row.key;n++)h+=rows[n].h;
+     cell(wrap(row.key,bodySize,true,widths[0]-18),lefts[0],y,widths[0],h,{bg:'#fffbd6',b:true});
+    }
+    for(let j=stock?1:0;j<cols.length;j++)cell(row.slice[j],lefts[j],y,widths[j],row.h,{
+     bg:row.i%2?'#f5f8fc':'#fff',align:cols[j].align,b:stock&&j===1,dir:cols[j].dir});
+    y+=row.h;
+   });
+   if(!rows.length)line(o.empty,W/2,y+52,U-24,24,false,PC.mut);
+   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));if(!jpeg)throw Error('pdf');
+   jpgs.push(new Uint8Array(await jpeg.arrayBuffer()));
+  }
+  return pdfBlob(jpgs,canvas.width,canvas.height,index,stock?[1191,842]:[842,595]);
+ }finally{canvas.width=1;canvas.height=1;}
+}
+
 async function textPdf(title, sub, blocks) {
   await pdfReady(); const k = pdfKit(title, sub);
   for (const b of blocks) k.card(b.h, b.rows.length ? b.rows : [{ t:'—', c:PC.mut }]);
@@ -6045,6 +6242,14 @@ Arabic trained data, tessdata_fast (Apache License 2.0).</script>
     modal.showModal(); paint(key);
   }
   function body(s){modal.querySelector('[data-fpv-body]').innerHTML=s;}
+  function bindDemoPdf(kind,make){
+    const b=modal.querySelector(`[data-demo-${kind}-pdf]`), owner=session;
+    b.onclick=async()=>{if(b.disabled)return;b.disabled=true;
+      try{const [blob,name]=await make();if(b.isConnected&&owner===session&&modal.open)saveSheetPdf(blob,name);}
+      catch{if(b.isConnected)saveNotice(str('تعذّر حفظ الملف.','Could not save the PDF.'));}
+      finally{if(b.isConnected)b.disabled=false;}
+    };
+  }
   function bselect(v){return allowed().map(id=>`<option value="${id}" ${+v===id?'selected':''}>${branch(id)}</option>`).join('');}
   const none=()=>`<p class="fpv-empty">${str('لا توجد سجلات في الفروع الظاهرة لهذا الحساب.','No records in branches visible to this role.')}</p>`;
   const vfield=(n,label,v='',kind='text')=>`<label>${label}<input name="${n}" type="${kind}" value="${html(v)}"></label>`;
@@ -6069,7 +6274,14 @@ Arabic trained data, tessdata_fast (Apache License 2.0).</script>
   const defaultMonth=()=>day().slice(0,7);
   function stock(month=defaultMonth()){
     const rows=allStock().filter(r=>r.d.startsWith(month+'-')).sort((a,b)=>a.d.localeCompare(b.d)||a.bid-b.bid);
-    body(`<label>${str('الشهر','Month')}<input type="month" data-stock-month value="${html(month)}" max="${defaultMonth()}"></label><p>${str('الأعداد من فحص وهمي أو إضافة يدوية على هذا الجهاز. الكرتون غير محسوب تلقائيًا.','Counts are from a fictional inspection or manual entry on this device. No automatic carton conversion.')}</p>${rows.length?`<p class="fpv-desk-hint">${str('مرّر الجدول أفقيًا لباقي الأصناف.','Scroll the table sideways for more products.')}</p>`:none()}${stockDesktop(rows)}<div class="fpv-grid fpv-mobile">${rows.map(r=>`<article class="fpv-record"><div class="fpv-kicker">${html(r.d)} · ${branch(r.bid)}</div><strong>${knownStockFields(r).map(([v,l,u])=>`${html(l)}: ${html(v)} ${u}`).join(' · ')}</strong><p>${r.origin==='manual'?str('يدوي','Manual'):str('من الفحص','From inspection')}</p>${stockEdit(r,true)}</article>`).join('')||none()}</div>${allowed().length?`<button data-stock-add type="button">${str('إضافة جرد يدوي','Add manual inventory')}</button>`:''}<div data-fpv-form></div>`);
+    body(`<label>${str('الشهر','Month')}<input type="month" data-stock-month value="${html(month)}" max="${defaultMonth()}"></label><p>${str('الأعداد من فحص وهمي أو إضافة يدوية على هذا الجهاز. الكرتون غير محسوب تلقائيًا.','Counts are from a fictional inspection or manual entry on this device. No automatic carton conversion.')}</p>${rows.length?`<p class="fpv-desk-hint">${str('مرّر الجدول أفقيًا لباقي الأصناف.','Scroll the table sideways for more products.')}</p>`:none()}${stockDesktop(rows)}<div class="row"><button type="button" data-demo-stock-pdf ${rows.length?'':'disabled'}>${str('حفظ PDF','Save PDF')}</button></div><div class="fpv-grid fpv-mobile">${rows.map(r=>`<article class="fpv-record"><div class="fpv-kicker">${html(r.d)} · ${branch(r.bid)}</div><strong>${knownStockFields(r).map(([v,l,u])=>`${html(l)}: ${html(v)} ${u}`).join(' · ')}</strong><p>${r.origin==='manual'?str('يدوي','Manual'):str('من الفحص','From inspection')}</p>${stockEdit(r,true)}</article>`).join('')||none()}</div>${allowed().length?`<button data-stock-add type="button">${str('إضافة جرد يدوي','Add manual inventory')}</button>`:''}<div data-fpv-form></div>`);
+    bindDemoPdf('stock',async()=>{
+      const en=document.documentElement.lang==='en';
+      const columns=[{label:str('التاريخ','Date'),w:138},{label:str('الفرع','Branch'),w:190,align:en?'left':'right'},...sku.flatMap(([,a,e,u])=>[{label:str('كرتون','Carton'),w:66,dir:'ltr'},{label:labelUnit(u),w:66,dir:'ltr'}])];
+      const cells=rows.map(r=>[r.d,branch(r.bid)+(r.origin==='manual'?str(' (يدوي)',' (manual)'):''),...sku.flatMap(([k])=>['carton','unit'].map(c=>stockVal(r,k,c)))]);
+      const blob=await sheetTablePdf({en,rtl:!en,title:str('جولات الخلية | جدول الجرد التجريبي','Furooy | Demo inventory'),subtitle:month,rows:cells,columns,groups:sku.map(([,a,e])=>str(a,e))});
+      return [blob,`demo-inventory-${month}.pdf`];
+    });
     modal.querySelector('[data-stock-month]').onchange=e=>{if(e.target.value)stock(e.target.value);};
     function form(r){if(r&&!can(r.bid))return;modal.querySelector('[data-fpv-form]').innerHTML=`<form id="fpvStock"><h3>${r?str('تعديل سجل الجرد','Edit inventory record'):str('إضافة جرد يدوي','Add manual inventory')}</h3><label>${str('الفرع','Branch')}<select name="branch" ${r?'disabled':''}>${bselect(r?.bid)}</select></label>${r?'':`<label>${str('التاريخ','Date')}<input name="date" type="date" max="${day()}" value="${month===defaultMonth()?day():month+'-01'}" required></label>`}${sku.map(([k,a,e,u])=>`<fieldset><legend>${str(a,e)}</legend>${[['carton',str('كرتون','Carton')],['unit',labelUnit(u)]].map(([col,l])=>vfield(k+'_'+col,l,r?stockVal(r,k,col):'','number').replace('type="number"','type="number" min="0" step="any"')).join('')}</fieldset>`).join('')}${btn(str('حفظ في الديمو','Save to demo'))}</form>`;
       modal.querySelector('#fpvStock h3').scrollIntoView({block:'nearest'});modal.querySelector('#fpvStock').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),bid=r?.bid??+f.get('branch'),counts=Object.fromEntries(sku.flatMap(([k])=>['carton','unit'].map(c=>[k+'_'+c,f.get(k+'_'+c)??''])));if(!can(bid)||(!r&&(!f.get('date')||f.get('date')>day()))||Object.values(counts).every(v=>v==='')){saveNotice(str('اكتب كمية واحدة على الأقل.','Enter at least one quantity.'));return;}const list=stockRows(),row={id:r?.id??crypto.randomUUID(),bid,d:r?.d??f.get('date'),origin:r?.origin??'manual',owner:r?.owner??session.user,v:counts.cheese_unit,counts,before:r?.v??null,changedBy:session.user,at:time()};save(stockKey,[...list.filter(x=>x.id!==row.id),row]);const delta=sku.flatMap(([k])=>['carton','unit'].map(c=>({k,c,before:r?stockVal(r,k,c):'',after:stockVal(row,k,c)}))).filter(d=>String(d.before)!==String(d.after));if(delta.length)save(trailKey,[...load(trailKey,[]),{bid,delta,changedBy:session.user,at:row.at}]);stock(row.d.slice(0,7));saveNotice(str('حُفظ محليًا، ولم يتغير التقرير الأصلي.','Saved locally; original report unchanged.'));};
@@ -6081,7 +6293,16 @@ Arabic trained data, tessdata_fast (Apache License 2.0).</script>
   function mapDesktop(rows){const heads=[str('المراقب','Supervisor'),str('الموقع','Branch'),str('التعليق على جوجل','Google review'),str('تاريخ الشكوى','Date'),str('نوع الشكوى','Type'),str('حالة المشكلة','Status'),str('الإجراء','Action'),str('رد العميل','Customer reply'),str('رقم العميل','Customer number')];return rows.length?`<div class="fpv-table-wrap"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${html(demoPeople[r.changedBy]??str('مراقب تجريبي','Test supervisor'))}</td><td>${branch(r.bid)}</td><td>${html(r.title)} <button data-map-edit="${html(r.id)}" type="button">${str('فتح','Open')}</button></td><td>${html(r.d)}</td><td>${str(...type[r.type])}</td><td>${str(...status[r.status])}</td><td>${html(r.action)}</td><td>${html(r.reply)}</td><td>${html(r.phone)}</td></tr>`).join('')}</tbody></table></div>`:'';}
   function complaints(filter=''){
     const rows=maps().filter(r=>can(r.bid)&&(!filter||r.status===filter));
-    body(`<p>${str('عينات وهمية تحاكي ظهور التقييم. لا اتصال بجوجل ماب ولا ردود أو رسائل حقيقية.','Fictional review samples. No Google Maps connection, replies or messages.')}</p><label>${str('الحالة','Status')}<select data-map-filter><option value="">${str('الكل','All')}</option>${options(status,filter)}</select></label>${mapDesktop(rows)}<div class="fpv-grid fpv-mobile">${rows.map(r=>`<article class="fpv-record"><div class="fpv-kicker">${branch(r.bid)} · ${html(r.d)}</div><h3>${html(r.title)}</h3><p>${str(...type[r.type])} · ${str(...status[r.status])}</p><p>${r.origin==='sample'?str('محاكاة تقييم وارد','Simulated incoming review'):str('إضافة يدوية وهمية','Fictional manual entry')}</p><button type="button" data-map-edit="${html(r.id)}">${str('فتح التفاصيل','Open details')}</button></article>`).join('')||none()}</div>${allowed().length?`<button data-map-add type="button">${str('إضافة شكوى وهمية','Add fictional complaint')}</button>`:''}<div data-fpv-form></div>`);
+    body(`<p>${str('عينات وهمية تحاكي ظهور التقييم. لا اتصال بجوجل ماب ولا ردود أو رسائل حقيقية.','Fictional review samples. No Google Maps connection, replies or messages.')}</p><label>${str('الحالة','Status')}<select data-map-filter><option value="">${str('الكل','All')}</option>${options(status,filter)}</select></label>${mapDesktop(rows)}<div class="row"><button type="button" data-demo-maps-pdf ${rows.length?'':'disabled'}>${str('حفظ PDF','Save PDF')}</button></div><div class="fpv-grid fpv-mobile">${rows.map(r=>`<article class="fpv-record"><div class="fpv-kicker">${branch(r.bid)} · ${html(r.d)}</div><h3>${html(r.title)}</h3><p>${str(...type[r.type])} · ${str(...status[r.status])}</p><p>${r.origin==='sample'?str('محاكاة تقييم وارد','Simulated incoming review'):str('إضافة يدوية وهمية','Fictional manual entry')}</p><button type="button" data-map-edit="${html(r.id)}">${str('فتح التفاصيل','Open details')}</button></article>`).join('')||none()}</div>${allowed().length?`<button data-map-add type="button">${str('إضافة شكوى وهمية','Add fictional complaint')}</button>`:''}<div data-fpv-form></div>`);
+    bindDemoPdf('maps',async()=>{
+      const en=document.documentElement.lang==='en';
+      const labels=en?['Supervisor','Location (branch)','Google review comment','Complaint date','Complaint type','Status','Action','Customer reply','Customer number']:['المراقب','الموقع (الفرع)','التعليق على جوجل ماب','تاريخ الشكوى','نوع الشكوى','الحالة','الإجراء','رد العميل','رقم العميل'];
+      const widths=[142,149,335,154,116,121,290,212,135];
+      const columns=labels.map((label,i)=>({label,w:widths[i],align:[2,6,7].includes(i)?(en?'left':'right'):'center',dir:i===8?'ltr':'auto'}));
+      const cells=rows.map(r=>[demoPeople[r.changedBy]||str('مراقب تجريبي','Test supervisor'),branch(r.bid),r.title,r.d,type[r.type]?str(...type[r.type]):'',status[r.status]?str(...status[r.status]):'',r.action??'',r.reply??'',r.phone??'']);
+      const blob=await sheetTablePdf({en,rtl:!en,title:str('شكاوى جوجل ماب | بيانات تجريبية','Google Maps complaints | Demo'),subtitle:filter&&status[filter]?str(...status[filter]):str('الكل','All'),rows:cells,columns});
+      return [blob,'demo-google-maps-complaints.pdf'];
+    });
     modal.querySelector('[data-map-filter]').onchange=e=>complaints(e.target.value);
     function form(r){modal.querySelector('[data-fpv-form]').innerHTML=`<form id="fpvComplaint"><h3>${str('بيانات المتابعة','Follow-up details')}</h3><label>${str('الفرع','Branch')}<select name="branch" ${r?'disabled':''}>${bselect(r?.bid)}</select></label>${r?`<p>${html(r.title)}</p>`:vfield('title',str('الشكاوى الوهمية فقط','Fictional complaint only')).replace('type="text"','type="text" required maxlength="100"')}<label>${str('النوع','Type')}<select name="type">${options(type,r?.type)}</select></label><label>${str('الحالة','Status')}<select name="status">${options(status,r?.status)}</select></label>${vfield('action',str('الإجراء الداخلي','Internal action'),r?.action)}${vfield('reply',str('رد العميل التجريبي (اختياري)','Fictional customer reply (optional)'),r?.reply)}${vfield('phone',str('رقم تجريبي فقط (اختياري)','Fictional phone only (optional)'),r?.phone)}${btn(str('حفظ في الديمو','Save to demo'))}</form>`;
       modal.querySelector('#fpvComplaint').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),bid=r?.bid??+f.get('branch'),action=String(f.get('action')??'').trim(),st=f.get('status');if(!can(bid))return;if(st==='done'&&!action){saveNotice(str('أضف إجراء المتابعة قبل الإغلاق.','Add the follow-up action before resolving.'));return;}const row={id:r?.id??crypto.randomUUID(),bid,d:r?.d??day(),origin:r?.origin??'manual',title:r?.title??f.get('title'),type:f.get('type'),status:st,action,reply:f.get('reply'),phone:f.get('phone'),at:time(),changedBy:session.user};save(mapKey,[...maps().filter(x=>x.id!==row.id),row]);complaints(filter);saveNotice(str('حُفظت المتابعة الوهمية محليًا. لم تُرسل رسالة.','Fictional follow-up saved locally. No message sent.'));};
