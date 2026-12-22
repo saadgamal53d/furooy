@@ -2054,7 +2054,7 @@ function weighted50(pairs){
   return pairs.reduce(([y,t],p)=>p && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[1]>0 ? [y+p[0],t+p[1]] : [y,t],[0,0]);
 }
 const ratePoints50 = ([y,t]) => t ? Math.round(100*y/t) : null;
-const auditOk = (a,q) => !!(a && a.v && (a.v==='d' ? String(a.value??'').trim() : (a.v==='y'&&(!q||measurementIssue50(q,a)===''))||(a.v!=='y'&&(a.note||'').trim().length>=2)));   // «نعم» لا تحتاج ملاحظة   // الصور اختيارية
+const auditOk = (a,q) => !!(a && a.v && (a.v==='d' ? String(a.value??'').trim() : (a.v==='y'&&(!q||measurementIssue50(q,a)===''))||(a.v!=='y'&&(isOptionalTemperature50(q)|| (a.note||'').trim().length>=2))));   // «نعم» لا تحتاج ملاحظة   // الصور اختيارية
 const auditDb = () => new Promise((ok, no) => { const r = indexedDB.open('jolat-v50-production-audit', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
 async function photoPut(k, blob, who=session?.user) { k = mediaKey(k, who); const db = await auditDb(); return new Promise((ok, no) => { const tx = db.transaction('p', 'readwrite'); tx.objectStore('p').put(blob, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error) }) }
 async function photoGet(k,who=session?.user){
@@ -2290,8 +2290,9 @@ function answerChange50(id,a,was,v){
 const measureRules50={34:[['حرارة الصوصات °م',2,5]],35:[['حرارة المبرد °م',2,5]],99:[['حرارة الغرفة °م',23,30]],107:[['الوزن بالجرام',450,null],['عدد الوحدات',41,45]],115:[['علوي °م',210,230],['سفلي °م',290,310]],116:[['الدقائق',7,9]],130:[['العجوة بالجرام',85,85],['الكريمة بالجرام',90,90]]};
 const hasReading50 = v => v!=null && String(v).trim()!=='' && Number.isFinite(Number(v));
 const rulesFor50 = q => q?.id?.startsWith('50.') ? measureRules50[q.n] || [] : [];
+const isOptionalTemperature50=q=>{const rules=rulesFor50(q);return rules.length>0&&rules.every(([label])=>label.includes('°م'));};
 function measurementIssue50(q,a){
- const rules=rulesFor50(q);
+ const rules=rulesFor50(q).filter(([label])=>!label.includes('°م'));
  if(rules.some(([k,l,h])=>hasReading50(a?.measures?.[k]) && (+a.measures[k]<l || h!=null&&+a.measures[k]>h)))return 'range';
  if(rules.some(([k])=>!hasReading50(a?.measures?.[k])))return 'missing';
  return '';
@@ -2307,7 +2308,7 @@ function control50(q,a){
   const val=esc(v==="a"?"":a.value||'');
   return `<div class="data50"><span>تسجيل بيانات · خارج النقاط</span><input data-reading="${q.n}" aria-label="${esc(q.t)}" inputmode="${q.n<=45?'numeric':'text'}" placeholder="${q.n<=45?'عدد الحبات، اكتب 0 عند النفاد':q.n===145?'التطبيقات المفعّلة':q.n===46?'رقم التشغيلة مثل 00A07':'معرّف المتجر'}" maxlength="${q.n===145?100:30}" value="${v==='a'?'':val}">${q.n===145?`<div class="chips">${['هنقرستيشن','كيتا','تويو','جاهز','مرسول','نينجا'].map(t=>`<button type="button" data-addapp="${t}">${t}</button>`).join('')}</div>`:''}<div class="yn">${btn('a','لا ينطبق')}</div></div>`;
  }
- return `${warning50(q)?'<div class="small50">رصد للإدارة · خارج النقاط. تسجيل «نعم» لا يصدر إنذارًا؛ القرار للإدارة.</div>':''}${rules.length&&v!=='a'?`<div class="metric50">${rules.map(([label,lo,hi],i)=>`<label>${esc(label)} <small>${hi==null?`الحد الأدنى ${ar(lo)}`:`من ${ar(lo)} إلى ${ar(hi)}`}</small><input type="number" step="any" data-measure50="${key}" data-pos="${i}" value="${esc(a.measures?.[label]??'')}"></label>`).join('')}</div>`:''}<div class="yn yn50">${choices50(q).map(v=>btn(...v)).join('')}</div>${previousChoice50(v)}`;
+ return `${warning50(q)?'<div class="small50">رصد للإدارة · خارج النقاط. تسجيل «نعم» لا يصدر إنذارًا؛ القرار للإدارة.</div>':''}${rules.length&&v!=='a'?`<div class="metric50">${rules.map(([label,lo,hi],i)=>`<label>${esc(label)} ${label.includes('°م')?'<small>اختياري</small> ':''}<small>${hi==null?`الحد الأدنى ${ar(lo)}`:`من ${ar(lo)} إلى ${ar(hi)}`}</small><input type="number" step="any" data-measure50="${key}" data-pos="${i}" value="${esc(a.measures?.[label]??'')}"></label>`).join('')}</div>`:''}<div class="yn yn50">${choices50(q).map(v=>btn(...v)).join('')}</div>${previousChoice50(v)}`;
 }
 document.addEventListener('input',e=>{
  if(!audit?.form50||audit.sum||!e.target.dataset)return;
@@ -2334,6 +2335,7 @@ document.addEventListener('change',e=>{
  if(d.measure50){
   const q=audit.form50.find(q=>q.id===d.measure50),a=audit.ans[q.id];
   const issue=measurementIssue50(q,a);
+  if(isOptionalTemperature50(q))return;
   if(issue==='range'){const was=a.v;a.v='n';answerChange50(q.id,a,was,'n');aOpen.add(q.id);auditSave();auditRedraw()}
   else if(issue==='missing'&&a.v==='y'){delete a.v;auditSave();auditRedraw()}
   else if(a.v==='y'&&el.closest('.aq')&&!el.closest('.aq').classList.contains('ok'))auditRedraw();
@@ -2377,14 +2379,14 @@ document.addEventListener('change', e => { const t = e.target; if (!audit) retur
 const suggestPr = q => { const t = norm(q.s + ' ' + q.t); if (/حشر|تسمم|ملوث|منتهي|تالف|عفن|عفونه|قوارض|فئران|سم /.test(t)) return 'c'; if (/مجمد|ثلاج|فريزر|صلاحيه|تاريخ|حراره|شهاده|كرت صحي|سجل ضريبي|ترخيص|عينه|مبرد/.test(t)) return 'h'; return '' };
 const aOpen = new Set();   // الأسئلة اللي فتح المراقب فيها الصورة والملاحظة
 function auditCard(q) {
-  const a = audit.ans[q.id] || {}, open = (audit.form50 && ['n','a','x'].includes(a.v)) || aOpen.has(q.id) || !!(a.note || '').trim() || phList(q.id).length > 0, ok = auditOk(a,q), miss = [a.v==='y'&&measurementIssue50(q,a)&&'القياس',!a.v && 'الإجابة', a.v && !['d','y'].includes(a.v) && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
+  const a = audit.ans[q.id] || {}, open = (audit.form50 && ['n','a','x'].includes(a.v)) || aOpen.has(q.id) || !!(a.note || '').trim() || phList(q.id).length > 0, ok = auditOk(a,q), miss = [a.v==='y'&&measurementIssue50(q,a)&&'القياس',!a.v && 'الإجابة', a.v && !['d','y'].includes(a.v) && !isOptionalTemperature50(q) && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
   return `<div class="card ref aq ${audit.form50?"item50":""} ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${q.n?ar(q.n)+' · ':''}${esc(q.s)}</div><b>${esc(q.t)}</b>${pastChecks(q)}${q.n?`<details class="hint49"><summary>طريقة التحقق والمرجع</summary>${esc(q.r||'راجع تعليمات الإدارة')}${q.w?`<div>${esc(q.w)}</div>`:''}${evidence49(q)}</details>`:guideBox(q)}${prevQ(q) ? `<div class="prevq">🔁 مخالفة سابقة لم تُعالَج (${dFull(prevQ(q).at)})</div>` : ''}
     ${audit.form50?control50(q,a):`<div class="yn">${choices50(q).map(([v,text])=>`<button type="button" aria-pressed="${a.v===v}" class="${v} ${a.v===v?'on':''}" data-aans="${esc(q.id)}:${v}">${text}</button>`).join('')}</div>${previousChoice50(a.v)}`}
     ${audit.schema!==49 && isApps(q) && a.v === 'y' ? `<div class="qgrid">${APPS.map((n, i) => `<label>${n} — المعرّف<input type="text" inputmode="numeric" data-aapp="${i}" value="${esc(audit.apps?.[i] ?? '')}"></label>`).join('')}</div>` : ''}
-    ${(a.v||q.field) && !open ? `<button type="button" class="alink" data-aopen="${q.id}">➕ صورة أو ملاحظة${a.v&&!['y','d'].includes(a.v) ? ' (الملاحظة مطلوبة)' : ''}</button>` : a.v||q.field ? `${!(a.note || '').trim() && !phList(q.id).length ? `<button type="button" class="alink" data-aclose="${q.id}">▲ إخفاء</button>` : ''}<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
+    ${(a.v||q.field) && !open ? `<button type="button" class="alink" data-aopen="${q.id}">➕ صورة أو ملاحظة${a.v&&!['y','d'].includes(a.v)&&!isOptionalTemperature50(q) ? ' (الملاحظة مطلوبة)' : ''}</button>` : a.v||q.field ? `${!(a.note || '').trim() && !phList(q.id).length ? `<button type="button" class="alink" data-aclose="${q.id}">▲ إخفاء</button>` : ''}<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
       <div class="muted">الصور اختيارية: أضف أكثر من صورة، احذف بزر ✕ أو ارسم على الصورة بزر ✏️.</div>${picsHtml(q.id, true)}
       ${tplChips(q, a)}${SR ? `<button type="button" class="go alt" data-avoice="${q.id}">🎤 إملاء الملاحظة بالصوت</button>` : ''}
-      <div class="nrow"><textarea rows="2" data-anote="${q.id}" placeholder="${a.v==='a'?'اكتب سبب عدم الانطباق':a.v==='y'||q.field?'ملاحظة اختيارية':'اكتب الملاحظة أو اختر الاقتراح أعلاه'}">${esc(a.note || '')}</textarea><button type="button" class="go ndone" data-andone="${q.id}">تم</button></div>
+      <div class="nrow"><textarea rows="2" data-anote="${q.id}" placeholder="${isOptionalTemperature50(q)?'ملاحظة اختيارية':a.v==='a'?'اكتب سبب عدم الانطباق':a.v==='y'||q.field?'ملاحظة اختيارية':'اكتب الملاحظة أو اختر الاقتراح أعلاه'}">${esc(a.note || '')}</textarea><button type="button" class="go ndone" data-andone="${q.id}">تم</button></div>
       ${audit.form50?task50(q,a):''}
       ${!warning50(q)&&(['n','x'].includes(a.v)||a.task) ? `<div class="row"><label>الأولوية والمهلة${a.autoPr && a.pr ? ' <small class="muted">(مقترحة تلقائيًا، يمكنك تغييرها)</small>' : ''}<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>` : ''}` : ''}
     <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
