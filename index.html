@@ -886,8 +886,21 @@ function persist() {
 }
 // خانة السيرفر ليها حد؛ أقدم الزيارات بتفضل في تاب «الزيارات»
 function payload() {
-  let n = log.length, s;
-  do s = JSON.stringify({ plan, done, log: log.slice(0, n), gone, onway, office:officeGet(), addr: myAddr, title: myTitle, mfix: myFix, week: planWeek }); while (s.length > 44000 && (n -= 10) > 0);
+  // لو البيانات كبرت: سجل الزيارات لحد ٦٠، ثم أقدم الأيام قبل الأسبوع الحالي من الخطة والعلامات، ثم باقي السجل
+  let n = log.length, p = plan, d = done;
+  const build = () => JSON.stringify({ plan:p, done:d, log: log.slice(0, n), gone, onway, office:officeGet(), addr: myAddr, title: myTitle, mfix: myFix, week: planWeek });
+  let s = build();
+  while (s.length > 44000 && n > 60) { n -= 10; s = build(); }
+  if (s.length > 44000) {
+    const from = sundayOf(new Date());
+    const old = [...new Set([...Object.keys(plan), ...Object.keys(done).map(k => k.split('|')[0])])].filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x) && x < from).sort();
+    p = { ...plan }; d = { ...done };
+    for (const day of old) {
+      delete p[day]; for (const k in d) if (k.startsWith(day + '|')) delete d[k];
+      s = build(); if (s.length <= 44000) break;
+    }
+  }
+  while (s.length > 44000 && n > 0) { n = Math.max(0, n - 10); s = build(); }
   return s;
 }
 let pushing = Promise.resolve(), sending = false;
