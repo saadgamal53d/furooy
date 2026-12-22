@@ -2,7 +2,7 @@
 const base=new URL(self.registration.scope);
 const shell=new URL('index.html',base).href;
 const prefix='jolat-v50-production-shell:'+base.pathname+':';
-const cacheName=prefix+'20261222-production-11-toggle-a';
+const cacheName=prefix+'20261222-production-12-pinned-mobile-nav';
 const shellDB='jolat-v50-production-offline-shell';
 const slot=base.pathname;
 async function idb(mode,work){
