@@ -188,6 +188,7 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
 @media (min-width:1500px){ main,#install{max-width:1240px} #refBody{grid-template-columns:1fr 1fr 1fr}  #refBody .mgrid{grid-template-columns:repeat(5,1fr)} }
 /* الفحص الميداني */
 .aud{position:fixed;inset:0;z-index:60;background:#f8f3e5;overflow:auto;padding:12px 12px 90px}#audView .go{margin-bottom:10px}
+.visitPhotos50{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-block:8px}.visitPhotos50 figure{min-width:0;margin:0}.visitPhotos50 img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:8px;background:#eef3f8;cursor:zoom-in}.visitPhotos50 figcaption{font-size:.8rem;color:#445c72}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}.qgrid input{height:44px;font-size:18px;text-align:center}
 .invForm50 table{width:100%;border-collapse:collapse;table-layout:fixed}.invForm50 th,.invForm50 td{padding:8px;text-align:start;vertical-align:top;border-block-end:1px solid #dbe3ef;overflow-wrap:anywhere}.invForm50 th:first-child{width:40%}.invForm50 thead{background:#e5edf8;color:#15395f}.invForm50 tbody tr:nth-child(even){background:#f8fafd}.invForm50 tbody .ok>th{color:#136c59}.invForm50 [data-reading]{width:100%;padding-inline:8px}.invForm50 .data50{display:grid;grid-template-columns:minmax(44px,1fr) minmax(60px,.9fr);align-items:center;gap:5px}.invForm50 .data50>span{display:none}.invForm50 .data50 .yn{display:block}.invForm50 .data50 .yn .a:only-child{width:100%;padding-inline:3px;white-space:nowrap;font-size:.76rem;overflow-wrap:normal}.invForm50 summary{font-size:.75rem}.invForm50 td :is(button,summary){max-width:100%;white-space:normal}.invPrevious50{margin-block:12px}.invPrevious50 dl{display:grid;grid-template-columns:1fr minmax(40px,auto);gap:6px}.invPrevious50 dd{margin:0}
@@ -2439,10 +2440,56 @@ function brPage() {
   return `<button class="card sec" data-abrback="1">→ رجوع لقائمة الفروع</button>${audit && audit.bid !== b.id ? `<div class="warn">لديك فحص مفتوح لفرع «${esc(audit.name)}». أكمله أو ألغِه قبل بدء فحص جديد.</div>` : ''}${pickCard(b, true)}
     <h2>🕘 الفحوصات السابقة</h2>${!h ? '<div class="muted">جارٍ التحميل…</div>' : h.err ? '<div class="warn">تعذّر التحميل. تأكد من الإنترنت ثم ارجع وافتح الفرع من جديد.</div>' : histHtml(h.list, true)}`;
 }
-const histItems = (it, k, pics) => { const g = {}; it.forEach(i => (g[i.s || ''] ||= []).push(i)); const ic = { y:'✅', n:'❌', x:'⛔',a:'لا ينطبق',d:'بيانات' }; return `<div class="muted">كل أسئلة الفحص (${ar(it.length)}): ✅ ${ar(itemScore50(it).yes)} · ❌ ${ar(itemScore50(it).no)} · ⛔ ${ar(itemScore50(it).miss)}</div>` + Object.entries(g).map(([sec, l]) => `<div class="muted" style="margin-top:8px"><b>${esc(sec)}</b></div>` + l.map(i => `<div class="gd"><div>${warning50(i)?esc(response50(i)):ic[i.v]} <b>${esc(i.t)}</b>${i.pr ? ` ${PRI[i.pr] || ''}` : ''}</div>${i.note ? `<div>${esc(i.note)}</div>` : ''}${(pics || []).filter(p => p.split('|')[0] === i.qid).length ? `<button class="go alt" data-hpic="${esc(k)}~${i.qid}">🖼️ عرض الصور (${ar(pics.filter(p => p.split('|')[0] === i.qid).length)})</button><div class="hpics"></div>` : ''}</div>`).join('')).join('') };
+const histItems = (it, k, pics, remaining=false) => { const g = {}; it.forEach(i => (g[i.s || ''] ||= []).push(i)); const ic = { y:'✅', n:'❌', x:'⛔',a:'لا ينطبق',d:'بيانات' }; return `<div class="muted">${remaining?'باقي أسئلة الفحص':'كل أسئلة الفحص'} (${ar(it.length)}): ✅ ${ar(itemScore50(it).yes)} · ❌ ${ar(itemScore50(it).no)} · ⛔ ${ar(itemScore50(it).miss)}</div>` + Object.entries(g).map(([sec, l]) => `<div class="muted" style="margin-top:8px"><b>${esc(sec)}</b></div>` + l.map(i => `<div class="gd"><div>${warning50(i)?esc(response50(i)):ic[i.v]} <b>${esc(i.t)}</b>${i.pr ? ` ${PRI[i.pr] || ''}` : ''}</div>${i.note ? `<div>${esc(i.note)}</div>` : ''}${(pics || []).filter(p => p.split('|')[0] === i.qid).length ? `<button class="go alt" data-hpic="${esc(k)}~${i.qid}">🖼️ عرض الصور (${ar(pics.filter(p => p.split('|')[0] === i.qid).length)})</button><div class="hpics"></div>` : ''}</div>`).join('')).join('') };
 const histHtml = (l, open) => !l.length ? '<div class="muted">لا توجد فحوصات سابقة لهذا الفرع.</div>' : l.map(x => x.own
   ? `<div class="card"><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة · <span class="orate">فحصك</span><div class="sumpre">${esc(x.sum)}</div>${x.items?.length ? `<details style="margin-top:8px"><summary><b>📋 باقي الزيارة كاملة (${ar(x.items.length)} سؤال)</b></summary>${histItems(x.items, x.k, x.pics)}</details>` : '<div class="muted">لا توجد تفاصيل محفوظة لهذا الفحص.</div>'}</div>`
   : `<details class="card" ${open ? 'open' : ''}><summary><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة</summary><div class="sumpre">${esc(x.sum)}</div><div class="muted">الملخص فقط: التفاصيل لصاحب الفحص والمدير.</div></details>`).join('');
+const visitNegative50=i=>!i.field&&rawAnswer50(i.v)===(warning50(i)?'y':'n');
+function visitHistoryHtml50(x){
+ if(!x.own)return histHtml([x],true);
+ const all=x.items||[], notes=all.filter(visitNegative50), other=all.filter(i=>!visitNegative50(i));
+ const photos=i=>(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
+ return `<section class="card" data-visit-summary50><h3>ملخص الزيارة</h3><p>${dFull(x.at)} · ${ar(x.rate)}٪ مطابقة</p><div class="sumpre">${esc(x.sum||'لا يوجد ملخص مكتوب لهذه الزيارة.')}</div></section>
+ <section class="card" data-visit-notes50><h3>ملاحظات الفرع (${ar(notes.length)})</h3>${notes.length?notes.map(i=>`<article class="gd"><div class="muted">${esc(i.s||'')}</div><b>${esc(i.t)} · لا</b>${i.note?`<div class="sumpre">${esc(i.note)}</div>`:''}${photos(i).length?`<div class="visitPhotos50" data-visit-photos50="${esc(i.qid)}" aria-live="polite"><span class="muted">جارٍ تحميل الصور…</span></div>`:''}</article>`).join(''):`<p>${all.length?'لا توجد إجابات «لا» في هذه الزيارة.':'لا توجد تفاصيل محفوظة لهذا الفحص.'}</p>`}</section>
+ ${other.length?`<details class="card" data-visit-rest50><summary><b>باقي الأسئلة (${ar(other.length)})</b></summary>${histItems(other,x.k,x.pics,true)}</details>`:''}`;
+}
+function loadVisitPhotos50(box,x,owner){
+ const queue=[],seen=new WeakSet();let running=false;
+ const live=el=>el.isConnected&&session===owner;
+ const add=el=>{if(!live(el)||seen.has(el))return;seen.add(el);queue.push(el);drain();};
+ async function drain(){
+   if(running)return;running=true;
+   try{while(queue.length){
+     const gallery=queue.shift();if(!live(gallery))continue;
+     const qid=gallery.dataset.visitPhotos50;
+     gallery.textContent='جارٍ تحميل الصور…';
+     const failed=[], figures=[];
+     for(const p of (x.pics||[]).filter(p=>p.split('|')[0]===qid)){
+       if(!live(gallery))break;
+       const kind=p.split('|')[1];if(!/^(a|b[1-5]?)$/.test(kind))continue;
+       try{
+         const j=await api({action:'audit.hpic',token:owner.token,k:x.k,qid,kind});
+         if(!live(gallery))break;
+         if(!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(j?.pic||''))throw Error('photo');
+         const figure=document.createElement('figure'),image=new Image(),caption=document.createElement('figcaption');
+         caption.textContent=kind==='a'?'بعد المعالجة':'صورة الملاحظة';
+         image.alt=caption.textContent;image.src=image.dataset.zoom=j.pic;image.decoding='async';figure.append(image,caption);figures.push(figure);
+       }catch{failed.push(kind);}
+     }
+     if(!live(gallery))continue;
+     gallery.replaceChildren(...figures);
+     if(failed.length||!figures.length){
+       const retry=document.createElement('button');retry.type='button';retry.className='sec';retry.textContent='تعذّر تحميل بعض الصور. حاول مرة أخرى.';
+       retry.onclick=()=>{seen.delete(gallery);add(gallery);};gallery.append(retry);
+     }
+   }}finally{running=false;}
+ }
+ const galleries=box.querySelectorAll('[data-visit-photos50]');
+ if(!galleries.length)return;
+ if(!window.IntersectionObserver){galleries.forEach(add);return;}
+ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){observer.unobserve(e.target);add(e.target);}});},{root:box,rootMargin:'240px'});
+ galleries.forEach(el=>observer.observe(el));
+}
 const rateHtml = (h, b) => { const t = rateTag(b); return !t ? h : /<div class="gr">/.test(h) ? h.replace(/(<div class="gr">[\s\S]*?)<\/div>/, `$1<br>${t}</div>`) : h.replace('</h3>', `</h3><div class="gr">${t}</div>`) };
 const rateTag = b => { const r = brRates?.[b.id]; if (!r && brRates && !b.office) return '<span class="orate" style="background:#eee;color:#666">📋 فحوصنا: لا توجد فحوصات بعد</span>'; return r ? `<span class="orate">📋 فحوصنا: <b>${ar(r.r)}٪</b>${r.n > 1 ? ` · المتوسط ${ar(r.a)}٪ (${ar(r.n)} فحوص)` : ''}</span>` : '' };
 async function brFetch(bid) {   // آخر فحص مُنهى للفرع من أي مراقب: الملخص والنسبة والتاريخ فقط
@@ -3323,10 +3370,12 @@ document.addEventListener('click', e => {
     let o = document.getElementById('audView'); if (!o) { o = document.createElement('div'); o.id = 'audView'; document.body.appendChild(o) }
     const head = `<button class="go" data-audclose="1">✕ إغلاق</button><div class="card"><h3>📍 ${esc(byId[v.id]?.name || v.n || '')}</h3><div class="muted">${dateText(v.a)}</div>${auditTag(v)}</div>`;
     o.innerHTML = `<div class="aud">${head}<div class="muted">جارٍ فتح الفحص… قد يستغرق بضع ثوانٍ</div></div>`;
+    const owner=session, loading=o.firstElementChild;
     (async () => { brHist[v.id] && delete brHist[v.id].at; await brHistLoad(v.id);
     const L = brHist[v.id]?.list || [], x = L.find(y => String(y.k).split('|').pop() === String(v.aid));
-    if (!document.getElementById('audView')) return;
-    o.innerHTML = `<div class="aud">${head}${x ? histHtml([x], true) : `<div class="warn">${brHist[v.id]?.err ? 'تعذّر تحميل الفحص. تأكد من الإنترنت.' : 'لم يُرفع هذا الفحص إلى الخادم بعد. سيظهر هنا بعد اكتمال الرفع.'}</div>${v.r ? `<div class="stars">${stars(v.r)}</div>` : ''}${v.t ? `<div style="white-space:pre-wrap">${esc(v.t)}</div>` : ''}`}</div>` })();
+    if (!o.isConnected||o.firstElementChild!==loading||session!==owner) return;
+    o.innerHTML = `<div class="aud">${head}${x ? visitHistoryHtml50(x) : `<div class="warn">${brHist[v.id]?.err ? 'تعذّر تحميل الفحص. تأكد من الإنترنت.' : 'لم يُرفع هذا الفحص إلى الخادم بعد. سيظهر هنا بعد اكتمال الرفع.'}</div>${v.r ? `<div class="stars">${stars(v.r)}</div>` : ''}${v.t ? `<div style="white-space:pre-wrap">${esc(v.t)}</div>` : ''}`}</div>`;
+    if(x?.own)loadVisitPhotos50(o.firstElementChild,x,owner); })();
     return;
   }
   const vo = e.target.closest('[data-vopen]');
