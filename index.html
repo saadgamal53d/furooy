@@ -2444,13 +2444,14 @@ const histItems = (it, k, pics, remaining=false) => { const g = {}; it.forEach(i
 const histHtml = (l, open) => !l.length ? '<div class="muted">لا توجد فحوصات سابقة لهذا الفرع.</div>' : l.map(x => x.own
   ? `<div class="card"><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة · <span class="orate">فحصك</span><div class="sumpre">${esc(x.sum)}</div>${x.items?.length ? `<details style="margin-top:8px"><summary><b>📋 باقي الزيارة كاملة (${ar(x.items.length)} سؤال)</b></summary>${histItems(x.items, x.k, x.pics)}</details>` : '<div class="muted">لا توجد تفاصيل محفوظة لهذا الفحص.</div>'}</div>`
   : `<details class="card" ${open ? 'open' : ''}><summary><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة</summary><div class="sumpre">${esc(x.sum)}</div><div class="muted">الملخص فقط: التفاصيل لصاحب الفحص والمدير.</div></details>`).join('');
-const visitNegative50=i=>!i.field&&rawAnswer50(i.v)===(warning50(i)?'y':'n');
+// Stored n always means noncompliant; on reverse-worded warning items it displays as yes.
+const visitNegative50=i=>!i.field&&rawAnswer50(i.v)==='n';
 function visitHistoryHtml50(x){
  if(!x.own)return histHtml([x],true);
  const all=x.items||[], notes=all.filter(visitNegative50), other=all.filter(i=>!visitNegative50(i));
  const photos=i=>(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
  return `<section class="card" data-visit-summary50><h3>ملخص الزيارة</h3><p>${dFull(x.at)} · ${ar(x.rate)}٪ مطابقة</p><div class="sumpre">${esc(x.sum||'لا يوجد ملخص مكتوب لهذه الزيارة.')}</div></section>
- <section class="card" data-visit-notes50><h3>ملاحظات الفرع (${ar(notes.length)})</h3>${notes.length?notes.map(i=>`<article class="gd"><div class="muted">${esc(i.s||'')}</div><b>${esc(i.t)} · لا</b>${i.note?`<div class="sumpre">${esc(i.note)}</div>`:''}${photos(i).length?`<div class="visitPhotos50" data-visit-photos50="${esc(i.qid)}" aria-live="polite"><span class="muted">جارٍ تحميل الصور…</span></div>`:''}</article>`).join(''):`<p>${all.length?'لا توجد إجابات «لا» في هذه الزيارة.':'لا توجد تفاصيل محفوظة لهذا الفحص.'}</p>`}</section>
+ <section class="card" data-visit-notes50><h3>ملاحظات الفرع (${ar(notes.length)})</h3>${notes.length?notes.map(i=>`<article class="gd"><div class="muted">${esc(i.s||'')}</div><b>${esc(i.t)} · ${warning50(i)?'نعم':'لا'}</b>${i.note?`<div class="sumpre">${esc(i.note)}</div>`:''}${photos(i).length?`<div class="visitPhotos50" data-visit-photos50="${esc(i.qid)}" aria-live="polite"><span class="muted">جارٍ تحميل الصور…</span></div>`:''}</article>`).join(''):`<p>${all.length?'لا توجد ملاحظات على الفرع في هذه الزيارة.':'لا توجد تفاصيل محفوظة لهذا الفحص.'}</p>`}</section>
  ${other.length?`<details class="card" data-visit-rest50><summary><b>باقي الأسئلة (${ar(other.length)})</b></summary>${histItems(other,x.k,x.pics,true)}</details>`:''}`;
 }
 function loadVisitPhotos50(box,x,owner){
@@ -3554,11 +3555,11 @@ const invWords={add:['➕ إضافة سجل','➕ Add record'],manual:['يدوي
  err:['تعذّر إتمام العملية. حاول مرة أخرى.','The operation failed. Try again.'],saved:['تم الحفظ.','Saved.'],bad:['اكتب رقمًا صحيحًا فقط.','Enter a valid number only.'],
  range:['اختر شهرًا صحيحًا.','Pick a valid month.'],more:['عُرض أول ٥٠٠ فحص فقط.','Only the first 500 inspections are shown.'],title:['الجرد','Inventory'],
  carton:['كرتون','Carton'],piece:['حبة','Piece'],bag:['كيس','Bag'],unlinked:['فرع غير مربوط باسم الشيت','Branch not linked to a sheet name'],
- note:['الخانات المظلّلة غير مربوطة بالفحص بعد (الوحدة مختلفة أو لا توجد خانة في الفحص) وتُكتب يدويًا.','Shaded cells are not linked to the inspection yet (different unit or no inspection field); they are entered by hand.'],
+ note:['الخانات المظلّلة غير مربوطة بالفحص بعد (الوحدة مختلفة أو لا توجد خانة في الفحص) وتُكتب يدويًا للفروع التي يحق لك تعديلها.','Shaded cells need manual entry on branches you can edit; those inspection counts use other units or have no matching field.'],
  aud:['كل تعديل يُسجَّل باسم من عدّله ووقته.','Every edit is recorded with who made it and when.']};
 const invText=k=>(invWords[k]||[k,k])[document.documentElement.lang==='en'?1:0];
-/* groups in the sheet's order; n = inspection item that feeds the unit column (null = no inspection field); unit = the sheet column's unit */
-const INV_GROUPS=[{n:36,ar:'الجبن',en:'Cheese',u:'piece'},{n:37,ar:'خ خلية',en:'Cell mix',u:'piece'},{n:null,ar:'خ كرواسون',en:'Croissant mix',u:'piece'},{n:39,ar:'خ كيك',en:'Cake mix',u:'piece'},{n:38,ar:'خ/الحبة الكامله',en:'Whole-grain mix',u:'bag'},{n:41,ar:'خ/بسبوسة حليب محموس',en:'Basbousa toasted-milk mix',u:'bag'},{n:42,ar:'كرميل',en:'Caramel',u:'bag'},{n:43,ar:'شيرا',en:'Sheera',u:'bag'},{n:44,ar:'حليب محموس',en:'Toasted milk',u:'piece'},{n:45,ar:'حليب مكثف',en:'Condensed milk',u:'piece'}];
+/* groups in the sheet's order; n = inspection item when linked; -1 is a manual-only official column; unit = the sheet column's unit */
+const INV_GROUPS=[{n:36,ar:'الجبن',en:'Cheese',u:'piece'},{n:37,ar:'خ خلية',en:'Cell mix',u:'piece'},{n:-1,ar:'خ كرواسون',en:'Croissant mix',u:'piece'},{n:39,ar:'خ كيك',en:'Cake mix',u:'piece'},{n:38,ar:'خ/الحبة الكامله',en:'Whole-grain mix',u:'bag'},{n:41,ar:'خ/بسبوسة حليب محموس',en:'Basbousa toasted-milk mix',u:'bag'},{n:42,ar:'كرميل',en:'Caramel',u:'bag'},{n:43,ar:'شيرا',en:'Sheera',u:'bag'},{n:44,ar:'حليب محموس',en:'Toasted milk',u:'piece'},{n:45,ar:'حليب مكثف',en:'Condensed milk',u:'piece'}];
 let invAuto=[];   // items the SERVER auto-fills (inspection unit = column unit and item confirmed); everything else stays empty until typed by hand
 /* branch names as written in the sheet, in sheet order; bid only where the match is certain, null = left unlinked until confirmed */
 const INV_SHEET_BRANCHES=[['ام القرى',null],['الريان',null],['الامير سلطان',null],['مخطط الرياض',null],['الواحه',78],['الحمدانيه',74],['الروابي',72],['طيبه',82],['الصالحيه',null],['ابرق الرغامه',84],['ابحر الشماليه',77],['الحرازات',70],['التسير',null],['السنابل',75],['الاجاويد',81],['الخمره',79],['الوزيريه',null],['النسيم',null],['الصفا',null],['المروه',68],['الربوه',73],['الروضه',null],['البترجي',null],['الفيحاء',129]];
@@ -3578,6 +3579,7 @@ async function openInventoryDigest(){
  const out=body.querySelector('[data-i-out]');let all=[],model=[],assigned=null,addRid='',loaded=false;
  const gname=g=>en?g.en:g.ar,uname=g=>t(g.u);
  const branchName=e=>invSheetName.get(e.bid)||e.n;
+ const canEdit=e=>owner.admin||Array.isArray(assigned)&&assigned.includes(Number(e.bid));
  const fmtDay=d=>new Intl.DateTimeFormat(en?'en-GB':'ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'gregory',timeZone:'Asia/Riyadh'}).format(Date.parse(d+'T12:00:00+03:00'));
  function groups(list){const m=new Map();list.forEach(e=>{const d=invDate(e.at);(m.get(d)||m.set(d,[]).get(d)).push(e)});
   return [...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,es])=>[d,es.sort((a,b)=>(invOrder.has(a.bid)?invOrder.get(a.bid):999)-(invOrder.has(b.bid)?invOrder.get(b.bid):999)||a.at-b.at)]);}
@@ -3587,7 +3589,7 @@ async function openInventoryDigest(){
   const head=`<tr>${th(t('date'),0,2,'inv-s')}${th(t('br'),0,2,'inv-s')}${INV_GROUPS.map(g=>th(gname(g),2)).join('')}</tr><tr>${INV_GROUPS.map(g=>th(t('carton'))+th(uname(g))).join('')}</tr>`;
   const rows=groups(model).map(([d,es])=>es.map((e,i)=>{
    const cells=INV_GROUPS.map(g=>['c','u'].map(col=>{const v=invCell(e,g,col),dead=!g.n,pending=g.n&&col==='u'&&!invAuto.includes(g.n);
-    return `<td class="${dead?'inv-x':pending?'inv-p':''}">${dead?'':`<input class="inv-in" inputmode="decimal" dir="ltr" data-i-k="${esc(e.k)}" data-i-n="${g.n}" data-i-c="${col}" value="${esc(v)}" aria-label="${esc(gname(g)+' – '+(col==='c'?t('carton'):uname(g))+' – '+branchName(e))}">`}</td>`}).join('')).join('');
+    return `<td class="${dead?'inv-x':pending?'inv-p':''}">${dead?'':`<input class="inv-in" inputmode="decimal" dir="ltr" data-i-k="${esc(e.k)}" data-i-n="${g.n}" data-i-c="${col}" value="${esc(v)}" ${canEdit(e)?'':'readonly'} aria-label="${esc(gname(g)+' – '+(col==='c'?t('carton'):uname(g))+' – '+branchName(e))}">`}</td>`}).join('')).join('');
     return `<tr>${i?'':`<td class="inv-d" rowspan="${es.length}">${esc(fmtDay(d))}</td>`}<td class="inv-b${invSheetName.has(e.bid)?'':' inv-u'}"${invSheetName.has(e.bid)?'':` title="${esc(t('unlinked'))}"`}>${esc(branchName(e))}${e.manual?` <small class="inv-m">${esc(t('manual'))}</small>`:''}</td>${cells}</tr>`}).join('')).join('');
   out.innerHTML=`<style>.inv-w{overflow:auto;max-width:100%;border:1px solid #cfd6e4;border-radius:8px}.inv-t{border-collapse:collapse;direction:ltr;font-size:12px;min-width:max-content}.inv-t th,.inv-t td{border:1px solid #c5cddd;padding:2px 4px;text-align:center;white-space:nowrap}.inv-t th{background:#2b57a7;color:#fff;font-weight:700;padding:5px 6px}.inv-d{background:#fffbd6;font-weight:700;min-width:130px}.inv-b{background:#fff;font-weight:600;min-width:104px;text-align:right!important}@media(max-width:700px){.inv-t th.inv-s:first-child,.inv-d{position:sticky;left:0;z-index:2;min-width:0;width:68px;max-width:68px;white-space:normal;font-size:10.5px;padding:2px}.inv-t th.inv-s:nth-child(2),.inv-b{position:sticky;left:68px;z-index:2;min-width:0;width:84px;max-width:84px;white-space:normal;font-size:11.5px}.inv-t th.inv-s{z-index:3}.inv-in{width:46px}}.inv-u{color:#8a5a00}.inv-in{width:54px;border:0;background:transparent;text-align:center;font:inherit;padding:4px 2px;min-height:30px}.inv-t td{background:#eaf3df}.inv-t td:nth-child(odd){}.inv-p{background:#f0e6d2!important}.inv-x{background:#e4e4e4!important}.inv-m{background:#8a5a00;color:#fff;border-radius:6px;padding:0 5px;font-size:10px}.inv-in:focus{outline:2px solid #2b57a7;background:#fff}</style><div class="inv-w"><table class="inv-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="muted">${t('note')}<br>${t('aud')}</p><div class="row"><button type="button" class="go" data-i-copy>${t('copy')}</button><button type="button" class="go alt" data-i-share>${t('share')}</button><button type="button" class="go alt" data-i-pdf>${t('pdf')}</button></div><div data-i-msg role="status"></div>`;
  }
@@ -3610,7 +3612,7 @@ async function openInventoryDigest(){
   const box=body.querySelector('[data-i-addbox]');if(!box.hidden){box.hidden=true;return;}
   if(!loaded)await collect();
   if(!loaded){return;}
-  const allowed=B.filter(x=>Number(x.id)>0&&Number(x.id)!==9999&&!x.office&&(assigned===null||assigned.includes(Number(x.id))));
+  const allowed=B.filter(x=>Number(x.id)>0&&Number(x.id)!==9999&&!x.office&&canEdit({bid:x.id}));
   box.hidden=false;addRid='';
   box.innerHTML=allowed.length?`<p>${t('addHint')}</p><form data-i-addform style="display:grid;gap:8px"><label>${t('branch')}<select name="branch" required><option value="">${t('pickBranch')}</option>${allowed.map(x=>`<option value="${Number(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label>${t('date')}<input name="date" type="date" required value="${esc(todayKey())}" max="${esc(todayKey())}"></label>${INV_GROUPS.filter(g=>g.n).map(g=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end"><b>${esc(gname(g))}</b><label>${t('carton')}<input inputmode="decimal" dir="ltr" name="c${g.n}" maxlength="9"></label><label>${esc(uname(g))}<input inputmode="decimal" dir="ltr" name="u${g.n}" maxlength="9"></label></div>`).join('')}<button class="go" type="submit">${t('add').replace('➕ ','')}</button><small role="status" data-i-addmsg></small></form>`:`<p>${t('noBranches')}</p>`;
  }
@@ -3635,7 +3637,7 @@ async function openInventoryDigest(){
  };
  body.onchange=async e=>{
   if(e.target.matches('[data-i-branch]'))return applyBranch();
-  const inp=e.target.closest('.inv-in');if(!inp)return;
+  const inp=e.target.closest('.inv-in');if(!inp||inp.readOnly)return;
   const rec=all.find(x=>x.k===inp.dataset.iK),n=inp.dataset.iN,c=inp.dataset.iC,val=inp.value.trim(),was=rec?invCell(rec,INV_GROUPS.find(g=>String(g.n)===n),c):'';
   const msg=body.querySelector('[data-i-msg]');
   if(val!==''&&!/^\d{1,6}(\.\d{1,2})?$/.test(val)){inp.value=was;if(msg)msg.textContent=t('bad');return;}
