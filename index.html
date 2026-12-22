@@ -190,6 +190,8 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
 .aud{position:fixed;inset:0;z-index:60;background:#f8f3e5;overflow:auto;padding:12px 12px 90px}#audView .go{margin-bottom:10px}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}.qgrid input{height:44px;font-size:18px;text-align:center}
+.invForm50 table{width:100%;border-collapse:collapse;table-layout:fixed}.invForm50 th,.invForm50 td{padding:8px;text-align:start;vertical-align:top;border-block-end:1px solid #dbe3ef;overflow-wrap:anywhere}.invForm50 th:first-child{width:40%}.invForm50 thead{background:#e5edf8;color:#15395f}.invForm50 tbody tr:nth-child(even){background:#f8fafd}.invForm50 tbody .ok>th{color:#136c59}.invForm50 [data-reading]{width:100%;padding-inline:8px}.invForm50 .data50{display:grid;grid-template-columns:minmax(44px,1fr) minmax(60px,.9fr);align-items:center;gap:5px}.invForm50 .data50>span{display:none}.invForm50 .data50 .yn{display:block}.invForm50 .data50 .yn .a:only-child{width:100%;padding-inline:3px;white-space:nowrap;font-size:.76rem;overflow-wrap:normal}.invForm50 summary{font-size:.75rem}.invForm50 td :is(button,summary){max-width:100%;white-space:normal}.invPrevious50{margin-block:12px}.invPrevious50 dl{display:grid;grid-template-columns:1fr minmax(40px,auto);gap:6px}.invPrevious50 dd{margin:0}
+
 .aq b{display:block;margin:2px 0 8px;font-size:16px}
 .yn{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 .yn button{padding:12px 6px;font-size:15px}
@@ -1993,6 +1995,15 @@ document.addEventListener('input',e=>{
   if(n<46)el.value=el.value.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[^0-9]/g,'');
   (audit.readings||={})[n]=el.value.trim();auditSave();
 });
+const isInventoryQuestion50=q=>q.field&&/^50\.(?:3[6-9]|4[0-5])$/.test(q.id);
+function legacyInventory50(){
+ const entries=Object.entries(audit.qty||{}).filter(([,v])=>v!==''&&v!=null);
+ if(!entries.length)return '';
+ return `<details class="invPrevious50"><summary>قيم محفوظة من الجرد الإضافي القديم</summary><p>للمرجع فقط؛ لم تُنقل تلقائيًا إلى الخانات الجديدة لأن وحدتها لم تكن محددة.</p><dl>${entries.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`;
+}
+function inventoryForm50(items){
+ return `<div class="card invForm50"><h3>📦 الجرد</h3><p class="muted">سجّل العدد بالحبة. اكتب 0 عند النفاد. لا تدخل الكميات في نسبة المطابقة.</p><table><thead><tr><th scope="col">الصنف</th><th scope="col">الكمية بالحبة</th></tr></thead><tbody>${items.map(q=>auditCard(q,true)).join('')}</tbody></table>${legacyInventory50()}</div>`;
+}
 function orderedCards(st){
   const rows=[],groups=new Map();
   for(const q of st.req){if(!groups.has(q.s))groups.set(q.s,[]);groups.get(q.s).push(q)}
@@ -2001,14 +2012,17 @@ function orderedCards(st){
     const ok=qs.filter(q=>auditOk(audit.ans[q.id],q)).length;
     rows.push(`<h2 class="stage49" id="sec-${i++}">${esc(s)}<small>${ar(ok)} / ${ar(qs.length)}</small></h2>`);
     let fields=!audit.form50&&audit.schema===49?dataFields(s):'';
+    const inventory=audit.form50?qs.filter(q=>isInventoryQuestion50(q)&&!audit.ans[q.id]?.skip50):[];
     for(const q of qs){
       if(audit.ans[q.id]?.skip50)continue;
+      if(inventory.includes(q)){if(q===inventory[0])rows.push(inventoryForm50(inventory));continue;}
       if(q.sub&&qs.find(x=>x.sub===q.sub)===q)rows.push('<h3 class="sub50">'+esc(q.sub)+'</h3>');
       if(fields&&q.n>=(s==='المنتجات'?47:146)){rows.push(fields);fields=''}
       rows.push(auditCard(q));
     }
     if(fields)rows.push(fields);
   }
+  if(audit.form50&&!st.req.some(q=>isInventoryQuestion50(q)&&!audit.ans[q.id]?.skip50))rows.push(legacyInventory50());
   return rows.join('');
 }
 function pastChecks(q){
@@ -2384,9 +2398,11 @@ document.addEventListener('change', e => { const t = e.target; if (!audit) retur
   if (t.dataset?.adl !== undefined) { const a = (audit.ans[t.dataset.adl] ||= {}); if (t.value === '') delete a.dl; else a.dl = +t.value; auditSave() } });
 const suggestPr = q => { const t = norm(q.s + ' ' + q.t); if (/حشر|تسمم|ملوث|منتهي|تالف|عفن|عفونه|قوارض|فئران|سم /.test(t)) return 'c'; if (/مجمد|ثلاج|فريزر|صلاحيه|تاريخ|حراره|شهاده|كرت صحي|سجل ضريبي|ترخيص|عينه|مبرد/.test(t)) return 'h'; return '' };
 const aOpen = new Set();   // الأسئلة اللي فتح المراقب فيها الصورة والملاحظة
-function auditCard(q) {
+function auditCard(q,inventory=false) {
   const a = audit.ans[q.id] || {}, open = (audit.form50 && ['n','a','x'].includes(a.v)) || aOpen.has(q.id) || !!(a.note || '').trim() || phList(q.id).length > 0, ok = auditOk(a,q), miss = [a.v==='y'&&measurementIssue50(q,a)&&'القياس',!a.v && 'الإجابة', a.v && !['d','y'].includes(a.v) && !isOptionalTemperature50(q) && (a.note || '').trim().length < 2 && 'الملاحظة'].filter(Boolean);
-  return `<div class="card ref aq ${audit.form50?"item50":""} ${ok ? 'ok' : ''}" id="q-${q.id}"><div class="muted">${q.n?ar(q.n)+' · ':''}${esc(q.s)}</div><b>${esc(q.t)}</b>${pastChecks(q)}${q.n?`<details class="hint49"><summary>طريقة التحقق والمرجع</summary>${esc(q.r||'راجع تعليمات الإدارة')}${q.w?`<div>${esc(q.w)}</div>`:''}${evidence49(q)}</details>`:guideBox(q)}${prevQ(q) ? `<div class="prevq">🔁 مخالفة سابقة لم تُعالَج (${dFull(prevQ(q).at)})</div>` : ''}
+  const rowClass=`aq ${audit.form50?'item50':''} ${ok?'ok':''}`;
+  const stockTitle=q.t.replace(/^ما\s*ه[ييى]\s+كمية\s+/,'').replace(/\s+بالحب[هة]؟?$/,'');
+  return `${inventory?`<tr class="${rowClass}" id="q-${q.id}"><th scope="row"><span class="muted">${ar(q.n)}</span> <b>${esc(stockTitle)}</b></th><td>`:`<div class="card ref ${rowClass}" id="q-${q.id}"><div class="muted">${q.n?ar(q.n)+' · ':''}${esc(q.s)}</div><b>${esc(q.t)}</b>`}${pastChecks(q)}${q.n?`<details class="hint49"><summary>${inventory?'المرجع':'طريقة التحقق والمرجع'}</summary>${esc(q.r||'راجع تعليمات الإدارة')}${q.w?`<div>${esc(q.w)}</div>`:''}${evidence49(q)}</details>`:guideBox(q)}${prevQ(q) ? `<div class="prevq">🔁 مخالفة سابقة لم تُعالَج (${dFull(prevQ(q).at)})</div>` : ''}
     ${audit.form50?control50(q,a):`<div class="yn">${choices50(q).map(([v,text])=>`<button type="button" aria-pressed="${a.v===v}" class="${v} ${a.v===v?'on':''}" data-aans="${esc(q.id)}:${v}">${text}</button>`).join('')}</div>${previousChoice50(a.v)}`}
     ${audit.schema!==49 && isApps(q) && a.v === 'y' ? `<div class="qgrid">${APPS.map((n, i) => `<label>${n} — المعرّف<input type="text" inputmode="numeric" data-aapp="${i}" value="${esc(audit.apps?.[i] ?? '')}"></label>`).join('')}</div>` : ''}
     ${(a.v||q.field) && !open ? `<button type="button" class="alink" data-aopen="${q.id}">➕ صورة أو ملاحظة${a.v&&!['y','d'].includes(a.v)&&!isOptionalTemperature50(q) ? ' (الملاحظة مطلوبة)' : ''}</button>` : a.v||q.field ? `${!(a.note || '').trim() && !phList(q.id).length ? `<button type="button" class="alink" data-aclose="${q.id}">▲ إخفاء</button>` : ''}<div class="row"><label class="go">📷 صوّر<input type="file" accept="image/*" capture="environment" data-aphoto="${q.id}" hidden></label><label class="go alt">🖼️ من الهاتف<input type="file" accept="image/*" multiple data-aphoto="${q.id}" hidden></label></div>
@@ -2395,7 +2411,7 @@ function auditCard(q) {
       <div class="nrow"><textarea rows="2" data-anote="${q.id}" placeholder="${isOptionalTemperature50(q)?'ملاحظة اختيارية':a.v==='a'?'اكتب سبب عدم الانطباق':a.v==='y'||q.field?'ملاحظة اختيارية':'اكتب الملاحظة أو اختر الاقتراح أعلاه'}">${esc(a.note || '')}</textarea><button type="button" class="go ndone" data-andone="${q.id}">تم</button></div>
       ${audit.form50?task50(q,a):''}
       ${!warning50(q)&&(['n','x'].includes(a.v)||a.task) ? `<div class="row"><label>الأولوية والمهلة${a.autoPr && a.pr ? ' <small class="muted">(مقترحة تلقائيًا، يمكنك تغييرها)</small>' : ''}<select data-apr="${q.id}">${[['', 'بدون أولوية'], ...Object.keys(DLP).map(k => [k, `${PRI[k]} — خلال ${ar(DLP[k])} ${DLP[k] < 11 ? 'ساعات' : 'ساعة'}`])].map(([k, t]) => `<option value="${k}" ${(a.pr || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>` : ''}` : ''}
-    <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div></div>`;
+    <div class="astat ${ok ? 'yes' : ''}">${ok ? '✓ مكتمل' : miss.length ? 'ناقص: ' + miss.join(' + ') : ''}</div><div class="muted aup" id="up-${q.id}">${aUpText(q.id)}</div>${inventory?'</td></tr>':'</div>'}`;
 }
 async function cfgFetch(force) {
   if (!API || !session || (!force && Date.now() - acfgAt < 20000)) return; acfgAt = Date.now();
@@ -2475,7 +2491,7 @@ function renderAudit() {
       <details class="card" id="aLive" ${auditLive ? 'open' : ''}><summary><b>📝 الملخص</b> <span class="muted" id="aLiveN">${auditLiveN()}</span></summary><div class="muted">يتحدّث فورًا مع كل ملاحظة تكتبها.</div>${sumBox()}</details>
       ${orderedCards(st)}
       ${(() => { const o = st.qs.filter(q => q.opt); return o.length ? `<details class="card" ${o.some(q => audit.ans[q.id]?.v) ? 'open' : ''}><summary><b>فحوص إضافية وأماكن المنتجات (اختياري)</b> <span class="muted">${o.filter(q => audit.ans[q.id]?.v).length} من ${o.length}</span></summary><div class="muted">راجع تفاصيل مواصفات الأصناف وأماكنها. أجب عمّا فحصته فقط.</div>${o.map(auditCard).join('')}</details>` : '' })()}
-      ${audit.schema===49&&!acfg.qty?.length?'':`<div class="card"><h3>📦 الجرد الإضافي</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${qtyList().map(n => `<label>${esc(n)}<input type="number" inputmode="numeric" min="0" data-aqty="${esc(n)}" value="${audit.qty?.[n] ?? ''}"></label>`).join('')}</div></div>`}
+      ${audit.form50||(audit.schema===49&&!acfg.qty?.length)?'':`<div class="card"><h3>📦 الجرد الإضافي</h3><div class="muted">اكتب الرقم فقط أمام كل صنف.</div><div class="qgrid">${qtyList().map(n => `<label>${esc(n)}<input type="number" inputmode="numeric" min="0" data-aqty="${esc(n)}" value="${audit.qty?.[n] ?? ''}"></label>`).join('')}</div></div>`}
       <div id="aMiss"></div><button class="go" data-afin="1">مراجعة الفحص وإنهاؤه</button><button class="kill" data-anew="1">🗑️ إلغاء هذا الفحص</button>`;
   }
   auditPaintPics(); if (window.spotQ) setTimeout(spotGo);
