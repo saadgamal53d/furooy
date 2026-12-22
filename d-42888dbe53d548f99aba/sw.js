@@ -2,7 +2,7 @@
 const base=new URL(self.registration.scope);
 const shell=new URL('index.html',base).href;
 const prefix='jolat-v50-shell:'+base.pathname+':';
-const cacheName=prefix+'20261222-demo-parity-06-parity-help-sticky-dock';
+const cacheName=prefix+'20261222-demo-parity-06-parity-help-v50-b1-sticky-dock';
 const shellDB='jolat-v50-offline-shell';
 const slot=base.pathname;
 async function idb(mode,work){
