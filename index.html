@@ -191,6 +191,7 @@ nav .on{color:#fff;background:#1e4a8c;font-weight:700}
 .visitPhotos50{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-block:8px}.visitPhotos50 figure{min-width:0;margin:0}.visitPhotos50 img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:8px;background:#eef3f8;cursor:zoom-in}.visitPhotos50 figcaption{font-size:.8rem;color:#445c72}
 .fpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fpair figure{margin:0}.fpair figcaption{text-align:center;font-weight:700;margin-top:4px}.fpair .apic{width:100%;height:150px}.apic.empty{display:flex;align-items:center;justify-content:center;font-size:13px;color:#667;cursor:default}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.qgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600}.qgrid input{height:44px;font-size:18px;text-align:center}
+.visitInventory50 table th:first-child{width:65%}.visitInventory50 table td{font-weight:600}.visitInventory50 table td .muted{font-weight:400;margin-top:4px}
 .invForm50 table{width:100%;border-collapse:collapse;table-layout:fixed}.invForm50 th,.invForm50 td{padding:8px;text-align:start;vertical-align:top;border-block-end:1px solid #dbe3ef;overflow-wrap:anywhere}.invForm50 th:first-child{width:40%}.invForm50 thead{background:#e5edf8;color:#15395f}.invForm50 tbody tr:nth-child(even){background:#f8fafd}.invForm50 tbody .ok>th{color:#136c59}.invForm50 [data-reading]{width:100%;padding-inline:8px}.invForm50 .data50{display:grid;grid-template-columns:minmax(44px,1fr) minmax(60px,.9fr);align-items:center;gap:5px}.invForm50 .data50>span{display:none}.invForm50 .data50 .yn{display:block}.invForm50 .data50 .yn .a:only-child{width:100%;padding-inline:3px;white-space:nowrap;font-size:.76rem;overflow-wrap:normal}.invForm50 summary{font-size:.75rem}.invForm50 td :is(button,summary){max-width:100%;white-space:normal}.invPrevious50{margin-block:12px}.invPrevious50 dl{display:grid;grid-template-columns:1fr minmax(40px,auto);gap:6px}.invPrevious50 dd{margin:0}
 
 .aq b{display:block;margin:2px 0 8px;font-size:16px}
@@ -2481,12 +2482,28 @@ const histHtml = (l, open) => !l.length ? '<div class="muted">لا توجد فح
   : `<details class="card" ${open ? 'open' : ''}><summary><b>${dFull(x.at)}</b> — ${ar(x.rate)}٪ مطابقة</summary><div class="sumpre">${esc(x.sum)}</div><div class="muted">الملخص فقط: التفاصيل لصاحب الفحص والمدير.</div></details>`).join('');
 // Stored n always means noncompliant; on reverse-worded warning items it displays as yes.
 const visitNegative50=i=>!i.field&&rawAnswer50(i.v)==='n';
+const visitStockItem50=i=>/^50\.(?:3[6-9]|4[0-5])$/.test(i.qid||'')&&(i.field===true||i.v==='d');
+function visitInventory50(items,x){
+ if(!items.length)return '';
+ const title=i=>String(i.t||'').replace(/^ما\s*ه[ييى]\s+كمية\s+/,'').replace(/\s+بالحب[هة]؟?$/,'');
+ return `<section class="card invForm50 visitInventory50" data-visit-inventory50><h3>الجرد</h3><table><thead><tr><th scope="col">الصنف</th><th scope="col">الكمية بالحبة</th></tr></thead><tbody>${items.map(i=>{
+  const saved=i.value==null?'':String(i.value), note=String(i.note||''), first=note.split('\n')[0].trim();
+  const fallback=/^[0-9٠-٩۰-۹]+$/.test(first)?first:'';
+  const count=i.v==='d'?(saved.trim()||fallback):'';
+  const other=note&&(first===count?note.split('\n').slice(1).join('\n'):note);
+  const pics=(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
+  const value=count!==''?`<bdi dir="ltr">${esc(count)}</bdi>`:i.v==='a'?'لا ينطبق':'غير مسجل';
+  return `<tr><th scope="row">${esc(title(i))}</th><td>${value}${other?`<div class="muted sumpre">${esc(other)}</div>`:''}${pics.length?`<button type="button" class="go alt" data-hpic="${esc(x.k)}~${esc(i.qid)}">عرض الصور (${ar(pics.length)})</button><div class="hpics"></div>`:''}</td></tr>`;
+ }).join('')}</tbody></table></section>`;
+}
+
 function visitHistoryHtml50(x){
  if(!x.own)return histHtml([x],true);
- const all=x.items||[], notes=all.filter(visitNegative50), other=all.filter(i=>!visitNegative50(i));
+ const all=x.items||[], stock=all.filter(visitStockItem50), notes=all.filter(i=>!visitStockItem50(i)&&visitNegative50(i)), other=all.filter(i=>!visitStockItem50(i)&&!visitNegative50(i));
  const photos=i=>(x.pics||[]).filter(p=>p.split('|')[0]===i.qid);
  return `<section class="card" data-visit-summary50><h3>ملخص الزيارة</h3><p>${dFull(x.at)} · ${ar(x.rate)}٪ مطابقة</p><div class="sumpre">${esc(x.sum||'لا يوجد ملخص مكتوب لهذه الزيارة.')}</div></section>
  <section class="card" data-visit-notes50><h3>ملاحظات الفرع (${ar(notes.length)})</h3>${notes.length?notes.map(i=>`<article class="gd"><div class="muted">${esc(i.s||'')}</div><b>${esc(i.t)} · ${warning50(i)?'نعم':'لا'}</b>${i.note?`<div class="sumpre">${esc(i.note)}</div>`:''}${photos(i).length?`<div class="visitPhotos50" data-visit-photos50="${esc(i.qid)}" aria-live="polite"><span class="muted">جارٍ تحميل الصور…</span></div>`:''}</article>`).join(''):`<p>${all.length?'لا توجد ملاحظات على الفرع في هذه الزيارة.':'لا توجد تفاصيل محفوظة لهذا الفحص.'}</p>`}</section>
+ ${visitInventory50(stock,x)}
  ${other.length?`<details class="card" data-visit-rest50><summary><b>باقي الأسئلة (${ar(other.length)})</b></summary>${histItems(other,x.k,x.pics,true)}</details>`:''}`;
 }
 function loadVisitPhotos50(box,x,owner){
@@ -2954,7 +2971,7 @@ async function cloudSync() {
 setInterval(cloudSync, 30000); addEventListener('online', cloudSync);
 
 // تقرير PDF: صفحات تُرسم على canvas (العربية سليمة) وتُجمَّع في ملف PDF
-function pdfBlob(jpegs, W, H, index49) {
+function pdfBlob(jpegs, W, H, index49, mediaBox=[595,842]) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const add = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length };
   const n = jpegs.length, total = 3 + 3 * n; add('%PDF-1.4\n');
   if(index49){
@@ -2965,8 +2982,8 @@ function pdfBlob(jpegs, W, H, index49) {
   const obj = (id, fn) => { offs[id] = len; add(`${id} 0 obj\n`); fn(); add('\nendobj\n') };
   obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
   obj(2, () => add(`<< /Type /Pages /Kids [${jpegs.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] /Count ${n} >>`));
-  jpegs.forEach((j, i) => { const q = 3 + 3 * i, c = `q 595 0 0 842 0 0 cm /Im${i} Do Q`;
-    obj(q, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${i} ${q + 1} 0 R >> >> /Contents ${q + 2} 0 R >>`));
+  jpegs.forEach((j, i) => { const q = 3 + 3 * i, [pw,ph]=mediaBox, c = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    obj(q, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${q + 1} 0 R >> >> /Contents ${q + 2} 0 R >>`));
     obj(q + 1, () => { add(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); add(j); add('\nendstream') });
     obj(q + 2, () => add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)) });
   const xr = len; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let id = 1; id < total; id++) add(String(offs[id]).padStart(10, '0') + ' 00000 n \n');
@@ -3246,7 +3263,6 @@ async function detailed50(k,rep,onStep){
  k.card('بيانات الزيارة',[{t:[rep.id,'نموذج '+rep.edition,rep.sig?.obs?'موقّع':'للمراجعة'].filter(Boolean).join('    ·    '),size:23}],{tight:true});
  if(critical.length)k.card('الملاحظات الحرجة أولًا',critical.map(i=>({t:i.n+' · '+i.t+' — '+i.note,c:PC.bad})),{tight:true,bg:'#fff3ec'});
  k.historyPlot(history);
- k.card('كيف حُسبت الدرجة؟',[{t:'مجموع النقاط المحققة من النقاط الممكنة. يُخصم البند المطلوب المفقود، ويُستبعد ما لا ينطبق وحقول البيانات وأسئلة رصد الإنذارات للإدارة.',size:23}],{tight:true});
  k.card('ملخص الزيارة',[{t:rep.sum||'لم تُسجّل ملاحظات.',size:26}],{tight:true});
  k.breakPage();
  const parts=rows.map(r=>[r.s,String(r.yes),String(r.total),percent50(r.yes,r.total)]);
@@ -3550,6 +3566,7 @@ async function openComplaints(){
  const dialog=opsHistoryDialog('events'),owner=session;dialog.classList.add('opsFeatures50');
  dialog.querySelector('h2').textContent=complaintText('heading'); const body=dialog.querySelector('section'),text=complaintText;
  const allStates=['open','working','resolved'];let list=[],edit=null,serial=0,rid='';
+ const english=document.documentElement.lang==='en';
  body.innerHTML=`<details data-c-editor><summary>${text('form')}</summary><form><div class="opsFeatureFields50">
  <label>${text('supervisor')}<input name="supervisor" readonly value="${esc(owner.name||owner.user)}"></label>
  <label>${text('branch')}<select name="branch" required>${complaintBranches()}</select></label>
@@ -3561,18 +3578,35 @@ async function openComplaints(){
  <label class="opsFull50">${text('action')}<textarea name="corrective" dir="auto" maxlength="1600" rows="3"></textarea></label>
  </div><div class="row"><button type="submit" class="go">${text('save')}</button><button type="button" data-c-cancel hidden class="go alt">${text('cancel')}</button></div><small role="status"></small></form></details>
  <div class="opsFeatureFields50"><label>${text('branch')}<select data-c-branch>${complaintBranches('',true)}</select></label><label>${text('state')}<select data-c-filter><option value="">${text('allStates')}</option>${complaintEnums(allStates)}</select></label></div>
- <div data-c-message role="status"></div><div data-c-list></div>`;
+ <div class="row"><button type="button" data-c-pdf disabled class="go alt">${english?'Save PDF':'حفظ PDF'}</button></div><div data-c-message role="status"></div><div data-c-list></div>`;
  const editor=body.querySelector('[data-c-editor]'), form=editor.querySelector('form'), f=form.elements, status=form.querySelector('small'), listing=body.querySelector('[data-c-list]'), banner=body.querySelector('[data-c-message]');
  function reset(){edit=null;rid='';form.reset();f.branch.disabled=false;form.querySelector('[data-c-cancel]').hidden=true;editor.querySelector('summary').textContent=text('form');}
  async function refresh(){
-  const stamp=++serial;banner.textContent=text('load');
-  try{const r=await opsNoteApi('ops.complaints.list',{branch:Number(body.querySelector('[data-c-branch]').value)||0,status:body.querySelector('[data-c-filter]').value});if(!dialog.isConnected||owner!==session||stamp!==serial)return;list=r.complaints||[];banner.textContent='';
+  const stamp=++serial;const pdf=body.querySelector('[data-c-pdf]');pdf.disabled=true;banner.textContent=text('load');
+  try{const r=await opsNoteApi('ops.complaints.list',{branch:Number(body.querySelector('[data-c-branch]').value)||0,status:body.querySelector('[data-c-filter]').value});if(!dialog.isConnected||owner!==session||stamp!==serial)return;list=r.complaints||[];banner.textContent='';pdf.disabled=!list.length;
   listing.innerHTML=list.map((x,i)=>`<article><div class="opsFeatureTitle50"><b>${esc(byId[x.branch]?.name||String(x.branch))}</b> <span>${text(x.status)}</span></div><small>${esc(x.date)} · ${esc(x.supervisor)} · ${text(x.type)}</small><p dir="auto">${esc(x.comment)}</p>${x.corrective?`<p><b>${text('action')}:</b> <bdi>${esc(x.corrective)}</bdi></p>`:''}${x.customer?`<p><b>${text('customer')}:</b> <bdi>${esc(x.customer)}</bdi></p>`:''}<button type="button" data-c-edit="${i}" class="go alt">${text('edit')}</button></article>`).join('')||`<p>${text('empty')}</p>`;
   }catch{if(dialog.isConnected&&stamp===serial){banner.textContent=text('error');listing.innerHTML=`<button type="button" data-c-retry class="go alt">${text('retry')}</button>`;}}
  }
  form.querySelector('[data-c-cancel]').onclick=()=>{reset();status.textContent='';};
  body.onchange=e=>{if(e.target.matches('[data-c-branch],[data-c-filter]'))refresh();};
- body.onclick=e=>{const b=e.target.closest('[data-c-edit],[data-c-retry]');if(!b)return;if(b.hasAttribute('data-c-retry'))return refresh();const n=list[Number(b.dataset.cEdit)];if(!n)return;
+ body.onclick=async e=>{
+ const exportBtn=e.target.closest('[data-c-pdf]');
+ if(exportBtn){
+  if(exportBtn.disabled||!list.length||owner!==session)return;
+  exportBtn.disabled=true;const stamp=serial;
+  const labels=english?['Supervisor','Location (branch)','Google review comment','Complaint date','Complaint type','Status','Action','Customer reply','Customer number']:['المراقب','الموقع (الفرع)','التعليق على جوجل','تاريخ الشكوى','نوع الشكوى','حالة المشكلة','الإجراء','رد العميل','رقم العميل'];
+  const widths=[142,149,335,154,116,121,290,212,135];
+  const columns=labels.map((label,i)=>({label,w:widths[i],align:[2,6,7].includes(i)?(english?'left':'right'):'center',dir:i===8?'ltr':'auto'}));
+  const enumValue=k=>complaintWords[k]?text(k):String(k??'');
+  const rows=list.map(r=>[r.supervisor,byId[r.branch]?.name||String(r.branch??''),r.comment,r.date,enumValue(r.type),enumValue(r.status),r.corrective,r.customerReply??'',typeof r.customerPhone==='string'?r.customerPhone:'']);
+  const sel=k=>body.querySelector(k).selectedOptions[0]?.textContent||'';
+  try{
+   const blob=await sheetTablePdf({title:text('heading'),subtitle:[sel('[data-c-branch]'),sel('[data-c-filter]')].filter(Boolean).join('  ·  '),rtl:!english,en:english,rows,columns,empty:text('empty')});
+   if(dialog.isConnected&&owner===session&&stamp===serial)saveSheetPdf(blob,'google-maps-complaints.pdf');
+  }catch{if(stamp===serial)banner.textContent=text('error');}finally{if(stamp===serial)exportBtn.disabled=!list.length;}
+  return;
+ }
+ const b=e.target.closest('[data-c-edit],[data-c-retry]');if(!b)return;if(b.hasAttribute('data-c-retry'))return refresh();const n=list[Number(b.dataset.cEdit)];if(!n)return;
  edit=n;rid='';editor.open=true;editor.querySelector('summary').textContent=text('edit');for(const k of ['branch','date','type','status','customer','comment','corrective','supervisor'])f[k].value=n[k]||'';f.branch.disabled=true;form.querySelector('[data-c-cancel]').hidden=false;status.textContent='';editor.scrollIntoView({block:'start'});f.status.focus();};
  form.onsubmit=async e=>{e.preventDefault();if(owner!==session)return dialog.close();const comment=f.comment.value.trim(), corrective=f.corrective.value.trim(), next=f.status.value;
   if(next==='resolved'&&!corrective){status.textContent=text('required');f.corrective.focus();return;}
@@ -3611,7 +3645,7 @@ async function openInventoryDigest(){
  const now=invDate(Date.now()).slice(0,7);
  const ctl='style="display:grid;gap:10px;margin:10px 0;width:100%;max-width:none;box-sizing:border-box"';
  body.innerHTML=`<p>${t('intro')}</p><div ${ctl}><label>${t('month')}<input type="month" data-i-month value="${esc(now)}" max="${esc(now)}"></label><label>${t('branch')}<select data-i-branch><option value="">${t('all')}</option></select></label><button type="button" class="go" data-i-go style="width:100%">${t('show')}</button><button type="button" class="go alt" data-i-add style="width:100%">${t('add')}</button></div><div data-i-addbox hidden></div><div data-i-out role="status"></div>`;
- const out=body.querySelector('[data-i-out]');let all=[],model=[],assigned=null,addRid='',loaded=false;
+ const out=body.querySelector('[data-i-out]');let all=[],model=[],assigned=null,addRid='',loaded=false,exportMonth='',requestNo=0;
  const gname=g=>en?g.en:g.ar,uname=g=>t(g.u);
  const branchName=e=>invSheetName.get(e.bid)||e.n;
  const canEdit=e=>owner.admin||Array.isArray(assigned)&&assigned.includes(Number(e.bid));
@@ -3635,11 +3669,11 @@ async function openInventoryDigest(){
   const m=body.querySelector('[data-i-month]').value;if(!/^\d{4}-\d{2}$/.test(m)){out.textContent=t('range');return;}
   const [y,mo]=m.split('-').map(Number),nx=mo===12?`${y+1}-01`:`${y}-${String(mo+1).padStart(2,'0')}`;
   const from=Date.parse(m+'-01T00:00:00+03:00'),to=Date.parse(nx+'-01T00:00:00+03:00');
-  out.textContent=t('load');
+  const seq=++requestNo;exportMonth='';out.textContent=t('load');
   let j;try{j=await api({action:'inventory.digest',token:owner.token,from,to});}catch{out.textContent=t('err');return;}
-  if(!dialog.isConnected||owner!==session)return;
+  if(!dialog.isConnected||owner!==session||seq!==requestNo)return;
   if(!j?.ok){out.textContent=t('err');return;}
-  loaded=true;invAuto=j.auto||[];assigned=j.assigned===undefined?null:j.assigned;all=j.list.map(r=>({manual:!!r.manual,k:r.k,at:r.at,n:r.n,bid:r.bid,who:r.who,v:r.v||{},ed:r.ed||{}}));
+  loaded=true;exportMonth=m;invAuto=j.auto||[];assigned=j.assigned===undefined?null:j.assigned;all=j.list.map(r=>({manual:!!r.manual,k:r.k,at:r.at,n:r.n,bid:r.bid,who:r.who,v:r.v||{},ed:r.ed||{}}));
   fillBranches();applyBranch();if(j.more)out.insertAdjacentHTML('afterbegin',`<p>${t('more')}</p>`);
  }
  const lines=()=>groups(model).map(([d,es])=>fmtDay(d)+'\n'+es.map(e=>'  '+branchName(e)+(e.who?' — '+e.who:'')+'\n'+INV_GROUPS.flatMap(g=>['c','u'].map(c=>[g,c,invCell(e,g,c)])).filter(x=>x[2]!=='').map(([g,c,v])=>`   • ${gname(g)} (${c==='c'?t('carton'):uname(g)}): ${v}`).join('\n')).join('\n')).join('\n\n');
@@ -3667,8 +3701,18 @@ async function openInventoryDigest(){
   const msg=()=>body.querySelector('[data-i-msg]'),txt=()=>`${t('title')}\n\n${lines()}`;
   if(e.target.closest('[data-i-copy]')){try{await navigator.clipboard.writeText(txt());msg().textContent=t('copied');}catch{msg().textContent=t('err');}}
   else if(e.target.closest('[data-i-share]')){const x=txt();try{if(navigator.share)await navigator.share({text:x});else open('https://wa.me/?text='+encodeURIComponent(x),'_blank','noopener');}catch{}}
-  else if(e.target.closest('[data-i-pdf]')){try{const blob=await textPdf('خلية خالد — الجرد',body.querySelector('[data-i-month]').value,groups(model).map(([d,es])=>({h:fmtDay(d),rows:es.flatMap(en2=>[{t:branchName(en2)+(en2.who?' — '+en2.who:''),b:1}].concat(INV_GROUPS.flatMap(g=>['c','u'].map(c=>[g,c,invCell(en2,g,c)])).filter(x=>x[2]!=='').map(([g,c,v])=>({t:`${gname(g)} (${c==='c'?t('carton'):uname(g)}): ${v}`}))))})));
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inventory.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}catch{msg().textContent=t('err');}}
+  else if(e.target.closest('[data-i-pdf]')){
+   const b=e.target.closest('[data-i-pdf]'), month=body.querySelector('[data-i-month]').value;
+   if(!exportMonth||month!==exportMonth){msg().textContent=en?'Show the selected month before exporting.':'اعرض جرد الشهر المحدد الأول قبل حفظ الملف.';return;}
+   if(b.disabled)return;b.disabled=true;msg().textContent='';
+   try{
+    const columns=[{label:t('date'),w:138},{label:t('br'),w:190,align:en?'left':'right'},...INV_GROUPS.flatMap(g=>[{label:t('carton'),w:66,dir:'ltr'},{label:uname(g),w:66,dir:'ltr'}])];
+    const rows=groups(model).flatMap(([d,es])=>es.map(r=>[d,branchName(r)+(r.manual?' ('+t('manual')+')':''),...INV_GROUPS.flatMap(g=>['c','u'].map(c=>invCell(r,g,c)))]));
+    const filter=body.querySelector('[data-i-branch]');
+    const blob=await sheetTablePdf({en,title:en?'Khalid’s Cell | Inventory': 'خلية خالد | جدول الجرد',subtitle:month+'  ·  '+(filter.selectedOptions[0]?.textContent||t('all')),rows,columns,groups:INV_GROUPS.map(gname),empty:t('none')});
+    if(dialog.isConnected&&owner===session)saveSheetPdf(blob,`inventory-${month}.pdf`);
+   }catch{msg().textContent=t('err');}finally{b.disabled=false;}
+  }
  };
  body.onchange=async e=>{
   if(e.target.matches('[data-i-branch]'))return applyBranch();
@@ -4566,6 +4610,103 @@ function perfView() {
       <button class="go" data-aud="${esc(r.last.k)}">📋 فتح آخر تقرير</button></div>`).join('') || '<div class="card muted">لا توجد تقارير فحص بعد.</div>'}
     ${never.length ? `<details class="card"><summary>🔍 فروع لم تُفحص بعد (${never.length})</summary>${never.map(b => `<div class="muted">${esc(b.name)}</div>`).join('')}</details>` : ''}`;
 }
+// Printed tables share the app's canvas PDF pipeline; the PDFs stay on the device.
+function saveSheetPdf(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
+async function sheetTablePdf(o){
+ const W=1754,H=1240,M=54,U=W-M*2,S=1.36,y0=164,end=1144;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(W*S);canvas.height=Math.ceil(H*S);
+ const ctx=canvas.getContext('2d',{alpha:false});ctx.scale(canvas.width/W,canvas.height/H);
+ const group=o.groups||[], stock=group.length>0, h1=stock?72:70,h2=stock?36:0, firstY=y0+h1+h2;
+ const cols=o.columns, sum=cols.reduce((n,c)=>n+c.w,0), widths=cols.map(c=>U*c.w/sum);
+ const lefts=widths.map((w,i)=>M+(o.rtl?U-widths.slice(0,i+1).reduce((a,b)=>a+b,0):widths.slice(0,i).reduce((a,b)=>a+b,0)));
+ const font=(size,b)=>ctx.font=`${b?700:500} ${size}px ${PF}`;
+ const lh=stock?25:29, bodySize=stock?21:24;
+ const ink=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+ const box=(x,y,w,h,c)=>{ink(x,y,w,h,c);ctx.strokeStyle='#b3bfd0';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);};
+ const string=v=>String(v??'').replace(/\r\n?/g,'\n');
+ function wrap(value,px,b,w){
+  font(px,b);const lines=[];
+  for(const paragraph of string(value).split('\n')){
+   let line='';
+   for(const word of paragraph.trim().split(/\s+/).filter(Boolean)){
+    const joined=line?`${line} ${word}`:word;
+    if(ctx.measureText(joined).width<=w){line=joined;continue;}
+    if(line)lines.push(line);line='';
+    for(const c of Array.from(word)){if(line&&ctx.measureText(line+c).width>w){lines.push(line);line='';}line+=c;}
+   }
+   lines.push(line);
+  }
+  return lines;
+ }
+ function line(s,x,y,max,px,b,c,align='center',dir='auto'){
+  font(px,b);ctx.fillStyle=c;ctx.textBaseline='middle';ctx.textAlign=align;
+  ctx.direction=dir==='auto'?(/[\u0590-\u08ff]/.test(s)?'rtl':'ltr'):dir;
+  ctx.fillText(s,x,y,max);
+  if(s&&entry)entry.lines.push([Math.round(y),s]);
+ }
+ function cell(words,l,t,w,h,style={}){
+  box(l,t,w,h,style.bg||'#fff');const step=style.step||lh, align=style.align||'center', px=style.px||bodySize;
+  const origin=align==='right'?l+w-10:align==='left'?l+10:l+w/2;
+  ctx.save();ctx.beginPath();ctx.rect(l+3,t+2,w-6,h-4);ctx.clip();
+  words.forEach((s,i)=>line(s,origin,t+h/2+(i-(words.length-1)/2)*step,w-16,px,style.b||false,style.color||PC.dark,align,style.dir||'auto'));
+  ctx.restore();
+ }
+ function headingText(v,l,t,w,h,style){
+  const step=style.step||21, px=style.px||20;
+  cell(wrap(v,px,true,w-14),l,t,w,h,{...style,px,step,b:true});
+ }
+ function header(){
+  if(stock){
+   const blue={bg:'#2b57a7',color:'#fff',px:21};
+   for(let j=0;j<2;j++)headingText(cols[j].label,lefts[j],y0,widths[j],h1+h2,blue);
+   group.forEach((g,i)=>{const j=2+2*i;headingText(g,lefts[j],y0,widths[j]+widths[j+1],h1,blue);
+    for(let k=0;k<2;k++)headingText(cols[j+k].label,lefts[j+k],y0+h1,widths[j+k],h2,{bg:k?'#ddefde':'#e5edf8',px:19});});
+  }else cols.forEach((c,i)=>headingText(c.label,lefts[i],y0,widths[i],h1,{bg:'#e7eaf1',color:i===2?PC.navy:PC.dark,px:22,step:25}));
+ }
+ const pages=[[]];let page=pages[0], remaining=end-firstY;
+ for(const [i,row] of o.rows.entries()){
+  const lines=row.map((v,j)=>wrap(v,bodySize,j===0&&stock,widths[j]-18));
+  let n=Math.max(1,...lines.map(x=>x.length)),at=0;
+  if(n*lh+18<=end-firstY&&n*lh+18>remaining){page=[];pages.push(page);remaining=end-firstY;}
+  while(at<n){
+   if(remaining<lh+18){page=[];pages.push(page);remaining=end-firstY;}
+   const count=Math.min(n-at,Math.floor((remaining-18)/lh)),h=count*lh+18;
+   const slice=lines.map((v,j)=>at&&j<2&&!stock?v.slice(0,Math.min(count,1)):v.slice(at,at+count));
+   page.push({slice,h,i,key:stock?row[0]:null});remaining-=h;at+=count;
+  }
+ }
+ const jpgs=[],index=[];let entry=null;
+ try{
+  for(let i=0;i<pages.length;i++){
+   entry={lines:[],pics:[]};index.push(entry);
+   ink(0,0,W,H,'#fff');ink(M,42,U,91,PC.navy);ink(W-M-160,131,160,3,PC.gold);
+   const logo=document.getElementById('logo');
+   if(logo?.naturalWidth){const s=Math.min(73/logo.naturalWidth,61/logo.naturalHeight);ctx.drawImage(logo,W-M-56-(logo.naturalWidth*s)/2,87-(logo.naturalHeight*s)/2,logo.naturalWidth*s,logo.naturalHeight*s);}
+   line(o.title,W-M-115,76,U*.69,39,true,'#fff','right');
+   line(o.subtitle,W-M-115,110,U*.69,21,false,'#e6effb','right');
+   ink(M,1170,U,2,PC.line);line('خلية خالد / جولات الخلية',W-M,1203,420,21,true,PC.navy,'right');
+   line(o.en?`Page ${i+1} / ${pages.length}`:`صفحة ${ar(i+1)} من ${ar(pages.length)}`,M,1203,450,21,false,PC.mut,'left');
+   header();let y=firstY;
+   const rows=pages[i];rows.forEach((row,k)=>{
+    if(stock&&(k===0||rows[k-1].key!==row.key)){
+     let h=row.h;for(let n=k+1;n<rows.length&&rows[n].key===row.key;n++)h+=rows[n].h;
+     cell(wrap(row.key,bodySize,true,widths[0]-18),lefts[0],y,widths[0],h,{bg:'#fffbd6',b:true});
+    }
+    for(let j=stock?1:0;j<cols.length;j++)cell(row.slice[j],lefts[j],y,widths[j],row.h,{
+     bg:row.i%2?'#f5f8fc':'#fff',align:cols[j].align,b:stock&&j===1,dir:cols[j].dir});
+    y+=row.h;
+   });
+   if(!rows.length)line(o.empty,W/2,y+52,U-24,24,false,PC.mut);
+   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));if(!jpeg)throw Error('pdf');
+   jpgs.push(new Uint8Array(await jpeg.arrayBuffer()));
+  }
+  return pdfBlob(jpgs,canvas.width,canvas.height,index,stock?[1191,842]:[842,595]);
+ }finally{canvas.width=1;canvas.height=1;}
+}
+
 async function textPdf(title, sub, blocks) {
   await pdfReady(); const k = pdfKit(title, sub);
   for (const b of blocks) k.card(b.h, b.rows.length ? b.rows : [{ t:'—', c:PC.mut }]);
