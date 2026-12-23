@@ -1,8 +1,8 @@
-// V50 staging shell is self-contained. This worker never handles the original app or off-site traffic.
+// Cache the complete production UI and leave all API traffic to the app.
 const base=new URL(self.registration.scope);
 const shell=new URL('index.html',base).href;
 const prefix='jolat-v50-production-shell:'+base.pathname+':';
-const cacheName=prefix+'20261222-production-22-sync-size';
+const cacheName=prefix+'20261224-production-jawlat-01';
 const shellDB='jolat-v50-production-offline-shell';
 const slot=base.pathname;
 async function idb(mode,work){
@@ -17,8 +17,9 @@ async function idb(mode,work){
  })}finally{db.close()}
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const response=await fetch(new Request(shell,{cache:'reload'}));
+ const response=await fetch(new Request(shell+'?jawlat=20261224-01',{cache:'reload'}));
  if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error('Invalid app shell');
+ if(!(await response.clone().text()).includes('v50-ui-20261224-01'))throw Error('Production build not yet available');
  await (await caches.open(cacheName)).put(shell,response.clone());
  // A sibling worker may clear the origin's CacheStorage. Keep an independent offline fallback.
  const record={body:await response.blob(),headers:[...response.headers].filter(([n])=>['content-type','content-security-policy','content-language'].includes(n))};
