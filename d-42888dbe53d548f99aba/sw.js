@@ -1,9 +1,9 @@
-// V50 is self-contained. This worker never handles the original app or off-site traffic.
+// Demo page. Never handles the original app or off-site traffic.
 const base=new URL(self.registration.scope);
 const shell=new URL('index.html',base).href;
-const prefix='jolat-v50-shell:'+base.pathname+':';
-const cacheName=prefix+'20261223-demo-v50-b8-name-search';
-const shellDB='jolat-v50-offline-shell';
+const prefix='jolat-v51-demo-shell:'+base.pathname+':';
+const cacheName=prefix+'v52-demo-01';
+const shellDB='jolat-v51-demo-offline-shell';
 const slot=base.pathname;
 async function idb(mode,work){
  const db=await new Promise((ok,no)=>{
@@ -17,8 +17,9 @@ async function idb(mode,work){
  })}finally{db.close()}
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const response=await fetch(new Request(shell,{cache:'reload'}));
+ const response=await fetch(new Request(shell+'?jawlat=v52-demo-01',{cache:'reload'}));
  if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error('Invalid app shell');
+ if(!(await response.clone().text()).includes('v52-demo-01'))throw Error('Production build not yet available');
  await (await caches.open(cacheName)).put(shell,response.clone());
  // A sibling worker may clear the origin's CacheStorage. Keep an independent offline fallback.
  const record={body:await response.blob(),headers:[...response.headers].filter(([n])=>['content-type','content-security-policy','content-language'].includes(n))};
@@ -26,7 +27,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==cacheName)await caches.delete(k);
+ for(const k of await caches.keys())if((k.startsWith(prefix)||k.startsWith('jolat-v50-shell:'+base.pathname+':'))&&k!==cacheName)await caches.delete(k);
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
@@ -38,4 +39,8 @@ self.addEventListener('fetch',event=>{
    try{const stored=await idb('readonly',store=>store.get(slot));if(stored)return new Response(stored.body,{headers:stored.headers})}catch{}
    return fetch(event.request);
  })());
+});
+
+self.addEventListener('message',event=>{
+ if(event.data?.type==='jawlat:version')event.source?.postMessage({type:'jawlat:version',version:'v52-demo-01'});
 });
