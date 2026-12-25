@@ -2,7 +2,7 @@
 const base=new URL(self.registration.scope);
 const shell=new URL('index.html',base).href;
 const prefix='jolat-v50-production-shell:'+base.pathname+':';
-const cacheName=prefix+'20261225-production-jawlat-10';
+const cacheName=prefix+'20261225-production-jawlat-11';
 const shellDB='jolat-v50-production-offline-shell';
 const slot=base.pathname;
 async function idb(mode,work){
@@ -17,9 +17,9 @@ async function idb(mode,work){
  })}finally{db.close()}
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const response=await fetch(new Request(shell+'?jawlat=20261225-10',{cache:'reload'}));
+ const response=await fetch(new Request(shell+'?jawlat=20261225-11',{cache:'reload'}));
  if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error('Invalid app shell');
- if(!(await response.clone().text()).includes('v50-ui-20261225-10'))throw Error('Production build not yet available');
+ if(!(await response.clone().text()).includes('v50-ui-20261225-11'))throw Error('Production build not yet available');
  await (await caches.open(cacheName)).put(shell,response.clone());
  // A sibling worker may clear the origin's CacheStorage. Keep an independent offline fallback.
  const record={body:await response.blob(),headers:[...response.headers].filter(([n])=>['content-type','content-security-policy','content-language'].includes(n))};
@@ -42,5 +42,5 @@ self.addEventListener('fetch',event=>{
 });
 
 self.addEventListener('message',event=>{
- if(event.data?.type==='jawlat:version')event.source?.postMessage({type:'jawlat:version',version:'v50-ui-20261225-10'});
+ if(event.data?.type==='jawlat:version')event.source?.postMessage({type:'jawlat:version',version:'v50-ui-20261225-11'});
 });
